@@ -1,16 +1,13 @@
 'use client';
 
-import { useEffect, useState, use } from 'react';
-import { useRouter } from 'next/navigation';
-import { ArrowLeft, Music, MapPin, Users, Navigation, CheckCircle } from 'lucide-react';
+import { useEffect, useState, use, useCallback } from 'react';
+import Link from 'next/link';
 import { AuthProvider, useAuth } from '@/components/AuthProvider';
 import { supabase } from '@/lib/supabase';
-import { getLocationById } from '@/data/locations';
-import { useCheckins } from '@/hooks/useCheckins';
 import type { SongPlace, Comment, Profile } from '@/types/database';
 import { COMMENTS_PAGE_SIZE } from '@/utils/constants';
+import { ArrowLeft, Send, Trash2, MessageCircle } from 'lucide-react';
 import LoadingSpinner from '@/components/LoadingSpinner';
-import { FiSend, FiTrash2 } from 'react-icons/fi';
 
 interface CommentWithProfile extends Comment {
   profiles: Pick<Profile, 'nickname' | 'avatar_url'> | null;
@@ -18,10 +15,7 @@ interface CommentWithProfile extends Comment {
 
 function PlaceDetailContent({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
-  const router = useRouter();
   const { user } = useAuth();
-  const { hasCheckedIn, getCheckinsByLocation } = useCheckins();
-
   const [place, setPlace] = useState<SongPlace | null>(null);
   const [comments, setComments] = useState<CommentWithProfile[]>([]);
   const [checkinCount, setCheckinCount] = useState(0);
@@ -31,56 +25,79 @@ function PlaceDetailContent({ params }: { params: Promise<{ id: string }> }) {
   const [page, setPage] = useState(0);
   const [hasMore, setHasMore] = useState(true);
 
-  const location = getLocationById(id);
+  const typeLabels: Record<string, { label: string; color: string }> = {
+    lyric: { label: '歌词地标', color: '#5b8fa8' },
+    mv: { label: 'MV取景地', color: '#b5788e' },
+    concert: { label: '演唱会地标', color: '#b54b4b' },
+    eason_local: { label: '艺人专属地标', color: '#c4a86a' },
+  };
+
+  const loadComments = useCallback(async (pageNum: number) => {
+    const from = pageNum * COMMENTS_PAGE_SIZE;
+    const to = from + COMMENTS_PAGE_SIZE - 1;
+
+    const { data } = await supabase
+      .from('comments')
+      .select(`
+        *,
+        profiles:user_id (nickname, avatar_url)
+      `)
+      .eq('place_id', id)
+      .order('created_at', { ascending: false })
+      .range(from, to);
+
+    if (data) {
+      const typedData = data as unknown as CommentWithProfile[];
+      if (pageNum === 0) setComments(typedData);
+      else setComments((prev) => [...prev, ...typedData]);
+      setHasMore(typedData.length === COMMENTS_PAGE_SIZE);
+      setPage(pageNum);
+    }
+  }, [id]);
 
   useEffect(() => {
     const load = async () => {
       setLoading(true);
+
       const { data: placeData } = await supabase
         .from('songs_places')
         .select('*')
         .eq('id', id)
         .single();
+
       setPlace(placeData);
 
       const { count } = await supabase
         .from('checkins')
         .select('*', { count: 'exact', head: true })
         .eq('place_id', id);
+
       setCheckinCount(count ?? 0);
 
       loadComments(0);
       setLoading(false);
     };
-    load();
-  }, [id]);
 
-  const loadComments = async (pageNum: number) => {
-    const from = pageNum * COMMENTS_PAGE_SIZE;
-    const to = from + COMMENTS_PAGE_SIZE - 1;
-    const { data } = await supabase
-      .from('comments')
-      .select('*, profiles:user_id (nickname, avatar_url)')
-      .eq('place_id', id)
-      .order('created_at', { ascending: false })
-      .range(from, to);
-    if (data) {
-      const typed = data as unknown as CommentWithProfile[];
-      if (pageNum === 0) setComments(typed);
-      else setComments((prev) => [...prev, ...typed]);
-      setHasMore(typed.length === COMMENTS_PAGE_SIZE);
-      setPage(pageNum);
-    }
-  };
+    load();
+  }, [id, loadComments]);
 
   const handleSubmit = async () => {
     if (!user || !newComment.trim()) return;
     setSubmitting(true);
+
     const { data, error } = await supabase
       .from('comments')
-      .insert({ place_id: id, user_id: user.id, comment_content: newComment.trim() })
-      .select('*, profiles:user_id (nickname, avatar_url)')
+      .insert({
+        place_id: id,
+        user_id: user.id,
+        comment_content: newComment.trim(),
+      } as never)
+      .select(`
+        *,
+        profiles:user_id (nickname, avatar_url)
+      `)
       .single();
+
     if (!error && data) {
       setComments((prev) => [data as unknown as CommentWithProfile, ...prev]);
       setNewComment('');
@@ -90,251 +107,185 @@ function PlaceDetailContent({ params }: { params: Promise<{ id: string }> }) {
 
   const handleDelete = async (commentId: string) => {
     if (!user) return;
-    await supabase.from('comments').delete().eq('id', commentId).eq('user_id', user.id);
-    setComments((prev) => prev.filter((c) => c.id !== commentId));
+    const { error } = await supabase
+      .from('comments')
+      .delete()
+      .eq('id', commentId)
+      .eq('user_id', user.id);
+    if (!error) setComments((prev) => prev.filter((c) => c.id !== commentId));
   };
 
-  const handleNavigate = () => {
-    if (!place) return;
-    window.open(
-      `https://uri.amap.com/marker?position=${place.lng},${place.lat}&name=${encodeURIComponent(place.city_name)}&src=musicmap`,
-      '_blank'
-    );
-  };
+  if (loading) return <LoadingSpinner fullScreen />;
 
-  if (loading) {
-    return <LoadingSpinner fullScreen />;
-  }
-
-  const checked = hasCheckedIn(id);
-  const myCheckins = getCheckinsByLocation(id);
-  const totalCount = checkinCount + myCheckins.length;
-
-  return (
-    <div className="flex flex-col h-full bg-background overflow-hidden">
-      {/* Hero */}
-      <div className="relative flex-shrink-0 h-60">
-        {location?.cover ? (
-          <img src={location.cover} alt={place?.city_name ?? ''} className="w-full h-full object-cover" />
-        ) : (
-          <div className="w-full h-full" style={{ background: 'var(--gradient-hero)' }} />
-        )}
-        <div className="absolute inset-0" style={{ background: 'linear-gradient(180deg, hsl(var(--background)/0.3) 0%, hsl(var(--background)/0.95) 100%)' }} />
-        <div className="absolute inset-0" style={{ background: 'linear-gradient(135deg, hsl(var(--primary)/0.08) 0%, hsl(var(--accent)/0.08) 100%)' }} />
-
-        <button
-          onClick={() => router.back()}
-          className="absolute top-4 left-4 w-9 h-9 rounded-full flex items-center justify-center transition-all"
-          style={{ background: 'hsl(var(--background)/0.7)', backdropFilter: 'blur(12px)', border: '1px solid hsl(var(--glass-border))' }}
-        >
-          <ArrowLeft className="w-4 h-4 text-foreground" />
-        </button>
-
-        {checked && (
-          <div className="absolute top-4 right-4 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-white text-xs font-semibold"
-            style={{ background: 'hsl(var(--checked)/0.85)', backdropFilter: 'blur(8px)' }}>
-            <CheckCircle className="w-3.5 h-3.5" />
-            已打卡
-          </div>
-        )}
-
-        <div className="absolute bottom-0 left-0 right-0 p-5">
-          <h1 className="font-display font-bold text-foreground text-2xl leading-tight">{place?.city_name ?? '未知地点'}</h1>
-          <div className="flex items-center gap-1.5 mt-1">
-            <MapPin className="w-3.5 h-3.5 text-muted-foreground" />
-            <span className="text-muted-foreground text-sm">{place?.country_area ?? ''}</span>
-          </div>
+  if (!place) {
+    return (
+      <div className="min-h-screen flex items-center justify-center" style={{ background: 'var(--bg-base)' }}>
+        <div className="text-center">
+          <p className="text-sm mb-4" style={{ color: 'var(--text-muted)' }}>点位不存在</p>
+          <Link href="/" className="text-xs hover:underline" style={{ color: 'var(--primary)' }}>返回地图</Link>
         </div>
       </div>
+    );
+  }
 
-      {/* Content */}
+  const typeInfo = typeLabels[place.place_type] ?? { label: '', color: '#666' };
+
+  return (
+    <div className="min-h-screen flex flex-col" style={{ background: 'var(--bg-base)' }}>
+      <div className="shrink-0 px-4 h-12 flex items-center gap-3" style={{ borderBottom: '1px solid var(--border)' }}>
+        <Link href="/" style={{ color: 'var(--text-muted)' }} className="hover:brightness-125">
+          <ArrowLeft size={18} />
+        </Link>
+        <h1 className="text-sm font-semibold font-display truncate" style={{ color: 'var(--text-primary)' }}>
+          {place.city_name}
+        </h1>
+        <span
+          className="shrink-0 text-[10px] font-medium px-2.5 py-0.5 rounded-full ml-auto"
+          style={{ background: `${typeInfo.color}20`, color: typeInfo.color, border: `1px solid ${typeInfo.color}30` }}
+        >
+          {typeInfo.label}
+        </span>
+      </div>
+
       <div className="flex-1 overflow-y-auto">
-        <div className="p-5 space-y-5">
-          {/* Songs Card */}
-          {location && (
-            <div className="rounded-2xl p-4 space-y-3" style={{ background: 'var(--glass-bg)', border: '1px solid hsl(var(--glass-border))', backdropFilter: 'blur(20px)' }}>
-              <h2 className="text-foreground font-semibold text-sm flex items-center gap-2">
-                <div className="w-5 h-5 rounded-md flex items-center justify-center" style={{ background: 'var(--gradient-bloom)' }}>
-                  <Music className="w-3 h-3 text-white" />
-                </div>
-                关联歌曲
-              </h2>
-              <div className="space-y-3">
-                {location.songs.map((song) => (
-                  <div key={song.id} className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0" style={{ background: 'hsl(var(--primary)/0.12)', border: '1px solid hsl(var(--primary)/0.2)' }}>
-                      <Music className="w-3.5 h-3.5 text-primary" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-foreground font-semibold text-sm">《{song.name}》</p>
-                      <p className="text-muted-foreground text-xs mt-0.5">
-                        {song.artist}{song.album ? ` · ${song.album}` : ''} · {song.year}年
-                      </p>
-                    </div>
-                    <span className="text-[10px] font-medium px-2 py-0.5 rounded-full text-primary" style={{ background: 'hsl(var(--primary)/0.12)' }}>
-                      {song.year}
-                    </span>
-                  </div>
-                ))}
-              </div>
+        <div className="max-w-lg mx-auto px-4 py-5 space-y-4">
+          {/* Place info */}
+          <div className="rounded-2xl p-5 space-y-3" style={{ background: 'var(--bg-surface)', border: '1px solid var(--border)' }}>
+            {place.lyric_text && (
+              <p className="text-sm italic text-center leading-relaxed font-display" style={{ color: 'var(--text-secondary)' }}>
+                &ldquo;{place.lyric_text}&rdquo;
+              </p>
+            )}
+            <div className="text-center">
+              <h2 className="font-semibold font-display" style={{ color: 'var(--text-primary)' }}>{place.song_title}</h2>
+              {place.album_name && <p className="text-xs mt-0.5" style={{ color: 'var(--text-muted)' }}>专辑：{place.album_name}</p>}
             </div>
-          )}
-
-          {/* Story */}
-          <div className="space-y-2">
-            <h2 className="text-foreground font-semibold text-sm">地点故事</h2>
-            <p className="text-muted-foreground text-sm leading-relaxed">{place?.place_story ?? location?.description ?? '暂无描述'}</p>
-            {/* Lyric excerpt card */}
-            {location && location.songs.map((s) => s.lyric).filter(Boolean).length > 0 && (
-              <div className="rounded-2xl p-4 space-y-3" style={{ background: 'hsl(var(--primary)/0.08)', border: '1px solid hsl(var(--primary)/0.18)', backdropFilter: 'blur(20px)' }}>
-                <h2 className="text-foreground font-semibold text-sm flex items-center gap-2">
-                  <Music className="w-4 h-4 text-primary" />
-                  歌词摘录
-                </h2>
-                <div className="space-y-3">
-                  {location.songs.filter(s => s.lyric).map((song) => (
-                    <div key={song.id} className="space-y-1">
-                      <p className="text-muted-foreground text-xs italic leading-relaxed">
-                        &ldquo;{song.lyric}&rdquo;
-                      </p>
-                      <p className="text-muted-foreground text-[10px] text-right">
-                        — 《{song.name}》({song.year})
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              </div>
+            <div className="flex items-center justify-center gap-4 text-xs pt-2" style={{ borderTop: '1px solid var(--border)', color: 'var(--text-muted)' }}>
+              <span>📍 {place.country_area}</span>
+              <span>🏷️ {checkinCount} 人已打卡</span>
+            </div>
+            {place.place_story && (
+              <p className="text-xs leading-relaxed rounded-lg p-3" style={{ color: 'var(--text-secondary)', background: 'var(--glass-bg)' }}>
+                {place.place_story}
+              </p>
             )}
           </div>
 
-          {/* Stats */}
-          <div className="flex items-center gap-2 py-3 border-y border-border/60">
-            <Users className="w-4 h-4 text-muted-foreground" />
-            <span className="text-muted-foreground text-sm">
-              已有 <span className="text-foreground font-semibold">{totalCount.toLocaleString()}</span> 人在此打卡
-            </span>
-          </div>
-
-          {/* My check-in photos */}
-          {myCheckins.length > 0 && (
-            <div className="space-y-3">
-              <h2 className="text-foreground font-semibold text-sm">我的打卡记录</h2>
-              {myCheckins.map((checkin) => (
-                <div key={checkin.id} className="rounded-2xl p-4 space-y-3" style={{ background: 'var(--glass-bg)', border: '1px solid hsl(var(--glass-border))' }}>
-                  {checkin.content && <p className="text-foreground text-sm leading-relaxed">{checkin.content}</p>}
-                  {checkin.photos.length > 0 && (
-                    <div className={`grid gap-2 ${checkin.photos.length === 1 ? 'grid-cols-1' : 'grid-cols-3'}`}>
-                      {checkin.photos.map((photo, idx) => (
-                        <img key={idx} src={photo} alt="" className="w-full aspect-square object-cover rounded-xl" />
-                      ))}
-                    </div>
-                  )}
-                  <p className="text-muted-foreground text-xs">
-                    {new Date(checkin.createdAt).toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' })}
-                  </p>
-                </div>
-              ))}
+          {/* Comments section */}
+          <div className="rounded-2xl p-4" style={{ background: 'var(--bg-surface)', border: '1px solid var(--border)' }}>
+            <div className="flex items-center gap-2 mb-4">
+              <MessageCircle size={13} style={{ color: 'var(--primary)' }} />
+              <span className="text-xs font-medium font-display" style={{ color: 'var(--text-primary)' }}>
+                评论 ({comments.length})
+              </span>
             </div>
-          )}
 
-          {/* Comments */}
-          <div className="rounded-2xl p-4 space-y-4" style={{ background: 'var(--glass-bg)', border: '1px solid hsl(var(--glass-border))' }}>
-            <h3 className="text-xs font-semibold text-foreground uppercase tracking-wide">
-              评论 ({comments.length})
-            </h3>
-            {comments.length === 0 ? (
-              <p className="text-center text-xs text-muted-foreground py-6">还没有评论，来写下第一条吧</p>
-            ) : (
-              <div className="space-y-4">
-                {comments.map((comment) => (
+            <div className="space-y-4">
+              {comments.length === 0 ? (
+                <p className="text-center text-xs py-6" style={{ color: 'var(--text-muted)' }}>
+                  还没有评论，来写下第一条吧
+                </p>
+              ) : (
+                comments.map((comment) => (
                   <div key={comment.id} className="flex gap-3">
-                    <div className="w-7 h-7 rounded-full bg-muted flex items-center justify-center text-xs shrink-0 overflow-hidden">
+                    <div
+                      className="w-7 h-7 rounded-full flex items-center justify-center text-xs shrink-0 overflow-hidden"
+                      style={{ background: 'var(--gradient-glow)' }}
+                    >
                       {comment.profiles?.avatar_url ? (
+                        // eslint-disable-next-line @next/next/no-img-element -- 头像可能来自未配置 OAuth/CDN 域名，保留原生 img 避免 Next Image 运行时域名错误
                         <img src={comment.profiles.avatar_url} alt="" className="w-full h-full object-cover" />
                       ) : (
-                        <span className="text-muted-foreground">{comment.profiles?.nickname?.[0] ?? '?'}</span>
+                        <span style={{ color: '#1a1512', fontWeight: 700 }}>
+                          {comment.profiles?.nickname?.[0] ?? '?'}
+                        </span>
                       )}
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2">
-                        <span className="text-xs font-medium text-foreground">
+                        <span className="text-xs font-medium" style={{ color: 'var(--text-primary)' }}>
                           {comment.profiles?.nickname ?? '未知用户'}
                         </span>
-                        <span className="text-[10px] text-muted-foreground">
+                        <span className="text-[10px]" style={{ color: 'var(--text-muted)' }}>
                           {new Date(comment.created_at).toLocaleDateString('zh-CN')}
                         </span>
                         {user && comment.user_id === user.id && (
-                          <button onClick={() => handleDelete(comment.id)} className="ml-auto text-muted-foreground hover:text-destructive transition-colors">
-                            <FiTrash2 size={12} />
+                          <button
+                            onClick={() => handleDelete(comment.id)}
+                            className="ml-auto hover:brightness-150 transition-all"
+                            style={{ color: 'var(--text-muted)' }}
+                            title="删除"
+                          >
+                            <Trash2 size={12} />
                           </button>
                         )}
                       </div>
-                      <p className="text-xs text-foreground mt-1 leading-relaxed">{comment.comment_content}</p>
+                      <p className="text-xs mt-1 leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+                        {comment.comment_content}
+                      </p>
                     </div>
                   </div>
-                ))}
-              </div>
-            )}
+                ))
+              )}
+            </div>
+
             {hasMore && (
-              <button onClick={() => loadComments(page + 1)} className="w-full py-2 text-xs text-muted-foreground hover:text-foreground transition-colors">
+              <button
+                onClick={() => loadComments(page + 1)}
+                className="w-full mt-4 py-2 text-xs transition-all hover:brightness-125"
+                style={{ color: 'var(--text-muted)' }}
+              >
                 加载更多
               </button>
             )}
           </div>
-
-          {/* Comment input */}
-          {user ? (
-            <div className="sticky bottom-0 pt-2">
-              <div className="flex gap-2 p-3 rounded-2xl" style={{ background: 'var(--glass-bg)', border: '1px solid hsl(var(--glass-border))' }}>
-                <input
-                  value={newComment}
-                  onChange={(e) => setNewComment(e.target.value)}
-                  placeholder="写下你的评论..."
-                  maxLength={200}
-                  className="flex-1 px-3 py-2 rounded-xl text-sm bg-background text-foreground placeholder:text-muted-foreground focus:outline-none border border-border"
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSubmit(); }
-                  }}
-                />
-                <button
-                  onClick={handleSubmit}
-                  disabled={!newComment.trim() || submitting}
-                  className="px-4 py-2 rounded-xl text-sm text-white bg-primary hover:bg-primary/90 disabled:opacity-50 transition-colors"
-                >
-                  <FiSend size={16} />
-                </button>
-              </div>
-            </div>
-          ) : (
-            <div className="text-center py-4">
-              <button onClick={() => router.push('/login')} className="text-primary text-xs underline underline-offset-4">
-                登录后发表评论
-              </button>
-            </div>
-          )}
-
-          <div className="h-4" />
         </div>
       </div>
 
-      {/* Bottom Actions */}
-      <div className="flex-shrink-0 px-5 py-4 border-t border-border/60 flex gap-3" style={{ background: 'hsl(var(--card)/0.9)', backdropFilter: 'blur(20px)' }}>
-        <button
-          onClick={handleNavigate}
-          className="flex-1 py-3 rounded-full border border-border text-foreground text-sm font-medium flex items-center justify-center gap-2 hover:border-primary/40 transition-all"
+      {/* Comment input */}
+      {user ? (
+        <div
+          className="shrink-0 px-4 py-3 flex gap-2"
+          style={{ borderTop: '1px solid var(--border)', background: 'var(--bg-overlay)', backdropFilter: 'blur(20px)' }}
         >
-          <Navigation className="w-4 h-4" />
-          立即前往
-        </button>
-        <button
-          onClick={() => checked ? null : router.push(`/checkin/${id}`)}
-          disabled={checked}
-          className="flex-1 py-3 rounded-full text-white text-sm font-semibold flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
-          style={!checked ? { background: 'var(--gradient-bloom)' } : { background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))' }}
-        >
-          <CheckCircle className="w-4 h-4" />
-          {checked ? '已打卡' : '去打卡'}
-        </button>
+          <input
+            value={newComment}
+            onChange={(e) => setNewComment(e.target.value)}
+            placeholder="写下你的评论..."
+            maxLength={200}
+            className="flex-1 px-3 py-2.5 rounded-xl text-sm outline-none transition-all"
+            style={{
+              background: 'var(--glass-bg)',
+              border: '1px solid var(--glass-border)',
+              color: 'var(--text-primary)',
+            }}
+            onFocus={(e) => { e.target.style.borderColor = 'rgba(212,184,134,0.3)'; }}
+            onBlur={(e) => { e.target.style.borderColor = 'var(--glass-border)'; }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSubmit(); }
+            }}
+          />
+          <button
+            onClick={handleSubmit}
+            disabled={!newComment.trim() || submitting}
+            className="px-4 py-2.5 rounded-xl disabled:opacity-40 transition-all"
+            style={{ background: 'var(--gradient-glow)', color: '#1a1512' }}
+          >
+            <Send size={16} />
+          </button>
+        </div>
+      ) : (
+        <div className="shrink-0 text-center py-4">
+          <Link href="/login" className="text-xs hover:underline" style={{ color: 'var(--primary)' }}>
+            登录后发表评论
+          </Link>
+        </div>
+      )}
+
+      <div className="shrink-0 px-4 py-4 text-center">
+        <p className="text-[10px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+          歌词版权归属所属唱片公司，本网站仅歌迷非公益情怀使用
+        </p>
       </div>
     </div>
   );

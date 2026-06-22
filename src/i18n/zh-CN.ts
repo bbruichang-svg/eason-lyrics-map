@@ -1,4 +1,4 @@
-export default {
+const zhCNTranslations = {
   common: {
     appName: '音乐地图',
   },
@@ -78,3 +78,5 @@ export default {
     backHome: '返回地图',
   },
 };
+
+export default zhCNTranslations;

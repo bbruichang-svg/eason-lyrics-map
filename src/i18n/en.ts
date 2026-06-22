@@ -1,4 +1,4 @@
-export default {
+const enTranslations = {
   common: {
     appName: 'Music Map',
   },
@@ -78,3 +78,5 @@ export default {
     backHome: 'Back to Map',
   },
 };
+
+export default enTranslations;

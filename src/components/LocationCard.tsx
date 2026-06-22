@@ -1,8 +1,10 @@
 'use client';
 
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Music, MapPin, Users, ChevronRight, CheckCircle } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import Image from 'next/image';
+import { Music, Users, ChevronRight, CheckCircle, Calendar, Heart, Globe } from 'lucide-react';
+import { useWishlist } from '@/hooks/useWishlist';
 import type { Location } from '@/data/locations';
 
 interface LocationCardProps {
@@ -14,94 +16,226 @@ interface LocationCardProps {
 }
 
 export default function LocationCard({ location, checked, checkinCount, onClose, onCheckin }: LocationCardProps) {
-  const navigate = useRouter();
+  const router = useRouter();
+  const [showAllSongs, setShowAllSongs] = useState(false);
+  const { isWished, toggle } = useWishlist();
+  const wished = isWished(location.id);
+  const displaySongs = showAllSongs ? location.songs : location.songs.slice(0, 2);
+  const hasMoreSongs = location.songs.length > 2;
 
   return (
-    <div className="animate-card-slide-up bg-card/95 backdrop-blur-2xl border-t border-white/10 rounded-t-3xl p-5 shadow-card">
-      <div className="w-10 h-1 rounded-full mx-auto mb-5" style={{ background: 'hsl(var(--border))' }} />
+    <div
+      className="animate-card-slide-up rounded-t-[24px] p-6 card-3d"
+      style={{
+        background: 'var(--glass-bg-dark)',
+        backdropFilter: 'blur(24px)',
+        borderTop: '1px solid var(--glass-border)',
+        boxShadow: '0 -8px 32px rgba(0,0,0,0.4), inset 0 1px 0 rgba(56,189,248,0.1)',
+        transformOrigin: 'center bottom',
+      }}
+    >
+      {/* 顶部装饰条 - 科技感扫描线 */}
+      <div className="flex justify-center mb-5">
+        <div className="relative">
+          <div
+            className="w-16 h-1 rounded-full"
+            style={{ background: 'linear-gradient(90deg, transparent, var(--primary), transparent)' }}
+          />
+          <div
+            className="absolute inset-0 w-16 h-1 rounded-full animate-pulse"
+            style={{ background: 'linear-gradient(90deg, transparent, var(--primary), transparent)', opacity: 0.5 }}
+          />
+        </div>
+      </div>
 
-      <div className="flex gap-4">
-        <div className="w-20 h-20 rounded-2xl overflow-hidden flex-shrink-0 relative shadow-card">
-          <img src={location.cover} alt={location.name} className="w-full h-full object-cover" />
+      <div className="flex gap-5">
+        {/* 封面 - 科技感边框 + 发光效果 */}
+        <div
+          className="w-[96px] h-[96px] rounded-2xl overflow-hidden shrink-0 relative"
+          style={{
+            boxShadow: '0 0 0 1px rgba(56,189,248,0.15), 0 8px 24px rgba(0,0,0,0.4)',
+          }}
+        >
+          <Image src={location.cover} alt={location.name} fill sizes="96px" className="object-cover" />
           {checked && (
-            <div className="absolute inset-0 bg-checked/40 flex items-center justify-center">
-              <CheckCircle className="w-6 h-6 text-green-400" />
+            <div
+              className="absolute inset-0 flex items-center justify-center"
+              style={{ background: 'rgba(16,185,129,0.45)' }}
+            >
+              <CheckCircle className="w-8 h-8" style={{ color: '#10b981', filter: 'drop-shadow(0 0 8px rgba(16,185,129,0.6))' }} />
             </div>
           )}
+          {/* 发光边框动画 */}
+          <div
+            className="absolute inset-0 rounded-2xl pointer-events-none"
+            style={{
+              boxShadow: checked ? 'inset 0 0 0 2px #10b981' : 'inset 0 0 0 1px rgba(56,189,248,0.2)',
+            }}
+          />
         </div>
 
+        {/* 信息区域 */}
         <div className="flex-1 min-w-0">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
-              <h3 className="font-display font-semibold text-lg text-foreground leading-tight truncate">
+              <h3
+                className="text-lg font-bold leading-tight truncate font-display tracking-wide"
+                style={{ color: 'var(--text-primary)', textShadow: '0 0 20px rgba(56,189,248,0.2)' }}
+              >
                 {location.name}
               </h3>
-              <div className="flex items-center gap-1 mt-0.5">
-                <MapPin className="w-3 h-3 text-muted-foreground flex-shrink-0" />
-                <span className="text-muted-foreground text-xs truncate">{location.city} · {location.country}</span>
+              <div className="flex items-center gap-1.5 mt-1">
+                <Globe size={12} style={{ color: 'var(--primary)', opacity: 0.7 }} />
+                <span style={{ color: 'var(--text-secondary)' }} className="text-xs truncate">
+                  {location.city} · {location.country}
+                </span>
               </div>
             </div>
             {checked ? (
-              <span className="flex-shrink-0 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-checked/15 text-checked border border-checked/20">
-                已打卡
+              <span
+                className="shrink-0 text-[10px] font-bold px-3 py-1 rounded-full"
+                style={{
+                  background: 'rgba(16,185,129,0.15)',
+                  color: '#10b981',
+                  border: '1px solid rgba(16,185,129,0.3)',
+                  boxShadow: '0 0 10px rgba(16,185,129,0.2)',
+                }}
+              >
+                ✦ 已点亮
               </span>
-            ) : location.isHot ? (
-              <span className="flex-shrink-0 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-primary/15 text-primary border border-primary/25">
-                热门
-              </span>
-            ) : null}
+            ) : (
+              <button
+                onClick={(e) => { e.stopPropagation(); toggle(location.id); }}
+                className="shrink-0 transition-all hover:scale-110"
+                title={wished ? '取消想去' : '标记想去'}
+              >
+                <Heart
+                  size={18}
+                  style={{
+                    color: wished ? '#ef4444' : 'var(--text-muted)',
+                    fill: wished ? '#ef4444' : 'transparent',
+                    transition: 'all 0.2s ease',
+                    filter: wished ? 'drop-shadow(0 0 6px rgba(239,68,68,0.5))' : 'none',
+                  }}
+                />
+              </button>
+            )}
           </div>
 
-          <div className="mt-2.5 space-y-1.5">
-            {location.songs.slice(0, 2).map((song) => (
-              <div key={song.id} className="flex items-start gap-2">
-                <div className="w-5 h-5 rounded-md bg-primary/15 flex items-center justify-center flex-shrink-0 mt-0.5">
-                  <Music className="w-2.5 h-2.5 text-primary" />
+          {/* 歌曲列表 */}
+          <div className="mt-3 space-y-2">
+            {displaySongs.map((song) => (
+              <div key={song.id} className="flex items-start gap-2.5">
+                <div
+                  className="w-6 h-6 rounded-lg flex items-center justify-center shrink-0 mt-0.5"
+                  style={{ background: 'rgba(56,189,248,0.12)', border: '1px solid rgba(56,189,248,0.1)' }}
+                >
+                  <Music size={11} style={{ color: 'var(--primary)' }} />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <span className="text-foreground text-sm font-medium truncate block">《{song.name}》</span>
+                  <span style={{ color: 'var(--text-primary)' }} className="text-sm font-semibold truncate block">
+                    《{song.name}》
+                  </span>
                   {song.lyric && (
-                    <span className="text-muted-foreground text-[10px] italic truncate block leading-relaxed mt-0.5">
+                    <span
+                      style={{ color: 'var(--text-muted)' }}
+                      className="text-[10px] italic truncate block leading-relaxed mt-0.5"
+                    >
                       &ldquo;{song.lyric}&rdquo;
                     </span>
                   )}
                 </div>
-                <span className="text-muted-foreground text-xs flex-shrink-0 mt-0.5">{song.year}</span>
+                <span style={{ color: 'var(--primary)', opacity: 0.6 }} className="text-[10px] shrink-0 mt-1 font-mono">
+                  {song.year}
+                </span>
               </div>
             ))}
+            {hasMoreSongs && (
+              <button
+                onClick={() => setShowAllSongs(!showAllSongs)}
+                className="flex items-center gap-1.5 text-[10px] mt-1.5 transition-all hover:brightness-125"
+                style={{ color: 'var(--primary)', opacity: 0.7 }}
+              >
+                <span style={{ transform: showAllSongs ? 'rotate(180deg)' : 'rotate(0deg)', display: 'inline-block', transition: 'transform 0.2s' }}>▼</span>
+                {showAllSongs ? '收起' : `展开全部 ${location.songs.length} 首`}
+              </button>
+            )}
           </div>
 
-          <div className="flex items-center gap-1.5 mt-2">
-            <Users className="w-3 h-3 text-muted-foreground" />
-            <span className="text-muted-foreground text-xs">{checkinCount.toLocaleString()} 人到访</span>
-          </div>
-          {location.tour && (
-            <div className="mt-2 pt-2 border-t border-border/40">
-              <div className="flex items-center gap-1.5">
-                <svg className="w-3 h-3 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                <span className="text-primary text-[10px] font-medium">FEAR AND DREAMS 巡演</span>
-              </div>
-              <p className="text-muted-foreground text-[10px] mt-0.5">
-                {location.tour.venue} · {location.tour.shows}场 · {location.tour.period}
-              </p>
+          {/* 统计信息 */}
+          <div className="flex items-center gap-4 mt-3">
+            <div className="flex items-center gap-1.5">
+              <Users size={12} style={{ color: 'var(--primary)', opacity: 0.5 }} />
+              <span style={{ color: 'var(--text-secondary)' }} className="text-xs font-medium">
+                {checkinCount.toLocaleString()} 位探索者
+              </span>
             </div>
-          )}
+            {location.tour && (
+              <div className="flex items-center gap-1.5">
+                <Calendar size={12} style={{ color: 'var(--primary)', opacity: 0.5 }} />
+                <span style={{ color: 'var(--text-muted)' }} className="text-[10px]">
+                  {location.tour.shows} 场巡演
+                </span>
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
-      <div className="flex gap-3 mt-4">
+      {/* 操作按钮 - 3D 立体科技感风格 */}
+      <div className="flex gap-3 mt-5">
         <button
           onClick={onClose}
-          className="flex-1 py-2.5 rounded-full border border-white/12 text-muted-foreground text-sm font-medium hover:text-foreground hover:border-white/20 transition-all"
+          className="btn-3d"
+          style={{
+            flex: 1,
+            padding: '12px 0',
+            borderRadius: '999px',
+            border: '1px solid var(--glass-border)',
+            color: 'var(--text-secondary)',
+            fontSize: '13px',
+            fontWeight: 600,
+            background: 'rgba(30,41,59,0.7)',
+            backdropFilter: 'blur(8px)',
+          }}
         >
           关闭
         </button>
         <button
-          onClick={() => navigate.push(`/place/${location.id}`)}
-          className="flex-1 py-2.5 rounded-full text-white text-sm font-semibold flex items-center justify-center gap-1.5 btn-bloom"
-          style={{ background: 'var(--gradient-bloom)' }}
+          onClick={onCheckin}
+          className="btn-3d"
+          style={{
+            flex: 1,
+            padding: '12px 0',
+            borderRadius: '999px',
+            fontSize: '13px',
+            fontWeight: 800,
+            color: '#0a0e17',
+            background: 'var(--gradient-glow)',
+            border: 'none',
+            cursor: 'pointer',
+            boxShadow: '0 0 20px rgba(56,189,248,0.5), 0 4px 12px rgba(0,0,0,0.3)',
+            letterSpacing: '0.5px',
+          }}
         >
-          查看详情 <ChevronRight className="w-3.5 h-3.5" />
+          {checked ? '✦ 已点亮 ✓' : '✦ 点亮足迹'}
+        </button>
+        <button
+          onClick={() => router.push(`/place/${location.id}`)}
+          className="btn-3d"
+          style={{
+            width: 46,
+            borderRadius: '999px',
+            border: '1px solid var(--glass-border)',
+            color: 'var(--primary)',
+            background: 'rgba(30,41,59,0.7)',
+            cursor: 'pointer',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <ChevronRight size={18} />
         </button>
       </div>
     </div>

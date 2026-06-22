@@ -1,0 +1,86 @@
+'use client';
+
+import Image from 'next/image';
+import type { Location } from '@/data/locations';
+
+interface GlobeCityCardProps {
+  location: Location | null;
+  selected: boolean;
+  onClose: () => void;
+}
+
+export default function GlobeCityCard({ location, selected, onClose }: GlobeCityCardProps) {
+  if (!location) return null;
+
+  const firstSong = location.songs[0];
+
+  return (
+    <div className="earth-city-card hud-panel hud-corners animate-fade-in pointer-events-auto">
+      <div className="relative h-28 overflow-hidden border-b border-[rgba(56,189,248,0.12)]">
+        <Image src={location.cover} alt={location.name} fill sizes="360px" className="object-cover opacity-70" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/45 to-transparent" />
+        <button
+          onClick={onClose}
+          className="absolute right-3 top-2 rounded-full px-2 text-slate-400 transition hover:bg-white/10 hover:text-sky-200"
+          aria-label="关闭地点卡片"
+          title={selected ? '关闭选中地点' : '清除预览'}
+        >
+          ×
+        </button>
+        <div className="absolute bottom-3 left-4 right-4">
+          <div className="text-[10px] uppercase tracking-[0.28em] text-sky-200/60">{location.country}</div>
+          <div className="mt-1 text-3xl font-light tracking-wide text-slate-100 font-display">{location.city}</div>
+        </div>
+      </div>
+
+      <div className="p-4">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.28em] text-sky-300/70">
+            <span className="h-1.5 w-1.5 rounded-full bg-sky-300 shadow-[0_0_10px_rgba(56,189,248,0.8)]" />
+            {selected ? 'Selected signal' : 'Lyric landmark'}
+          </div>
+          <span className="rounded-full border border-amber-300/20 px-2 py-0.5 text-[9px] uppercase tracking-[0.2em] text-amber-200/80">
+            {location.songs.length} tracks
+          </span>
+        </div>
+
+        <div className="mt-3 text-lg font-light tracking-wide text-slate-100 font-display">{location.name}</div>
+        <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-slate-400">
+          {location.description}
+        </p>
+
+        {firstSong && (
+          <div className="mt-4 border-t border-[rgba(56,189,248,0.1)] pt-3">
+            <div className="text-[10px] uppercase tracking-[0.28em] text-slate-500">
+              First transmission
+            </div>
+            <div className="mt-3 flex gap-3">
+              <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded border border-[rgba(245,158,11,0.25)] bg-slate-900">
+                <Image src={location.cover} alt={firstSong.name} fill sizes="64px" className="object-cover" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="truncate text-sm text-slate-100">《{firstSong.name}》</div>
+                <div className="mt-1 text-[10px] text-slate-500">{firstSong.year} · {firstSong.artist}</div>
+                {firstSong.lyric && (
+                  <div className="mt-2 line-clamp-2 text-[11px] italic leading-relaxed text-slate-400">
+                    “{firstSong.lyric}”
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+
+        <button
+          type="button"
+          onClick={() => {
+            window.location.href = `/checkin/${location.id}`;
+          }}
+          className="mt-4 w-full rounded border border-sky-300/20 bg-sky-400/10 py-2 text-[10px] font-semibold uppercase tracking-[0.28em] text-sky-200 shadow-[0_0_18px_rgba(56,189,248,0.08)] transition hover:border-sky-200/40 hover:bg-sky-300/15"
+        >
+          Explore City
+        </button>
+      </div>
+    </div>
+  );
+}

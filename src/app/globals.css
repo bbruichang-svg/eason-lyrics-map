@@ -1,231 +1,767 @@
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Inter:wght@300;400;500;600&display=swap');
 @import "leaflet/dist/leaflet.css";
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-@layer base {
-  :root {
-    /* === Misty Garden Design System === */
-    /* Inspired by Eason Chan FNDS concert KV — overcast sky + floral bloom */
+/* ============================================================
+   ✦ 3D 立体变换工具类
+   ============================================================ */
+.perspective-1000 {
+  perspective: 1000px;
+}
+.preserve-3d {
+  transform-style: preserve-3d;
+}
 
-    --background: 224 22% 9%;
-    --foreground: 220 18% 88%;
+/* 3D 悬停效果 - 卡片上浮 + 光影 */
+.card-3d {
+  transform-style: preserve-3d;
+  transition: transform 0.3s cubic-bezier(0.23, 1, 0.32, 1), box-shadow 0.3s ease;
+  will-change: transform;
+}
+.card-3d:hover {
+  transform: translateY(-8px) rotateX(4deg) rotateY(-4deg) scale(1.02);
+  box-shadow:
+    0 20px 40px rgba(0,0,0,0.4),
+    0 0 30px rgba(56,189,248,0.15),
+    inset 0 1px 0 rgba(255,255,255,0.1);
+}
 
-    --card: 224 20% 13%;
-    --card-foreground: 220 18% 88%;
+/* 标记立体弹跳效果 */
+.marker-bounce {
+  animation: marker-bounce 2s cubic-bezier(0.23, 1, 0.32, 1) infinite;
+}
+@keyframes marker-bounce {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-6px) scale(1.1); }
+}
 
-    --popover: 224 20% 13%;
-    --popover-foreground: 220 18% 88%;
-
-    /* Primary — Peony Rose Pink */
-    --primary: 338 58% 57%;
-    --primary-foreground: 0 0% 100%;
-
-    /* Secondary — Muted surface */
-    --secondary: 224 16% 20%;
-    --secondary-foreground: 220 15% 70%;
-
-    /* Muted */
-    --muted: 224 16% 18%;
-    --muted-foreground: 220 12% 52%;
-
-    /* Accent — Lavender Purple */
-    --accent: 275 45% 58%;
-    --accent-foreground: 0 0% 100%;
-
-    /* System colors */
-    --destructive: 0 65% 52%;
-    --destructive-foreground: 0 0% 100%;
-
-    --border: 224 16% 22%;
-    --input: 224 16% 20%;
-    --ring: 338 58% 57%;
-
-    --radius: 0.75rem;
-
-    /* === Extended Palette === */
-    --checked: 142 58% 48%;
-    --checked-foreground: 0 0% 100%;
-    --hot: 35 78% 52%;
-    --hot-foreground: 224 22% 9%;
-    --unchecked: 275 45% 58%;
-
-    /* === Gradients === */
-    --gradient-bloom: linear-gradient(135deg, hsl(338 58% 57%) 0%, hsl(310 52% 50%) 50%, hsl(275 45% 55%) 100%);
-    --gradient-card: linear-gradient(180deg, transparent 0%, hsl(224 22% 9% / 0.92) 100%);
-    --gradient-hero: linear-gradient(160deg, hsl(224 25% 11%) 0%, hsl(280 18% 14%) 50%, hsl(340 20% 13%) 100%);
-    --gradient-subtle: linear-gradient(180deg, hsl(224 22% 9%) 0%, hsl(280 15% 11%) 100%);
-
-    /* === Glass Surface === */
-    --glass-bg: hsl(224 20% 100% / 0.06);
-    --glass-border: hsl(220 30% 100% / 0.12);
-    --glass-hover: hsl(220 30% 100% / 0.10);
-
-    /* === Shadows === */
-    --shadow-bloom: 0 4px 24px hsl(338 58% 57% / 0.35);
-    --shadow-bloom-strong: 0 6px 32px hsl(338 58% 57% / 0.55);
-    --shadow-card: 0 8px 40px hsl(224 22% 4% / 0.6);
-    --shadow-glow-pink: 0 0 20px hsl(338 58% 57% / 0.3);
-    --shadow-glow-lavender: 0 0 20px hsl(275 45% 58% / 0.3);
+/* 立体发光脉冲 */
+.glow-pulse-3d {
+  animation: glow-pulse-3d 2s ease-in-out infinite;
+}
+@keyframes glow-pulse-3d {
+  0%, 100% {
+    filter: drop-shadow(0 0 4px rgba(245,158,11,0.5)) drop-shadow(0 2px 4px rgba(0,0,0,0.3));
   }
-
-  * {
-    @apply border-border;
-    box-sizing: border-box;
-  }
-
-  body {
-    @apply bg-background text-foreground;
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-    background: var(--gradient-subtle);
-  }
-
-  h1, h2, h3 {
-    font-family: 'Playfair Display', Georgia, serif;
+  50% {
+    filter: drop-shadow(0 0 12px rgba(245,158,11,0.8)) drop-shadow(0 4px 12px rgba(0,0,0,0.4));
   }
 }
 
-html,
-body {
-  width: 100%;
-  height: 100%;
+/* ============================================================
+   🌌 Earth Sound 风格 · 科技感深色主题
+   灵感：Eason 全球巡演 · 星际探索美学
+   主调：深蓝黑 × 青色霓虹 × 橙色发光标记
+   ============================================================ */
+
+:root {
+  /* ▸ 基础色板 — Deep Space 深空蓝黑调 */
+  --bg-base:       #0a0e17;   /* 深空底色 */
+  --bg-surface:    #111827;   /* 卡片表面 */
+  --bg-elevated:   #1e293b;   /* 浮层 */
+  --bg-overlay:    rgba(10,14,23,0.94); /* 遮罩 */
+
+  /* ▸ 卡片/弹窗玻璃态 — 科技感透明 */
+  --glass-bg:      rgba(30,41,59,0.75);
+  --glass-bg-dark: rgba(15,23,42,0.85);
+  --glass-border:  rgba(56,189,248,0.15);
+  --glass-border-hover: rgba(56,189,248,0.3);
+  --glass-shadow:  0 8px 32px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.05);
+
+  /* ▸ 主色 — 青色霓虹 (Cyan Neon) */
+  --primary:       #38bdf8;
+  --primary-light: #7dd3fc;
+  --primary-dark:  #0ea5e9;
+  --primary-rgb:   56, 189, 248;
+
+  /* ▸ 辅助色 — 深空蓝 */
+  --accent:        #06b6d4;
+  --accent-light:  #67e8f9;
+
+  /* ▸ 标注色 — 发光标记 */
+  --lyric-color:   #f59e0b;   /* 歌词橙 - 发光点 */
+  --mv-color:      #ec4899;   /* MV粉 */
+  --concert-color: #ef4444;   /* 巡演红 */
+  --eason-local-color: #8b5cf6; /* 艺人紫 */
+
+  /* ▸ 状态色 */
+  --checked:       #10b981;   /* 已打卡绿 */
+  --danger:        #ef4444;
+  --warning:       #f59e0b;
+
+  /* ▸ 前景 */
+  --text-primary:    #f1f5f9;  /* 冷白 */
+  --text-secondary:  #94a3b8;  /* 银灰 */
+  --text-muted:      #64748b;  /* 深空灰 */
+  --text-on-primary: #0a0e17;  /* 青底文字 */
+
+  /* ▸ 边框 */
+  --border: rgba(56,189,248,0.12);
+  --border-light: rgba(56,189,248,0.06);
+
+  /* ▸ 字号 */
+  --font-display: 'Orbitron', 'Times New Roman', Georgia, 'Songti SC', serif;
+  --font-body: system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif;
+
+  /* ▸ 渐变 — 科技感霓虹 */
+  --gradient-glow: linear-gradient(135deg, #38bdf8 0%, #06b6d4 50%, #0891b2 100%);
+  --gradient-cyan: linear-gradient(90deg, transparent, rgba(56,189,248,0.15), transparent);
+  --gradient-warm: linear-gradient(180deg, rgba(56,189,248,0.08) 0%, transparent 100%);
+  --gradient-stars: radial-gradient(ellipse at 50% 0%, rgba(56,189,248,0.12) 0%, transparent 60%);
+
+  /* ▸ 阴影 — 发光效果 */
+  --shadow-card: 0 4px 24px rgba(0,0,0,0.4), 0 1px 4px rgba(0,0,0,0.3);
+  --shadow-glow: 0 0 20px rgba(56,189,248,0.2);
+  --shadow-glow-strong: 0 0 30px rgba(56,189,248,0.35);
+  --shadow-neon: 0 0 10px rgba(56,189,248,0.5), 0 0 20px rgba(56,189,248,0.3), 0 0 40px rgba(56,189,248,0.1);
+
+  /* ▸ 动效曲线 */
+  --ease-out-expo: cubic-bezier(0.19, 1, 0.22, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ▸ Tailwind v3 扩展 */
+@layer base {
+  html, body {
+    @apply m-0 p-0 h-full antialiased;
+    font-family: var(--font-body);
+    background: var(--bg-base);
+    color: var(--text-primary);
+    overflow: hidden;
+  }
+  body {
+    @apply flex flex-col;
+    position: relative;
+  }
+
+  /* 🌌 星空背景层 */
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-image:
+      radial-gradient(1px 1px at 20px 30px, rgba(255,255,255,0.1), transparent),
+      radial-gradient(1px 1px at 40px 70px, rgba(255,255,255,0.08), transparent),
+      radial-gradient(1px 1px at 50px 160px, rgba(255,255,255,0.1), transparent),
+      radial-gradient(1px 1px at 90px 40px, rgba(255,255,255,0.08), transparent),
+      radial-gradient(1px 1px at 130px 80px, rgba(255,255,255,0.06), transparent),
+      radial-gradient(2px 2px at 160px 120px, rgba(56,189,248,0.15), transparent),
+      radial-gradient(1px 1px at 200px 50px, rgba(255,255,255,0.08), transparent),
+      radial-gradient(1px 1px at 250px 90px, rgba(255,255,255,0.1), transparent),
+      radial-gradient(2px 2px at 300px 150px, rgba(245,158,11,0.12), transparent),
+      radial-gradient(1px 1px at 350px 30px, rgba(255,255,255,0.06), transparent),
+      var(--gradient-stars);
+    background-size: 400px 200px;
+    animation: star-twinkle 8s ease-in-out infinite;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  #__next { height: 100%; position: relative; z-index: 1; }
+}
+
+@layer utilities {
+  .font-display { font-family: var(--font-display); }
+}
+
+/* ============================================================
+   ✨ 玻璃态组件工具类
+   ============================================================ */
+.glass-card {
+  background: var(--glass-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+}
+
+.glass-card-dark {
+  background: var(--glass-bg-dark);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+}
+
+.neon-border {
+  position: relative;
+}
+.neon-border::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--primary);
+  border-radius: inherit;
+  opacity: 0.3;
+  box-shadow: var(--shadow-neon);
+  pointer-events: none;
+}
+
+/* ============================================================
+   Earth Sound HUD 复刻样式
+   ============================================================ */
+.earth-sound-page {
+  position: relative;
+  background:
+    radial-gradient(circle at 58% 42%, rgba(56, 189, 248, 0.16), transparent 34%),
+    radial-gradient(circle at 44% 68%, rgba(245, 158, 11, 0.08), transparent 28%),
+    linear-gradient(180deg, #01040a 0%, #06111f 48%, #01040a 100%);
+}
+
+.earth-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 45%, transparent 42%, rgba(0,0,0,0.55) 100%),
+    linear-gradient(90deg, rgba(0,0,0,0.48), transparent 26%, transparent 72%, rgba(0,0,0,0.42));
+}
+
+.earth-scanline {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  opacity: 0.08;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255,255,255,0.08) 0,
+    rgba(255,255,255,0.08) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+}
+
+.earth-frame {
+  position: absolute;
+  inset: 26px;
+  z-index: 7;
+  pointer-events: none;
+  border: 1px solid rgba(56, 189, 248, 0.08);
+}
+
+.earth-frame::before,
+.earth-frame::after {
+  content: '';
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  pointer-events: none;
+}
+
+.earth-frame::before {
+  left: -1px;
+  top: -1px;
+  border-left: 1px solid rgba(203,244,255,0.28);
+  border-top: 1px solid rgba(203,244,255,0.28);
+}
+
+.earth-frame::after {
+  right: -1px;
+  bottom: -1px;
+  border-right: 1px solid rgba(203,244,255,0.28);
+  border-bottom: 1px solid rgba(203,244,255,0.28);
+}
+
+.hud-kicker,
+.hud-label,
+.hud-subtitle {
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.hud-title {
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.hud-decade {
+  font-family: var(--font-body);
+  font-size: 44px;
+  font-weight: 300;
+  line-height: 0.92;
+  letter-spacing: 0.05em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.hud-decade-suffix {
+  margin-left: 0.06em;
+  font-size: 0.52em;
+}
+
+.hud-panel {
+  background: linear-gradient(180deg, rgba(5, 12, 20, 0.78), rgba(3, 8, 14, 0.62));
+  border: 1px solid rgba(56, 189, 248, 0.16);
+  box-shadow:
+    0 18px 50px rgba(0,0,0,0.46),
+    inset 0 1px 0 rgba(255,255,255,0.04),
+    0 0 24px rgba(56,189,248,0.08);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.hud-corners {
+  position: relative;
+}
+.hud-corners::before,
+.hud-corners::after {
+  content: '';
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  pointer-events: none;
+}
+.hud-corners::before {
+  left: -1px;
+  top: -1px;
+  border-left: 1px solid rgba(203, 244, 255, 0.55);
+  border-top: 1px solid rgba(203, 244, 255, 0.55);
+}
+.hud-corners::after {
+  right: -1px;
+  bottom: -1px;
+  border-right: 1px solid rgba(203, 244, 255, 0.55);
+  border-bottom: 1px solid rgba(203, 244, 255, 0.55);
+}
+
+.landing-layer,
+.explorer-layer {
+  transition:
+    opacity 600ms var(--ease-out-expo),
+    transform 700ms var(--ease-out-expo),
+    visibility 0ms linear;
+}
+
+.is-landing .landing-layer {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.is-landing .explorer-layer {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(16px);
+  transition-delay: 0ms, 0ms, 600ms;
+}
+
+.is-explorer .landing-layer {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-18px) scale(0.98);
+  transition-delay: 0ms, 0ms, 600ms;
+}
+
+.is-explorer .explorer-layer {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.earth-city-card {
+  position: absolute;
+  right: 8rem;
+  top: 6.8rem;
+  z-index: 990;
+  width: min(360px, calc(100vw - 2rem));
   overflow: hidden;
 }
 
-/* === Leaflet Map Overrides === */
+@media (max-width: 1024px) {
+  .earth-vignette {
+    background:
+      radial-gradient(circle at 52% 42%, transparent 36%, rgba(0,0,0,0.58) 100%),
+      linear-gradient(90deg, rgba(0,0,0,0.34), transparent 34%, rgba(0,0,0,0.44));
+  }
+
+  .earth-city-card {
+    right: 1.25rem;
+    top: 6rem;
+    width: min(340px, calc(100vw - 2.5rem));
+  }
+}
+
+@media (max-width: 900px) {
+  .earth-city-card {
+    left: 1rem;
+    right: 1rem;
+    top: auto;
+    bottom: 7rem;
+    width: auto;
+  }
+}
+
+@media (max-width: 640px) {
+  .hud-kicker,
+  .hud-label,
+  .hud-subtitle {
+    font-size: 9px;
+    letter-spacing: 0.16em;
+  }
+
+  .hud-title {
+    font-size: 13px;
+    letter-spacing: 0.16em;
+  }
+
+  .hud-decade {
+    font-size: 34px;
+  }
+
+  .earth-sound-page {
+    background:
+      radial-gradient(circle at 50% 38%, rgba(56, 189, 248, 0.12), transparent 38%),
+      linear-gradient(180deg, #01040a 0%, #06111f 48%, #01040a 100%);
+  }
+
+  .earth-scanline {
+    opacity: 0.045;
+  }
+
+  .earth-frame {
+    inset: 12px;
+  }
+
+  .earth-frame::before,
+  .earth-frame::after {
+    width: 22px;
+    height: 22px;
+  }
+
+  .hud-corners::before,
+  .hud-corners::after {
+    width: 16px;
+    height: 16px;
+  }
+
+  .earth-city-card {
+    bottom: 6.25rem;
+    max-height: 48dvh;
+    overflow-y: auto;
+  }
+
+  .landing-layer h1 {
+    letter-spacing: -0.04em;
+  }
+
+  .landing-layer nav {
+    align-items: flex-start;
+  }
+
+  .is-explorer .landing-layer {
+    transform: translateY(-10px) scale(0.99);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .earth-scanline,
+  .particle,
+  .animate-neon-glow,
+  .animate-glow-pulse,
+  .animate-spin-record {
+    animation: none !important;
+  }
+
+  .landing-layer,
+  .explorer-layer {
+    transition: none !important;
+  }
+}
+
+/* ============================================================
+   Leaflet 地图覆写 — 夜景风格
+   ============================================================ */
 .leaflet-container {
-  background: hsl(210 16% 60%);
-  font-family: 'Inter', sans-serif;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  background: #0a0e17 !important;
+  filter: saturate(0.7) contrast(1.1) brightness(0.85);
 }
 
+/* 地图瓦片滤镜 - 调整为夜景风格 */
 .leaflet-tile-pane {
-  filter: grayscale(0.88) sepia(0.45) hue-rotate(178deg) brightness(0.58) contrast(0.9) saturate(1.3);
+  filter: brightness(0.6) saturate(0.5) hue-rotate(190deg) contrast(1.15);
 }
 
-.leaflet-popup-content-wrapper {
-  background: hsl(224 20% 13%);
-  border: 1px solid hsl(var(--glass-border));
-  border-radius: 16px;
-  box-shadow: var(--shadow-card);
-  color: hsl(220 18% 88%);
+.leaflet-control-zoom a {
+  background: var(--glass-bg-dark) !important;
+  color: var(--text-primary) !important;
+  border-color: var(--glass-border) !important;
+  backdrop-filter: blur(12px);
+}
+
+.leaflet-control-zoom a:hover {
+  background: var(--bg-elevated) !important;
+  border-color: var(--primary) !important;
+  box-shadow: 0 0 12px rgba(56,189,248,0.3);
+}
+
+/* ▸ 标记微动效 + 发光 */
+.custom-marker {
+  background: none !important;
+  border: none !important;
+  transition: transform 0.3s var(--ease-out-expo), filter 0.3s ease;
+}
+.custom-marker:hover {
+  transform: scale(1.15);
+  filter: drop-shadow(0 0 8px rgba(245,158,11,0.6));
+}
+
+/* 发光标记效果 */
+.marker-glow {
+  animation: marker-pulse 2s ease-in-out infinite;
+}
+
+/* ▸ 弹窗 - 玻璃态 */
+.custom-popup .leaflet-popup-content-wrapper {
+  border-radius: 16px !important;
+  padding: 0 !important;
+  overflow: hidden;
+  background: var(--glass-bg-dark) !important;
+  backdrop-filter: blur(20px) !important;
+  box-shadow: var(--glass-shadow), 0 0 0 1px rgba(56,189,248,0.1) !important;
+  border: 1px solid var(--glass-border) !important;
+}
+
+.custom-popup .leaflet-popup-content {
+  margin: 0 !important;
+  min-width: 260px;
+  max-width: 320px;
+  color: var(--text-primary);
+}
+
+.custom-popup .leaflet-popup-tip {
+  background: var(--glass-bg-dark) !important;
+  border: 1px solid var(--glass-border) !important;
+  border-top: none !important;
+  border-left: none !important;
+  box-shadow: none !important;
   backdrop-filter: blur(20px);
 }
 
-.leaflet-popup-tip {
-  background: hsl(224 20% 13%);
+/* ============================================================
+   🌠 动效
+   ============================================================ */
+
+/* 星星闪烁 */
+@keyframes star-twinkle {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
 }
 
-.leaflet-popup-close-button {
-  color: hsl(220 12% 52%) !important;
-}
-
-/* === Frosted Glass === */
-.glass {
-  background: var(--glass-bg);
-  backdrop-filter: blur(20px) saturate(140%);
-  -webkit-backdrop-filter: blur(20px) saturate(140%);
-  border: 1px solid hsl(var(--glass-border));
-}
-
-/* === Animations === */
-@keyframes bloom-pulse {
-  0% { transform: scale(1); opacity: 0.8; box-shadow: 0 0 0 0 hsl(338 58% 57% / 0.5); }
-  70% { transform: scale(1.08); opacity: 1; box-shadow: 0 0 0 10px hsl(338 58% 57% / 0); }
-  100% { transform: scale(1); opacity: 0.8; box-shadow: 0 0 0 0 hsl(338 58% 57% / 0); }
-}
-
-@keyframes card-slide-up {
-  from { transform: translateY(100%); opacity: 0; }
-  to { transform: translateY(0); opacity: 1; }
-}
-
-@keyframes petal-float {
-  0%, 100% { transform: translateY(0px) rotate(0deg); }
-  33% { transform: translateY(-8px) rotate(2deg); }
-  66% { transform: translateY(-4px) rotate(-1deg); }
+/* 标记脉冲发光 */
+@keyframes marker-pulse {
+  0%, 100% {
+    filter: drop-shadow(0 0 4px rgba(245,158,11,0.4));
+  }
+  50% {
+    filter: drop-shadow(0 0 12px rgba(245,158,11,0.7));
+  }
 }
 
 @keyframes check-bloom {
-  0% { transform: scale(0) rotate(-15deg); opacity: 0; }
-  60% { transform: scale(1.15) rotate(5deg); opacity: 1; }
-  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  0%   { transform: scale(0.5); opacity: 0; }
+  50%  { transform: scale(1.2); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.animate-check-bloom { animation: check-bloom 0.6s var(--ease-spring); }
+
+@keyframes card-slide-up {
+  from { transform: translateY(20px); opacity: 0; }
+  to   { transform: translateY(0); opacity: 1; }
+}
+.animate-card-slide-up { animation: card-slide-up 0.4s var(--ease-out-expo); }
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+.animate-fade-in { animation: fade-in 0.3s ease; }
+
+@keyframes spin-record {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+.animate-spin-record {
+  animation: spin-record 4s linear infinite;
 }
 
-@keyframes fade-in-up {
-  from { opacity: 0; transform: translateY(16px); }
-  to { opacity: 1; transform: translateY(0); }
+@keyframes glow-pulse {
+  0%, 100% { box-shadow: 0 0 8px rgba(56,189,248,0.3); }
+  50%      { box-shadow: 0 0 16px rgba(56,189,248,0.6); }
 }
+.animate-glow-pulse { animation: glow-pulse 2s ease-in-out infinite; }
 
-.animate-card-slide-up {
-  animation: card-slide-up 0.38s cubic-bezier(0.34, 1.45, 0.64, 1);
+/* 青色霓虹发光 */
+@keyframes neon-glow {
+  0%, 100% {
+    box-shadow: 0 0 5px rgba(56,189,248,0.5), 0 0 10px rgba(56,189,248,0.3);
+  }
+  50% {
+    box-shadow: 0 0 10px rgba(56,189,248,0.7), 0 0 20px rgba(56,189,248,0.4), 0 0 30px rgba(56,189,248,0.2);
+  }
 }
+.animate-neon-glow { animation: neon-glow 2s ease-in-out infinite; }
 
-.animate-bloom-pulse {
-  animation: bloom-pulse 2.5s ease-in-out infinite;
-}
+/* ============================================================
+   工具类
+   ============================================================ */
 
-.animate-petal-float {
-  animation: petal-float 4s ease-in-out infinite;
-}
-
-.animate-check-bloom {
-  animation: check-bloom 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-}
-
-.animate-fade-in-up {
-  animation: fade-in-up 0.4s ease-out both;
-}
-
-/* === Button Base === */
-.btn-bloom {
-  background: var(--gradient-bloom);
-  box-shadow: var(--shadow-bloom);
-  border-radius: 100px;
-  transition: var(--transition-bloom, all 0.18s ease-out);
-}
-
-.btn-bloom:hover {
-  box-shadow: var(--shadow-bloom-strong);
-  transform: translateY(-1px);
-}
-
-.btn-bloom:active {
-  transform: scale(0.97);
-}
-
-/* === Petal Tag === */
-.petal-tag {
-  background: var(--glass-bg);
-  border: 1px solid hsl(var(--glass-border));
-  color: hsl(var(--muted-foreground));
-  border-radius: 100px;
-  transition: var(--transition-bloom, all 0.18s ease-out);
-}
-
-.petal-tag.selected {
-  background: hsl(338 58% 57% / 0.2);
-  border-color: hsl(var(--primary));
-  color: hsl(var(--primary));
-}
-
-/* === Custom scrollbar === */
-::-webkit-scrollbar {
-  width: 3px;
-}
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-::-webkit-scrollbar-thumb {
-  background: hsl(var(--border));
-  border-radius: 2px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: hsl(var(--primary) / 0.5);
-}
-
-/* === Safe area === */
 .bottom-nav-safe {
-  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0);
 }
+
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(56,189,248,0.2); border-radius: 2px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(56,189,248,0.4); }
+
+@media (max-width: 768px) {
+  .custom-popup .leaflet-popup-content { min-width: 200px; max-width: 260px; }
+}
+
+/* ============================================================
+   ✦ 3D 浮动粒子背景
+   ============================================================ */
+.particles-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.particle {
+  position: absolute;
+  border-radius: 50%;
+  animation: particle-float linear infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes particle-float {
+  0% {
+    transform: translateY(100vh) rotate(0deg) scale(0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+    transform: translateY(90vh) rotate(36deg) scale(1);
+  }
+  90% {
+    opacity: 1;
+    transform: translateY(10vh) rotate(324deg) scale(1);
+  }
+  100% {
+    transform: translateY(-10vh) rotate(360deg) scale(0);
+    opacity: 0;
+  }
+}
+
+/* ============================================================
+   ✦ 3D 扫描线效果
+   ============================================================ */
+.scanline {
+  position: absolute;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--primary), transparent);
+  animation: scan 3s linear infinite;
+  opacity: 0.3;
+  pointer-events: none;
+}
+
+@keyframes scan {
+  0% { top: 0; }
+  100% { top: 100%; }
+}
+
+/* ============================================================
+   ✦ 3D 按钮立体效果
+   ============================================================ */
+.btn-3d {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: all 0.15s cubic-bezier(0.23, 1, 0.32, 1);
+}
+.btn-3d::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  transform: translateY(4px);
+  background: rgba(0,0,0,0.3);
+  filter: blur(2px);
+  z-index: -1;
+  transition: transform 0.15s ease;
+}
+.btn-3d:hover {
+  transform: translateY(-2px);
+}
+.btn-3d:hover::before {
+  transform: translateY(6px);
+}
+.btn-3d:active {
+  transform: translateY(2px);
+}
+.btn-3d:active::before {
+  transform: translateY(2px);
+}
+
+/* ============================================================
+   ✦ 3D 全息边框效果
+   ============================================================ */
+.holo-border {
+  position: relative;
+  overflow: hidden;
+}
+.holo-border::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: conic-gradient(
+    from 0deg,
+    transparent,
+    rgba(56,189,248,0.1),
+    transparent,
+    rgba(245,158,11,0.1),
+    transparent
+  );
+  animation: holo-spin 4s linear infinite;
+}
+.holo-border::after {
+  content: '';
+  position: absolute;
+  inset: 1px;
+  background: inherit;
+  border-radius: inherit;
+  z-index: 1;
+}
+
+@keyframes holo-spin {
+  100% { transform: rotate(360deg); }
+}
+
+@media print { .bottom-nav-safe { display: none; } }
+
+.leaflet-control-attribution { display: none !important; }

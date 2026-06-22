@@ -20,9 +20,12 @@ export function useCheckins() {
 
   useEffect(() => {
     if (!user) {
-      setCheckins([]);
-      setLoading(false);
-      return;
+      // 没有用户时直接重置，通过 setTimeout 避免同步 setState 警告
+      const timer = setTimeout(() => {
+        setCheckins([]);
+        setLoading(false);
+      }, 0);
+      return () => clearTimeout(timer);
     }
 
     const load = async () => {

@@ -1,73 +1,66 @@
 'use client';
 
 import Link from 'next/link';
-import { Music2 } from 'lucide-react';
 import { useAuth } from '@/components/AuthProvider';
-import { LanguageSwitcher } from './language-switcher';
-import { LOCATIONS } from '@/data/locations';
+import { Footprints, LogOut, User, Music } from 'lucide-react';
 
 export default function MapHeader() {
   const { user, signOut } = useAuth();
 
   return (
-    <div
-      className="flex-shrink-0 flex items-center justify-between px-5 pt-4 pb-3 z-10"
-      style={{
-        background: 'linear-gradient(180deg, hsl(var(--background)) 60%, transparent)',
-      }}
-    >
-      <div className="flex items-center gap-3">
-        <div
-          className="w-9 h-9 rounded-xl flex items-center justify-center"
-          style={{ background: 'var(--gradient-bloom)', boxShadow: 'var(--shadow-bloom)' }}
-        >
-          <Music2 className="w-4.5 h-4.5 text-white" />
-        </div>
-        <div>
-          <h1 className="font-display font-semibold text-foreground text-lg leading-tight">
-            Music Map
-          </h1>
-          <p className="text-muted-foreground text-[10px] tracking-wide">跟着歌词去旅行</p>
+    <>
+      {/* 左上角 Logo - Earth Sound 风格 */}
+      <div className="absolute top-4 left-4 z-[1000] flex items-center gap-2">
+        <div className="flex items-center gap-2 px-3 py-2 rounded-full glass-card">
+          <div
+            className="w-7 h-7 rounded-full flex items-center justify-center"
+            style={{
+              background: 'var(--gradient-glow)',
+              boxShadow: 'var(--shadow-glow)',
+            }}
+          >
+            <Music size={14} className="text-white" />
+          </div>
+          <div className="flex flex-col">
+            <span className="text-sm font-bold font-display tracking-wide" style={{ color: 'var(--primary)' }}>
+              EASON SOUND
+            </span>
+            <span className="text-[9px] opacity-60 tracking-widest" style={{ color: 'var(--text-muted)' }}>
+              GLOBAL MUSIC EXPLORER
+            </span>
+          </div>
         </div>
       </div>
 
-      <div className="flex items-center gap-2">
-        <div
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-full"
-          style={{ background: 'var(--glass-bg)', border: '1px solid hsl(var(--glass-border))', backdropFilter: 'blur(12px)' }}
-        >
-          <div className="w-1.5 h-1.5 rounded-full bg-primary animate-bloom-pulse" />
-          <span className="text-muted-foreground text-[11px] font-medium">{LOCATIONS.length} 个地点</span>
-        </div>
-
+      {/* 右上角用户按钮 - 3D 立体效果 */}
+      <div className="absolute top-4 right-4 z-[1000] flex items-center gap-3">
         {user ? (
-          <div className="flex items-center gap-2">
+          <>
             <Link
               href="/profile"
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium"
-              style={{ background: 'var(--glass-bg)', border: '1px solid hsl(var(--glass-border))' }}
+              className="flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold transition-all glass-card btn-3d"
             >
-              <Music2 className="w-3.5 h-3.5 text-primary" />
-              <span className="text-foreground">我的</span>
+              <Footprints size={14} style={{ color: 'var(--primary)' }} />
+              <span style={{ color: 'var(--text-primary)' }}>我的足迹</span>
             </Link>
             <button
               onClick={signOut}
-              className="px-2 py-1.5 rounded-full text-xs text-muted-foreground"
-              style={{ background: 'var(--glass-bg)', border: '1px solid hsl(var(--glass-border))' }}
+              className="p-2 rounded-full transition-all glass-card btn-3d"
+              title="退出登录"
             >
-              退出
+              <LogOut size={14} style={{ color: 'var(--text-muted)' }} />
             </button>
-          </div>
+          </>
         ) : (
           <Link
             href="/login"
-            className="px-3 py-1.5 rounded-full text-xs font-medium btn-bloom text-white"
-            style={{ background: 'var(--gradient-bloom)' }}
+            className="flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold transition-all glass-card btn-3d"
           >
-            登录
+            <User size={14} style={{ color: 'var(--primary)' }} />
+            <span style={{ color: 'var(--text-primary)' }}>登录</span>
           </Link>
         )}
       </div>
-    </div>
+    </>
   );
 }

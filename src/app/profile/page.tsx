@@ -2,14 +2,17 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { MapPin, Trophy, Footprints, Music2 } from 'lucide-react';
+import Image from 'next/image';
+import { MapPin, Disc3, Edit3, ArrowLeft, Trophy, Heart } from 'lucide-react';
 import { AuthProvider, useAuth } from '@/components/AuthProvider';
 import { supabase } from '@/lib/supabase';
 import { LOCATIONS } from '@/data/locations';
 import { useCheckins } from '@/hooks/useCheckins';
+import { useWishlist } from '@/hooks/useWishlist';
 import type { Profile } from '@/types/database';
 import LoadingSpinner from '@/components/LoadingSpinner';
-import AchievementBadge from '@/components/AchievementBadge';
+import CalendarHeatmap from '@/components/CalendarHeatmap';
+import CheckinCharts from '@/components/CheckinCharts';
 import BottomNav from '@/components/BottomNav';
 import dynamic from 'next/dynamic';
 
@@ -18,221 +21,438 @@ const MiniMap = dynamic(() => import('./MiniMap'), { ssr: false });
 function ProfileContent() {
   const { user, loading: authLoading } = useAuth();
   const router = useRouter();
-  const { checkins, hasCheckedIn, loading: checkinsLoading } = useCheckins();
+  const { checkins } = useCheckins();
+  const { wishlist: wishedIds, toggle: toggleWish } = useWishlist();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [editing, setEditing] = useState(false);
   const [nickname, setNickname] = useState('');
   const [bio, setBio] = useState('');
   const [saving, setSaving] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState<'stats' | 'charts' | 'wishlist' | 'timeline'>('stats');
 
   useEffect(() => {
-    if (!authLoading && !user) router.push('/login');
+    if (!authLoading && !user) {
+      router.push('/login');
+    }
   }, [user, authLoading, router]);
 
   useEffect(() => {
     if (!user) return;
-    const loadProfile = async () => {
-      const { data } = await supabase.from('profiles').select('*').eq('user_id', user.id).single();
-      setProfile(data);
-      if (data) { setNickname(data.nickname); setBio(data.user_bio ?? ''); }
-      setLoading(false);
-    };
-    loadProfile();
+    supabase
+      .from('profiles')
+      .select('*')
+      .eq('user_id', user.id)
+      .single()
+      .then(({ data }) => {
+        if (data) {
+          setProfile(data);
+          setNickname(data.nickname);
+          setBio(data.user_bio ?? '');
+        }
+      });
   }, [user]);
 
   const saveProfile = async () => {
     if (!user || !nickname.trim()) return;
     setSaving(true);
-    const { error } = await supabase.from('profiles').update({ nickname: nickname.trim(), user_bio: bio || null }).eq('user_id', user.id);
-    if (!error) {
-      setProfile((prev) => prev ? { ...prev, nickname: nickname.trim(), user_bio: bio || null } : prev);
-      setEditing(false);
-    }
+    await supabase
+      .from('profiles')
+      .update({ nickname: nickname.trim(), user_bio: bio || null })
+      .eq('user_id', user.id);
+    setProfile((prev) => prev ? { ...prev, nickname: nickname.trim(), user_bio: bio || null } : prev);
+    setEditing(false);
     setSaving(false);
   };
 
-  if (authLoading || loading || checkinsLoading) {
-    return <LoadingSpinner fullScreen />;
-  }
+  // Stats
+  const checkedIds = new Set(checkins.map((c) => c.locationId));
+  const checkedLocs = LOCATIONS.filter((l) => checkedIds.has(l.id));
+  const realCount = checkins.filter((c) => c.checkType === 'real').length;
+  const virtualCount = checkins.filter((c) => c.checkType === 'virtual').length;
+  const uniqueCities = [...new Set(checkedLocs.map((l) => l.city))];
+  const uniqueCountries = [...new Set(checkedLocs.map((l) => l.country))];
 
-  if (!user) return null;
+  // Achievement tiers
+  const tiers = [
+    { label: '初出茅庐', min: 0, icon: '🌱' },
+    { label: '足迹渐远', min: 3, icon: '🚶' },
+    { label: 'Eason旅人', min: 8, icon: '🗺️' },
+    { label: '全球奔赴', min: 15, icon: '✈️' },
+    { label: '忠实歌迷', min: 25, icon: '🎤' },
+    { label: 'Eason传奇', min: 40, icon: '👑' },
+  ];
+  const currentTier = [...tiers].reverse().find((t) => checkins.length >= t.min) ?? tiers[0];
 
-  const checkedLocations = LOCATIONS.filter((l) => hasCheckedIn(l.id));
-  const total = LOCATIONS.length;
-  const progress = checkedLocations.length / total;
-
-  const stats = {
-    total: checkins.length,
-    countries: [...new Set(checkedLocations.map((l) => l.country))].length,
-  };
+  if (authLoading) return <LoadingSpinner fullScreen />;
 
   return (
-    <div className="flex flex-col h-full bg-background overflow-hidden">
+    <div className="min-h-screen flex flex-col" style={{ background: 'var(--bg-base)' }}>
       {/* Header */}
-      <div className="flex-shrink-0 px-5 pt-4 pb-3" style={{ borderBottom: '1px solid hsl(var(--border)/0.6)' }}>
-        <h1 className="font-display font-semibold text-xl text-foreground flex items-center gap-2">
-          <Footprints className="w-5 h-5 text-primary" />
-          我的足迹
-        </h1>
+      <div
+        className="shrink-0 px-4 h-12 flex items-center gap-3"
+        style={{ borderBottom: '1px solid var(--border)' }}
+      >
+        <button onClick={() => router.push('/')} style={{ color: 'var(--text-muted)' }} className="hover:brightness-125">
+          <ArrowLeft size={18} />
+        </button>
+        <h1 className="text-sm font-semibold font-display" style={{ color: 'var(--text-primary)' }}>我的足迹</h1>
       </div>
 
       <div className="flex-1 overflow-y-auto">
-        <div className="p-5 space-y-5">
-          {/* Profile Card */}
-          <div className="rounded-3xl p-4" style={{ background: 'var(--glass-bg)', border: '1px solid hsl(var(--glass-border))' }}>
+        <div className="max-w-lg mx-auto px-4 py-5 space-y-4">
+          {/* Profile card */}
+          <div
+            className="rounded-2xl p-5 space-y-4"
+            style={{ background: 'var(--bg-surface)', border: '1px solid var(--border)' }}
+          >
             <div className="flex items-start gap-4">
-              <div className="w-14 h-14 rounded-full bg-muted flex items-center justify-center text-xl overflow-hidden shrink-0">
+              <div
+                className="w-14 h-14 rounded-xl flex items-center justify-center text-lg shrink-0 overflow-hidden"
+                style={{ background: 'var(--gradient-glow)', boxShadow: '0 0 16px rgba(212,184,134,0.15)' }}
+              >
                 {profile?.avatar_url ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- 头像可能来自未配置 OAuth/CDN 域名，保留原生 img 避免 Next Image 运行时域名错误
                   <img src={profile.avatar_url} alt="" className="w-full h-full object-cover" />
                 ) : (
-                  <span className="text-muted-foreground">{nickname?.[0] ?? '🎵'}</span>
+                  <span style={{ color: '#1a1512', fontWeight: 700, fontSize: 20 }}>
+                    {nickname?.[0] ?? '🎵'}
+                  </span>
                 )}
               </div>
               <div className="flex-1 min-w-0">
                 {editing ? (
                   <div className="space-y-2">
-                    <input value={nickname} onChange={(e) => setNickname(e.target.value)}
-                      className="w-full px-3 py-1.5 rounded-lg text-sm bg-background text-foreground border border-border focus:outline-none focus:border-primary"
-                      placeholder="昵称" maxLength={20} />
-                    <textarea value={bio} onChange={(e) => setBio(e.target.value)}
-                      className="w-full px-3 py-1.5 rounded-lg text-xs bg-background text-foreground border border-border focus:outline-none focus:border-primary resize-none"
-                      placeholder="个人简介" rows={2} maxLength={100} />
+                    <input
+                      value={nickname}
+                      onChange={(e) => setNickname(e.target.value)}
+                      style={{
+                        width: '100%',
+                        padding: '8px 12px',
+                        borderRadius: 10,
+                        border: '1px solid var(--glass-border)',
+                        background: 'var(--glass-bg)',
+                        color: 'var(--text-primary)',
+                        fontSize: 13,
+                      }}
+                      className="outline-none focus:border-[var(--glass-border-hover)]"
+                      maxLength={20}
+                      placeholder="昵称"
+                    />
+                    <textarea
+                      value={bio}
+                      onChange={(e) => setBio(e.target.value)}
+                      style={{
+                        width: '100%',
+                        padding: '8px 12px',
+                        borderRadius: 10,
+                        border: '1px solid var(--glass-border)',
+                        background: 'var(--glass-bg)',
+                        color: 'var(--text-primary)',
+                        fontSize: 12,
+                        resize: 'none',
+                      }}
+                      className="outline-none focus:border-[var(--glass-border-hover)]"
+                      rows={2}
+                      maxLength={100}
+                      placeholder="个人简介"
+                    />
                     <div className="flex gap-2">
-                      <button onClick={saveProfile} disabled={saving || !nickname.trim()}
-                        className="px-3 py-1 rounded-lg text-xs font-medium text-white bg-primary hover:bg-primary/90 disabled:opacity-50 transition-colors">
+                      <button
+                        onClick={saveProfile}
+                        disabled={saving || !nickname.trim()}
+                        className="px-4 py-1.5 rounded-full text-xs font-semibold disabled:opacity-50"
+                        style={{
+                          background: 'var(--gradient-glow)',
+                          color: '#1a1512',
+                        }}
+                      >
                         {saving ? '保存中...' : '保存'}
                       </button>
-                      <button onClick={() => { setEditing(false); setNickname(profile?.nickname ?? ''); setBio(profile?.user_bio ?? ''); }}
-                        className="px-3 py-1 rounded-lg text-xs text-muted-foreground border border-border hover:text-foreground transition-colors">
+                      <button
+                        onClick={() => { setEditing(false); setNickname(profile?.nickname ?? ''); setBio(profile?.user_bio ?? ''); }}
+                        className="px-4 py-1.5 rounded-full text-xs"
+                        style={{ border: '1px solid var(--glass-border)', color: 'var(--text-secondary)' }}
+                      >
                         取消
                       </button>
                     </div>
                   </div>
                 ) : (
-                  <>
-                    <div className="flex items-center justify-between">
-                      <h2 className="font-semibold text-sm text-foreground">{profile?.nickname ?? '歌迷'}</h2>
-                      <button onClick={() => setEditing(true)} className="text-muted-foreground hover:text-foreground">
-                        <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-                      </button>
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h2 className="font-semibold text-sm font-display" style={{ color: 'var(--text-primary)' }}>
+                        {profile?.nickname ?? '歌迷'}
+                      </h2>
+                      {profile?.user_bio && (
+                        <p className="text-xs mt-0.5" style={{ color: 'var(--text-muted)' }}>{profile.user_bio}</p>
+                      )}
                     </div>
-                    {profile?.user_bio && <p className="text-xs text-muted-foreground mt-1">{profile.user_bio}</p>}
-                  </>
+                    <button
+                      onClick={() => setEditing(true)}
+                      style={{ color: 'var(--text-muted)' }}
+                      className="hover:brightness-125"
+                    >
+                      <Edit3 size={14} />
+                    </button>
+                  </div>
                 )}
               </div>
             </div>
-          </div>
 
-          {/* Progress Hero Card */}
-          <div className="rounded-3xl overflow-hidden" style={{ background: 'var(--gradient-hero)', border: '1px solid hsl(var(--glass-border))' }}>
-            <div className="p-5 space-y-4">
-              <div className="flex items-start justify-between">
-                <div>
-                  <p className="text-muted-foreground text-sm">旅行进度</p>
-                  <div className="flex items-baseline gap-1 mt-1">
-                    <span className="font-display font-bold text-4xl text-foreground">{checkedLocations.length}</span>
-                    <span className="text-muted-foreground text-lg">/{total}</span>
-                  </div>
-                  <p className="text-muted-foreground text-xs mt-1">个音乐地标已探访</p>
+            {/* Stats row */}
+            <div className="flex gap-3">
+              {[
+                { label: '总打卡', value: checkins.length, color: 'var(--text-primary)' },
+                { label: '实地', value: realCount, color: '#6b9e7a' },
+                { label: '云打卡', value: virtualCount, color: '#5b8fa8' },
+                { label: '城市', value: uniqueCities.length, color: 'var(--text-primary)' },
+                { label: '国家', value: uniqueCountries.length, color: 'var(--text-primary)' },
+              ].map((stat) => (
+                <div key={stat.label} className="flex-1 text-center">
+                  <p className="text-base font-bold" style={{ color: stat.color }}>{stat.value}</p>
+                  <p className="text-[10px]" style={{ color: 'var(--text-muted)' }}>{stat.label}</p>
                 </div>
-                <div className="w-14 h-14 rounded-2xl flex items-center justify-center" style={{ background: 'var(--gradient-bloom)', boxShadow: 'var(--shadow-bloom)' }}>
-                  <Trophy className="w-7 h-7 text-white" />
-                </div>
-              </div>
-
-              <div>
-                <div className="h-2 rounded-full overflow-hidden" style={{ background: 'hsl(var(--muted))' }}>
-                  <div className="h-full rounded-full transition-all duration-700" style={{ width: `${progress * 100}%`, background: 'var(--gradient-bloom)' }} />
-                </div>
-                <p className="text-muted-foreground text-xs mt-1.5">
-                  {Math.round(progress * 100)}% · 还有 {total - checkedLocations.length} 个地点等你探索
-                </p>
-              </div>
-
-              {checkedLocations.length > 0 && (
-                <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full" style={{ background: 'hsl(var(--primary)/0.15)', border: '1px solid hsl(var(--primary)/0.25)' }}>
-                  <Music2 className="w-3 h-3 text-primary" />
-                  <span className="text-primary text-xs font-medium">
-                    解锁了 {[...new Set(checkedLocations.flatMap(l => l.songs.map(s => s.id)))].length} 首歌曲
-                  </span>
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* Mini Map */}
-          <div className="rounded-3xl overflow-hidden" style={{ border: '1px solid hsl(var(--glass-border))' }}>
-            <div className="px-4 pt-4 pb-2 flex items-center gap-2" style={{ background: 'hsl(var(--card))' }}>
-              <MapPin className="w-4 h-4 text-primary" />
-              <h2 className="text-foreground font-semibold text-sm">足迹地图</h2>
-            </div>
-            <div className="h-44">
-              <MiniMap />
-            </div>
-          </div>
-
-          {/* Achievement Badges */}
-          <div className="space-y-3">
-            <h2 className="text-foreground font-semibold text-sm flex items-center gap-2">
-              <Trophy className="w-4 h-4 text-primary" />
-              成就徽章
-            </h2>
-            <div className="grid grid-cols-5 gap-3">
-              {LOCATIONS.map((loc) => (
-                <AchievementBadge key={loc.id} location={loc} unlocked={hasCheckedIn(loc.id)} size="sm" />
               ))}
             </div>
+
+            {/* Achievement Tier */}
+            <div
+              className="rounded-xl px-4 py-2.5 flex items-center gap-3"
+              style={{ background: 'var(--glass-bg)', border: '1px solid var(--glass-border)' }}
+            >
+              <span className="text-lg">{currentTier.icon}</span>
+              <div className="flex-1">
+                <p className="text-xs font-semibold" style={{ color: 'var(--text-primary)' }}>
+                  {currentTier.label}
+                </p>
+                <div className="h-1.5 rounded-full mt-1 overflow-hidden" style={{ background: 'var(--border)' }}>
+                  <div
+                    className="h-full rounded-full"
+                    style={{
+                      width: `${Math.min((checkins.length / 40) * 100, 100)}%`,
+                      background: 'var(--gradient-glow)',
+                      transition: 'width 0.6s ease',
+                    }}
+                  />
+                </div>
+              </div>
+              <span className="text-[10px]" style={{ color: 'var(--text-muted)' }}>{checkins.length}/40</span>
+            </div>
           </div>
 
-          {/* Checkin History */}
-          {checkins.length > 0 ? (
-            <div className="space-y-3">
-              <h2 className="text-foreground font-semibold text-sm flex items-center gap-2">
-                <Footprints className="w-4 h-4 text-primary" />
-                打卡记录 ({checkins.length})
-              </h2>
-              <div className="space-y-2">
-                {[...checkins].reverse().map((checkin) => {
-                  const loc = LOCATIONS.find((l) => l.id === checkin.locationId);
-                  if (!loc) return null;
-                  return (
-                    <button
-                      key={checkin.id}
-                      onClick={() => router.push(`/place/${loc.id}`)}
-                      className="w-full flex gap-3 rounded-2xl p-3.5 text-left transition-all hover:scale-[1.01]"
-                      style={{ background: 'var(--glass-bg)', border: '1px solid hsl(var(--glass-border))' }}
-                    >
-                      <img src={loc.cover} alt={loc.name} className="w-12 h-12 rounded-xl object-cover flex-shrink-0" />
-                      <div className="flex-1 min-w-0">
-                        <p className="text-foreground font-semibold text-sm">{loc.name}</p>
-                        <div className="flex items-center gap-1 mt-0.5">
-                          <Music2 className="w-2.5 h-2.5 text-primary flex-shrink-0" />
-                          <p className="text-muted-foreground text-xs truncate">《{loc.songs[0]?.name}》</p>
-                        </div>
-                        {checkin.content && <p className="text-muted-foreground text-xs mt-1 truncate">{checkin.content}</p>}
-                        <p className="text-muted-foreground text-[10px] mt-1">{new Date(checkin.createdAt).toLocaleDateString('zh-CN')}</p>
+          {/* Tabs */}
+          <div
+            className="flex gap-1 rounded-xl p-1"
+            style={{ background: 'var(--bg-surface)', border: '1px solid var(--border)' }}
+          >
+            {(['stats', 'charts', 'wishlist', 'timeline'] as const).map((tab) => (
+              <button
+                key={tab}
+                onClick={() => setActiveTab(tab)}
+                className="flex-1 py-2 rounded-lg text-xs font-medium transition-all"
+                style={{
+                  background: activeTab === tab ? 'var(--glass-bg)' : 'transparent',
+                  color: activeTab === tab ? 'var(--primary)' : 'var(--text-muted)',
+                  border: activeTab === tab ? '1px solid var(--glass-border)' : '1px solid transparent',
+                }}
+              >
+                {tab === 'stats' ? '足迹总览' : tab === 'charts' ? '数据' : tab === 'wishlist' ? '想去' : '打卡记录'}
+              </button>
+            ))}
+          </div>
+
+          {/* Stats tab */}
+          {activeTab === 'stats' && (
+            <div className="space-y-4">
+              {/* Mini map */}
+              <div
+                className="rounded-2xl overflow-hidden"
+                style={{ border: '1px solid var(--border)', background: 'var(--bg-surface)' }}
+              >
+                <div className="px-4 pt-3 pb-2 flex items-center gap-2">
+                  <MapPin size={13} style={{ color: 'var(--primary)' }} />
+                  <span className="text-xs font-medium font-display" style={{ color: 'var(--text-primary)' }}>我的足迹地图</span>
+                  <span className="text-[10px] ml-auto" style={{ color: 'var(--text-muted)' }}>
+                    {checkedLocs.length} 个地点
+                  </span>
+                </div>
+                <div className="h-48">
+                  <MiniMap />
+                </div>
+              </div>
+
+              {/* Regional breakdown */}
+              <div
+                className="rounded-2xl p-4"
+                style={{ border: '1px solid var(--border)', background: 'var(--bg-surface)' }}
+              >
+                <div className="flex items-center gap-2 mb-3">
+                  <Trophy size={13} style={{ color: 'var(--primary)' }} />
+                  <span className="text-xs font-medium font-display" style={{ color: 'var(--text-primary)' }}>分布</span>
+                </div>
+                {uniqueCountries.length === 0 ? (
+                  <p className="text-xs text-center py-6" style={{ color: 'var(--text-muted)' }}>还没有点亮过足迹</p>
+                ) : (
+                  <div className="grid grid-cols-2 gap-2">
+                    {[...new Map(checkedLocs.map((l) => [l.city, l.country]))].map(([city, country]) => (
+                      <div
+                        key={city}
+                        className="flex items-center gap-2 px-3 py-2 rounded-lg"
+                        style={{ background: 'var(--glass-bg)' }}
+                      >
+                        <MapPin size={12} style={{ color: 'var(--primary)' }} />
+                        <span className="text-xs" style={{ color: 'var(--text-secondary)' }}>{city}</span>
+                        <span className="text-[10px] ml-auto" style={{ color: 'var(--text-muted)' }}>{country}</span>
                       </div>
-                      {checkin.photos[0] && <img src={checkin.photos[0]} alt="" className="w-12 h-12 rounded-xl object-cover flex-shrink-0" />}
-                    </button>
-                  );
-                })}
+                    ))}
+                  </div>
+                )}
+                <button
+                  onClick={() => router.push('/')}
+                  className="w-full mt-3 py-2 rounded-xl text-xs font-medium transition-all"
+                  style={{
+                    background: 'var(--gradient-glow)',
+                    color: '#1a1512',
+                  }}
+                >
+                  继续探索地图
+                </button>
               </div>
-            </div>
-          ) : (
-            <div className="flex flex-col items-center justify-center py-12 space-y-4">
-              <div className="w-16 h-16 rounded-2xl flex items-center justify-center" style={{ background: 'var(--gradient-bloom)', boxShadow: 'var(--shadow-bloom)', opacity: 0.6 }}>
-                <MapPin className="w-7 h-7 text-white" />
-              </div>
-              <div className="text-center">
-                <p className="text-foreground font-display font-medium text-lg">旅程还未开始</p>
-                <p className="text-muted-foreground text-sm mt-1">去地图上探索你的第一个音乐地标吧</p>
-              </div>
+
+              <CalendarHeatmap checkins={checkins} />
             </div>
           )}
 
-          <div className="h-4" />
+          {/* Charts tab */}
+          {activeTab === 'charts' && (
+            <CheckinCharts
+              checkins={checkins}
+              locations={checkedLocs}
+            />
+          )}
+
+          {/* Wishlist tab */}
+          {activeTab === 'wishlist' && (
+            <div className="space-y-2.5">
+              {wishedIds.length === 0 ? (
+                <div className="rounded-2xl p-8 text-center" style={{ border: '1px solid var(--border)', background: 'var(--bg-surface)' }}>
+                  <Heart size={32} style={{ color: 'var(--text-muted)', margin: '0 auto 12px', opacity: 0.5 }} />
+                  <p className="text-sm font-display mb-1" style={{ color: 'var(--text-secondary)' }}>还没有想去的地标</p>
+                  <p className="text-xs" style={{ color: 'var(--text-muted)' }}>在地图上点击地标卡片旁的 ♡ 标记想去</p>
+                  <button onClick={() => router.push('/')} className="mt-4 px-5 py-2 rounded-full text-xs font-semibold" style={{ background: 'var(--gradient-glow)', color: '#1a1512' }}>
+                    去地图看看
+                  </button>
+                </div>
+              ) : (
+                LOCATIONS.filter((l) => wishedIds.includes(l.id)).map((loc) => (
+                  <div key={loc.id} className="rounded-xl p-3.5 flex items-center gap-3" style={{ border: '1px solid var(--border)', background: 'var(--bg-surface)' }}>
+                    <div className="relative w-10 h-10 rounded-lg overflow-hidden shrink-0">
+                      <Image src={loc.cover} alt="" fill sizes="40px" className="object-cover" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>{loc.name}</p>
+                      <p className="text-[10px]" style={{ color: 'var(--text-muted)' }}>{loc.city} · {loc.country}</p>
+                    </div>
+                    <button onClick={() => toggleWish(loc.id)} className="shrink-0 transition-all hover:scale-110">
+                      <Heart size={16} style={{ color: '#b54b4b', fill: '#b54b4b' }} />
+                    </button>
+                    <button onClick={() => router.push(`/checkin/${loc.id}`)} className="shrink-0 px-3 py-1.5 rounded-full text-[10px] font-semibold" style={{ background: 'var(--gradient-glow)', color: '#1a1512' }}>
+                      去打卡
+                    </button>
+                  </div>
+                ))
+              )}
+            </div>
+          )}
+
+          {/* Timeline */}
+          {activeTab === 'timeline' && (
+            <div className="space-y-2.5">
+              {checkins.length === 0 ? (
+                <div
+                  className="rounded-2xl p-8 text-center"
+                  style={{ border: '1px solid var(--border)', background: 'var(--bg-surface)' }}
+                >
+                  <Disc3 size={32} style={{ color: 'var(--text-muted)', margin: '0 auto 12px', opacity: 0.5 }} />
+                  <p className="text-sm font-display mb-1" style={{ color: 'var(--text-secondary)' }}>还没有足迹</p>
+                  <p className="text-xs" style={{ color: 'var(--text-muted)' }}>去地图上探索，点亮首个地标吧</p>
+                  <button
+                    onClick={() => router.push('/')}
+                    className="mt-4 px-5 py-2 rounded-full text-xs font-semibold"
+                    style={{ background: 'var(--gradient-glow)', color: '#1a1512' }}
+                  >
+                    去地图
+                  </button>
+                </div>
+              ) : (
+                checkins.map((c) => {
+                  const loc = LOCATIONS.find((l) => l.id === c.locationId);
+                  return (
+                    <div
+                      key={c.id}
+                      className="rounded-xl p-3.5 space-y-2"
+                      style={{ border: '1px solid var(--border)', background: 'var(--bg-surface)' }}
+                    >
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <div
+                            className="relative w-8 h-8 rounded-lg overflow-hidden shrink-0"
+                            style={{ boxShadow: 'inset 0 0 0 1px rgba(212,184,134,0.1)' }}
+                          >
+                            {loc && <Image src={loc.cover} alt="" fill sizes="32px" className="object-cover" />}
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-sm font-medium truncate" style={{ color: 'var(--text-primary)' }}>
+                              {loc?.name ?? c.locationId}
+                            </p>
+                            {loc?.songs[0] && (
+                              <p className="text-[10px] truncate" style={{ color: 'var(--text-muted)' }}>
+                                《{loc.songs[0].name}》
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                        <span
+                          className="shrink-0 text-[10px] font-medium px-2 py-0.5 rounded-full"
+                          style={{
+                            background: c.checkType === 'real' ? 'rgba(107,158,122,0.15)' : 'rgba(91,143,168,0.15)',
+                            color: c.checkType === 'real' ? '#6b9e7a' : '#5b8fa8',
+                          }}
+                        >
+                          {c.checkType === 'real' ? '📍实地' : '☁️云打卡'}
+                        </span>
+                      </div>
+                      {c.content && (
+                        <p className="text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+                          {c.content}
+                        </p>
+                      )}
+                      {c.photos.length > 0 && (
+                        <div className="flex gap-1.5 overflow-x-auto">
+                          {c.photos.map((url, i) => (
+                            <div key={i} className="relative w-14 h-14 rounded-lg overflow-hidden shrink-0" style={{ border: '1px solid var(--border)' }}>
+                              <Image src={url} alt="" fill sizes="56px" className="object-cover" />
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                      <p className="text-[10px]" style={{ color: 'var(--text-muted)' }}>
+                        {new Date(c.createdAt).toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                      </p>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          )}
         </div>
+      </div>
+
+      {/* Footer */}
+      <div className="shrink-0 px-4 py-4 text-center">
+        <p className="text-[10px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+          歌词版权归属所属唱片公司，本网站仅歌迷非公益情怀使用
+        </p>
       </div>
 
       <BottomNav />

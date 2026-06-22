@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { CheckCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { Location } from '@/data/locations';
@@ -21,7 +22,13 @@ export default function AchievementBadge({ location, unlocked, size = 'md' }: Ac
         )}
         style={unlocked ? { boxShadow: 'var(--shadow-glow-pink)' } : undefined}
       >
-        <img src={location.cover} alt={location.name} className="w-full h-full object-cover" />
+        <Image
+          src={location.cover}
+          alt={location.name}
+          fill
+          sizes={size === 'sm' ? '48px' : '64px'}
+          className="object-cover"
+        />
         {!unlocked && <div className="absolute inset-0 bg-background/50" />}
         {unlocked && (
           <div className="absolute bottom-0.5 right-0.5 w-4 h-4 rounded-full bg-checked flex items-center justify-center">
