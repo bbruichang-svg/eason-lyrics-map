@@ -5,6 +5,7 @@ export type CheckType = 'real' | 'virtual';
 
 export interface SongPlace {
   id: string;
+  slug: string;
   city_name: string;
   lat: number;
   lng: number;

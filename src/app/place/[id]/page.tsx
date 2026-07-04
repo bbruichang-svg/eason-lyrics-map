@@ -32,7 +32,7 @@ function PlaceDetailContent({ params }: { params: Promise<{ id: string }> }) {
     eason_local: { label: '艺人专属地标', color: '#c4a86a' },
   };
 
-  const loadComments = useCallback(async (pageNum: number) => {
+  const loadComments = useCallback(async (placeId: string, pageNum: number) => {
     const from = pageNum * COMMENTS_PAGE_SIZE;
     const to = from + COMMENTS_PAGE_SIZE - 1;
 
@@ -42,7 +42,7 @@ function PlaceDetailContent({ params }: { params: Promise<{ id: string }> }) {
         *,
         profiles:user_id (nickname, avatar_url)
       `)
-      .eq('place_id', id)
+      .eq('place_id', placeId)
       .order('created_at', { ascending: false })
       .range(from, to);
 
@@ -53,28 +53,33 @@ function PlaceDetailContent({ params }: { params: Promise<{ id: string }> }) {
       setHasMore(typedData.length === COMMENTS_PAGE_SIZE);
       setPage(pageNum);
     }
-  }, [id]);
+  }, []);
 
   useEffect(() => {
     const load = async () => {
       setLoading(true);
 
+      // Route param `id` is a slug; songs_places.id is a UUID used as the
+      // FK target for checkins/comments, so resolve slug → row first.
       const { data: placeData } = await supabase
         .from('songs_places')
         .select('*')
-        .eq('id', id)
+        .eq('slug', id)
         .single();
 
       setPlace(placeData);
 
-      const { count } = await supabase
-        .from('checkins')
-        .select('*', { count: 'exact', head: true })
-        .eq('place_id', id);
+      if (placeData) {
+        const { count } = await supabase
+          .from('checkins')
+          .select('*', { count: 'exact', head: true })
+          .eq('place_id', placeData.id);
 
-      setCheckinCount(count ?? 0);
+        setCheckinCount(count ?? 0);
 
-      loadComments(0);
+        loadComments(placeData.id, 0);
+      }
+
       setLoading(false);
     };
 
@@ -82,13 +87,13 @@ function PlaceDetailContent({ params }: { params: Promise<{ id: string }> }) {
   }, [id, loadComments]);
 
   const handleSubmit = async () => {
-    if (!user || !newComment.trim()) return;
+    if (!user || !newComment.trim() || !place) return;
     setSubmitting(true);
 
     const { data, error } = await supabase
       .from('comments')
       .insert({
-        place_id: id,
+        place_id: place.id,
         user_id: user.id,
         comment_content: newComment.trim(),
       } as never)
@@ -169,6 +174,13 @@ function PlaceDetailContent({ params }: { params: Promise<{ id: string }> }) {
                 {place.place_story}
               </p>
             )}
+            <Link
+              href={`/checkin/${place.slug}`}
+              className="block text-center w-full py-3 rounded-full text-sm font-semibold transition-all hover:brightness-110"
+              style={{ background: 'var(--gradient-glow)', color: '#1a1512' }}
+            >
+              去打卡
+            </Link>
           </div>
 
           {/* Comments section */}
@@ -231,7 +243,7 @@ function PlaceDetailContent({ params }: { params: Promise<{ id: string }> }) {
 
             {hasMore && (
               <button
-                onClick={() => loadComments(page + 1)}
+                onClick={() => place && loadComments(place.id, page + 1)}
                 className="w-full mt-4 py-2 text-xs transition-all hover:brightness-125"
                 style={{ color: 'var(--text-muted)' }}
               >

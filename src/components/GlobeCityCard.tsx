@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import Link from 'next/link';
 import type { Location } from '@/data/locations';
 
 interface GlobeCityCardProps {
@@ -71,15 +72,20 @@ export default function GlobeCityCard({ location, selected, onClose }: GlobeCity
           </div>
         )}
 
-        <button
-          type="button"
-          onClick={() => {
-            window.location.href = `/checkin/${location.id}`;
-          }}
-          className="mt-4 w-full rounded border border-[#eee7d9]/20 bg-[#d8902f]/10 py-2 text-[10px] font-semibold uppercase tracking-[0.28em] text-[#eee7d9] shadow-[0_0_18px_rgba(216,144,47,0.08)] transition hover:border-[#d8902f]/45 hover:bg-[#d8902f]/15"
-        >
-          Explore City
-        </button>
+        <div className="mt-4 flex gap-2">
+          <Link
+            href={`/checkin/${location.id}`}
+            className="flex-1 rounded border border-[#eee7d9]/20 bg-[#d8902f]/10 py-2 text-center text-[10px] font-semibold uppercase tracking-[0.28em] text-[#eee7d9] shadow-[0_0_18px_rgba(216,144,47,0.08)] transition hover:border-[#d8902f]/45 hover:bg-[#d8902f]/15"
+          >
+            Explore City
+          </Link>
+          <Link
+            href={`/place/${location.id}`}
+            className="rounded border border-[#eee7d9]/20 px-3 py-2 text-center text-[10px] font-semibold uppercase tracking-[0.28em] text-slate-300 transition hover:border-[#d8902f]/45 hover:text-[#eee7d9]"
+          >
+            详情
+          </Link>
+        </div>
       </div>
     </div>
   );

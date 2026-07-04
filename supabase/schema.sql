@@ -11,6 +11,7 @@ CREATE TYPE check_type_enum AS ENUM ('real', 'virtual');
 -- 2. 地标歌曲主表
 CREATE TABLE songs_places (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    slug TEXT NOT NULL UNIQUE,
     city_name TEXT NOT NULL,
     lat FLOAT8 NOT NULL CHECK (lat BETWEEN -90 AND 90),
     lng FLOAT8 NOT NULL CHECK (lng BETWEEN -180 AND 180),
@@ -18,7 +19,7 @@ CREATE TABLE songs_places (
     address TEXT,
     song_title TEXT NOT NULL,
     album_name TEXT,
-    lyric_text TEXT CHECK (length(lyric_text) <= 30),
+    lyric_text TEXT,
     place_type place_type_enum NOT NULL,
     place_story TEXT,
     is_visible BOOLEAN DEFAULT true,
@@ -169,6 +170,18 @@ CREATE OR REPLACE TRIGGER on_auth_user_created
     AFTER INSERT ON auth.users
     FOR EACH ROW
     EXECUTE FUNCTION public.handle_new_user();
+
+-- ============================================================
+-- 迁移：已存在库升级到 slug 版本
+-- （新建库跳过本段；CREATE TABLE 已含 slug 列）
+-- ============================================================
+ALTER TABLE songs_places ADD COLUMN IF NOT EXISTS slug TEXT;
+-- 去掉旧的 lyric_text 长度限制（若有）
+ALTER TABLE songs_places DROP CONSTRAINT IF EXISTS songs_places_lyric_text_check;
+-- 回填 slug 后再加 UNIQUE（运行 seed-places-v3.sql 后 slug 已填充）
+-- 若有残留 NULL slug 行需先手动处理，否则 UNIQUE 会失败：
+--   UPDATE songs_places SET slug = id::text WHERE slug IS NULL;
+ALTER TABLE songs_places ADD CONSTRAINT songs_places_slug_key UNIQUE (slug);
 
 -- ============================================================
 -- 验证

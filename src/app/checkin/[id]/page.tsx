@@ -133,9 +133,22 @@ function CheckinContent({ params }: { params: Promise<{ id: string }> }) {
         if (urlData) photoUrls.push(urlData.publicUrl);
       }
 
+      // Route param `id` is a LOCATIONS slug; checkins.place_id is a songs_places
+      // UUID (FK), so resolve slug → UUID before inserting.
+      const { data: place, error: placeError } = await supabase
+        .from('songs_places')
+        .select('id')
+        .eq('slug', id)
+        .single();
+      if (placeError || !place) {
+        setError('该地点尚未同步到数据库，请先运行 npm run gen:seed 并执行 seed-places-v3.sql');
+        setSubmitting(false);
+        return;
+      }
+
       const { error: checkinError } = await supabase.from('checkins').insert({
         user_id: user.id,
-        place_id: id,
+        place_id: place.id,
         check_type: checkType,
         check_photos: photoUrls.length > 0 ? photoUrls : null,
         check_note: content || null,

@@ -30,16 +30,18 @@ export function useCheckins() {
 
     const load = async () => {
       setLoading(true);
+      // checkins.place_id is a songs_places UUID; join to recover the slug so
+      // hasCheckedIn(locationId) can be compared against LOCATIONS slugs.
       const { data } = await supabase
         .from('checkins')
-        .select('*')
+        .select('*, songs_places(slug)')
         .eq('user_id', user.id);
 
       if (data) {
         setCheckins(
           data.map((c) => ({
             id: c.id,
-            locationId: c.place_id,
+            locationId: (c.songs_places as { slug?: string } | null)?.slug ?? c.place_id,
             content: c.check_note,
             photos: c.check_photos ?? [],
             createdAt: c.created_at,
@@ -62,11 +64,19 @@ export function useCheckins() {
     async (locationId: string, content: string, photos: string[], checkType: 'real' | 'virtual' = 'virtual') => {
       if (!user) throw new Error('Not logged in');
 
+      // locationId is a LOCATIONS slug; resolve to songs_places UUID (FK target).
+      const { data: place } = await supabase
+        .from('songs_places')
+        .select('id')
+        .eq('slug', locationId)
+        .single();
+      if (!place) throw new Error('该地点尚未同步到数据库');
+
       const { data, error } = await supabase
         .from('checkins')
         .insert({
           user_id: user.id,
-          place_id: locationId,
+          place_id: place.id,
           check_type: checkType,
           check_note: content || null,
           check_photos: photos.length > 0 ? photos : null,
@@ -78,7 +88,7 @@ export function useCheckins() {
 
       const newCheckin: Checkin = {
         id: data.id,
-        locationId: data.place_id,
+        locationId,
         content: data.check_note,
         photos: data.check_photos ?? [],
         createdAt: data.created_at,
