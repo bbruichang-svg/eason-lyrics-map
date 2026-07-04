@@ -75,8 +75,8 @@ const DECADE_PRESETS: Record<string, {
 const LIGHTING_PRESET = {
   ambient: 0.045,
   key: { position: [-3.8, 2.4, 4.8] as [number, number, number], intensity: 1.45, color: '#dff7ff' },
-  rim: { position: [4.2, -1.8, -3.2] as [number, number, number], intensity: 0.82, color: '#38bdf8' },
-  warm: { position: [-0.4, 3.2, 1.6] as [number, number, number], intensity: 0.24, color: '#f59e0b' },
+  rim: { position: [4.2, -1.8, -3.2] as [number, number, number], intensity: 0.82, color: '#66747c' },
+  warm: { position: [-0.4, 3.2, 1.6] as [number, number, number], intensity: 0.24, color: '#d8902f' },
 };
 
 const DENSE_CLUSTER_CITIES = new Set(['香港', '东京', '伦敦', '纽约', '洛杉矶', '台北']);
@@ -222,7 +222,7 @@ function EarthSphere() {
         <meshStandardMaterial
           map={dayTexture}
           emissiveMap={nightTexture}
-          emissive="#75cfff"
+          emissive="#7f8f94"
           emissiveIntensity={0.48}
           roughness={0.96}
           metalness={0.02}
@@ -248,7 +248,7 @@ function EarthSphere() {
       <mesh scale={1.06}>
         <sphereGeometry args={[EARTH_RADIUS, 96, 96]} />
         <meshBasicMaterial
-          color="#38bdf8"
+          color="#66747c"
           transparent
           opacity={0.105}
           side={THREE.BackSide}
@@ -258,7 +258,7 @@ function EarthSphere() {
       <mesh scale={1.2}>
         <sphereGeometry args={[EARTH_RADIUS, 80, 80]} />
         <meshBasicMaterial
-          color="#0ea5e9"
+          color="#2c3337"
           transparent
           opacity={0.036}
           side={THREE.BackSide}
@@ -330,7 +330,7 @@ function markerStyle(item: MarkerItem, selected: boolean) {
   const priority = Math.max(...item.locations.map(locationPriority));
   const hongKong = item.country.includes('香港') || item.city === '香港';
   const concert = item.locations.some((location) => location.tour);
-  const color = selected ? '#f8fafc' : concert ? '#ef4444' : hongKong ? '#ff6b4a' : item.cluster ? '#f59e0b' : priority >= 2 ? '#f59e0b' : '#38bdf8';
+  const color = selected ? '#eee7d9' : concert ? '#b94339' : hongKong ? '#d8902f' : item.cluster ? '#d3b84f' : priority >= 2 ? '#d46a87' : '#66747c';
   const featured = selected || item.cluster || priority >= 3;
 
   return {
@@ -484,7 +484,7 @@ function arcCurve(start: Location, end: Location) {
   return new THREE.QuadraticBezierCurve3(a, mid, b);
 }
 
-function GlobeArc({ start, end, color = '#38bdf8', offset = 0 }: { start: Location; end: Location; color?: string; offset?: number }) {
+function GlobeArc({ start, end, color = '#66747c', offset = 0 }: { start: Location; end: Location; color?: string; offset?: number }) {
   const meshRef = useRef<THREE.Mesh>(null);
   const signalRef = useRef<THREE.Mesh>(null);
   const curve = useMemo(() => arcCurve(start, end), [start, end]);
@@ -533,7 +533,7 @@ function GlobeArcs() {
           key={`${route.start.id}-${route.end.id}`}
           start={route.start}
           end={route.end}
-          color={route.index % 2 === 0 ? '#38bdf8' : '#f59e0b'}
+          color={route.index % 2 === 0 ? '#66747c' : '#d8902f'}
           offset={route.index * 0.17}
         />
       ))}

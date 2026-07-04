@@ -23,7 +23,7 @@
   transform: translateY(-8px) rotateX(4deg) rotateY(-4deg) scale(1.02);
   box-shadow:
     0 20px 40px rgba(0,0,0,0.4),
-    0 0 30px rgba(56,189,248,0.15),
+    0 0 30px rgba(232,223,207,0.15),
     inset 0 1px 0 rgba(255,255,255,0.1);
 }
 
@@ -50,71 +50,70 @@
 }
 
 /* ============================================================
-   🌌 Earth Sound 风格 · 科技感深色主题
-   灵感：Eason 全球巡演 · 星际探索美学
-   主调：深蓝黑 × 青色霓虹 × 橙色发光标记
+   🖤 Eason Map · 暗色海报配色系统
+   灵感：黑色层叠窗口 × 雾面灰蓝影像 × 米白文字 × 花朵点缀色
    ============================================================ */
 
 :root {
-  /* ▸ 基础色板 — Deep Space 深空蓝黑调 */
-  --bg-base:       #0a0e17;   /* 深空底色 */
-  --bg-surface:    #111827;   /* 卡片表面 */
-  --bg-elevated:   #1e293b;   /* 浮层 */
-  --bg-overlay:    rgba(10,14,23,0.94); /* 遮罩 */
+  /* ▸ 基础色板 — Poster Dark */
+  --bg-base:       #050505;
+  --bg-surface:    #111111;
+  --bg-elevated:   #1b1b1d;
+  --bg-overlay:    rgba(5,5,5,0.94);
 
-  /* ▸ 卡片/弹窗玻璃态 — 科技感透明 */
-  --glass-bg:      rgba(30,41,59,0.75);
-  --glass-bg-dark: rgba(15,23,42,0.85);
-  --glass-border:  rgba(56,189,248,0.15);
-  --glass-border-hover: rgba(56,189,248,0.3);
-  --glass-shadow:  0 8px 32px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.05);
+  /* ▸ 卡片/弹窗玻璃态 */
+  --glass-bg:      rgba(18,18,18,0.82);
+  --glass-bg-dark: rgba(8,8,8,0.9);
+  --glass-border:  rgba(238,232,218,0.12);
+  --glass-border-hover: rgba(238,232,218,0.24);
+  --glass-shadow:  0 12px 38px rgba(0,0,0,0.56), inset 0 1px 0 rgba(238,232,218,0.04);
 
-  /* ▸ 主色 — 青色霓虹 (Cyan Neon) */
-  --primary:       #38bdf8;
-  --primary-light: #7dd3fc;
-  --primary-dark:  #0ea5e9;
-  --primary-rgb:   56, 189, 248;
+  /* ▸ 主色 — 米白 */
+  --primary:       #e8dfcf;
+  --primary-light: #fff6e6;
+  --primary-dark:  #b9afa0;
+  --primary-rgb:   232, 223, 207;
 
-  /* ▸ 辅助色 — 深空蓝 */
-  --accent:        #06b6d4;
-  --accent-light:  #67e8f9;
+  /* ▸ 辅助色 — 烟灰蓝 */
+  --accent:        #66747c;
+  --accent-light:  #8b989e;
 
-  /* ▸ 标注色 — 发光标记 */
-  --lyric-color:   #f59e0b;   /* 歌词橙 - 发光点 */
-  --mv-color:      #ec4899;   /* MV粉 */
-  --concert-color: #ef4444;   /* 巡演红 */
-  --eason-local-color: #8b5cf6; /* 艺人紫 */
+  /* ▸ 标注色 — 花朵点缀 */
+  --lyric-color:   #d8902f;
+  --mv-color:      #d46a87;
+  --concert-color: #b94339;
+  --eason-local-color: #8e6aa8;
 
   /* ▸ 状态色 */
-  --checked:       #10b981;   /* 已打卡绿 */
-  --danger:        #ef4444;
-  --warning:       #f59e0b;
+  --checked:       #d3b84f;
+  --danger:        #b94339;
+  --warning:       #d8902f;
 
   /* ▸ 前景 */
-  --text-primary:    #f1f5f9;  /* 冷白 */
-  --text-secondary:  #94a3b8;  /* 银灰 */
-  --text-muted:      #64748b;  /* 深空灰 */
-  --text-on-primary: #0a0e17;  /* 青底文字 */
+  --text-primary:    #eee7d9;
+  --text-secondary:  #b8b0a4;
+  --text-muted:      #77736d;
+  --text-on-primary: #080808;
 
   /* ▸ 边框 */
-  --border: rgba(56,189,248,0.12);
-  --border-light: rgba(56,189,248,0.06);
+  --border: rgba(238,232,218,0.11);
+  --border-light: rgba(238,232,218,0.06);
 
   /* ▸ 字号 */
   --font-display: 'Orbitron', 'Times New Roman', Georgia, 'Songti SC', serif;
   --font-body: system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif;
 
-  /* ▸ 渐变 — 科技感霓虹 */
-  --gradient-glow: linear-gradient(135deg, #38bdf8 0%, #06b6d4 50%, #0891b2 100%);
-  --gradient-cyan: linear-gradient(90deg, transparent, rgba(56,189,248,0.15), transparent);
-  --gradient-warm: linear-gradient(180deg, rgba(56,189,248,0.08) 0%, transparent 100%);
-  --gradient-stars: radial-gradient(ellipse at 50% 0%, rgba(56,189,248,0.12) 0%, transparent 60%);
+  /* ▸ 渐变 — 暖暗海报感 */
+  --gradient-glow: linear-gradient(135deg, #e8dfcf 0%, #d8902f 55%, #8e6aa8 100%);
+  --gradient-cyan: linear-gradient(90deg, transparent, rgba(232,223,207,0.12), transparent);
+  --gradient-warm: linear-gradient(180deg, rgba(216,144,47,0.08) 0%, transparent 100%);
+  --gradient-stars: radial-gradient(ellipse at 50% 0%, rgba(102,116,124,0.12) 0%, transparent 60%);
 
-  /* ▸ 阴影 — 发光效果 */
-  --shadow-card: 0 4px 24px rgba(0,0,0,0.4), 0 1px 4px rgba(0,0,0,0.3);
-  --shadow-glow: 0 0 20px rgba(56,189,248,0.2);
-  --shadow-glow-strong: 0 0 30px rgba(56,189,248,0.35);
-  --shadow-neon: 0 0 10px rgba(56,189,248,0.5), 0 0 20px rgba(56,189,248,0.3), 0 0 40px rgba(56,189,248,0.1);
+  /* ▸ 阴影 */
+  --shadow-card: 0 6px 26px rgba(0,0,0,0.55), 0 1px 5px rgba(0,0,0,0.38);
+  --shadow-glow: 0 0 20px rgba(232,223,207,0.12);
+  --shadow-glow-strong: 0 0 30px rgba(216,144,47,0.22);
+  --shadow-neon: 0 0 10px rgba(232,223,207,0.22), 0 0 22px rgba(216,144,47,0.14), 0 0 42px rgba(142,106,168,0.08);
 
   /* ▸ 动效曲线 */
   --ease-out-expo: cubic-bezier(0.19, 1, 0.22, 1);
@@ -149,7 +148,7 @@
       radial-gradient(1px 1px at 50px 160px, rgba(255,255,255,0.1), transparent),
       radial-gradient(1px 1px at 90px 40px, rgba(255,255,255,0.08), transparent),
       radial-gradient(1px 1px at 130px 80px, rgba(255,255,255,0.06), transparent),
-      radial-gradient(2px 2px at 160px 120px, rgba(56,189,248,0.15), transparent),
+      radial-gradient(2px 2px at 160px 120px, rgba(232,223,207,0.15), transparent),
       radial-gradient(1px 1px at 200px 50px, rgba(255,255,255,0.08), transparent),
       radial-gradient(1px 1px at 250px 90px, rgba(255,255,255,0.1), transparent),
       radial-gradient(2px 2px at 300px 150px, rgba(245,158,11,0.12), transparent),
@@ -207,9 +206,9 @@
 .earth-sound-page {
   position: relative;
   background:
-    radial-gradient(circle at 58% 42%, rgba(56, 189, 248, 0.16), transparent 34%),
-    radial-gradient(circle at 44% 68%, rgba(245, 158, 11, 0.08), transparent 28%),
-    linear-gradient(180deg, #01040a 0%, #06111f 48%, #01040a 100%);
+    radial-gradient(circle at 58% 42%, rgba(102, 116, 124, 0.16), transparent 34%),
+    radial-gradient(circle at 44% 68%, rgba(216, 144, 47, 0.08), transparent 28%),
+    linear-gradient(180deg, #030303 0%, #101010 48%, #050505 100%);
 }
 
 .earth-vignette {
@@ -268,6 +267,52 @@
   border-bottom: 1px solid rgba(203,244,255,0.28);
 }
 
+/* ============================================================
+   花瓣氛围层 — PetalField
+   ============================================================ */
+.petal-field {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.petal {
+  position: absolute;
+  border-radius: 50% 12% 50% 12%;
+  filter: blur(0.4px);
+  box-shadow: 0 0 7px rgba(255, 240, 220, 0.16);
+  transform-origin: center;
+  will-change: transform, opacity;
+  animation-name: petal-fall;
+  animation-timing-function: cubic-bezier(0.42, 0.04, 0.58, 0.96);
+  animation-iteration-count: infinite;
+  animation-direction: normal;
+}
+
+.petal-field--explorer .petal {
+  filter: blur(0.8px);
+  box-shadow: 0 0 5px rgba(255, 240, 220, 0.08);
+}
+
+@keyframes petal-fall {
+  0% {
+    transform: translate3d(0, -14vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(var(--petal-drift), 114vh, 0) rotate(var(--petal-rotate));
+    opacity: 0;
+  }
+}
+
 .hud-kicker,
 .hud-label,
 .hud-subtitle {
@@ -305,11 +350,11 @@
 
 .hud-panel {
   background: linear-gradient(180deg, rgba(5, 12, 20, 0.78), rgba(3, 8, 14, 0.62));
-  border: 1px solid rgba(56, 189, 248, 0.16);
+  border: 1px solid rgba(238, 232, 218, 0.1);
   box-shadow:
     0 18px 50px rgba(0,0,0,0.46),
     inset 0 1px 0 rgba(255,255,255,0.04),
-    0 0 24px rgba(56,189,248,0.08);
+    0 0 24px rgba(232,223,207,0.08);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
 }
@@ -470,6 +515,7 @@
 @media (prefers-reduced-motion: reduce) {
   .earth-scanline,
   .particle,
+  .petal,
   .animate-neon-glow,
   .animate-glow-pulse,
   .animate-spin-record {
@@ -508,7 +554,7 @@
 .leaflet-control-zoom a:hover {
   background: var(--bg-elevated) !important;
   border-color: var(--primary) !important;
-  box-shadow: 0 0 12px rgba(56,189,248,0.3);
+  box-shadow: 0 0 12px rgba(216,144,47,0.3);
 }
 
 /* ▸ 标记微动效 + 发光 */
@@ -534,7 +580,7 @@
   overflow: hidden;
   background: var(--glass-bg-dark) !important;
   backdrop-filter: blur(20px) !important;
-  box-shadow: var(--glass-shadow), 0 0 0 1px rgba(56,189,248,0.1) !important;
+  box-shadow: var(--glass-shadow), 0 0 0 1px rgba(232,223,207,0.1) !important;
   border: 1px solid var(--glass-border) !important;
 }
 
@@ -602,18 +648,18 @@
 }
 
 @keyframes glow-pulse {
-  0%, 100% { box-shadow: 0 0 8px rgba(56,189,248,0.3); }
-  50%      { box-shadow: 0 0 16px rgba(56,189,248,0.6); }
+  0%, 100% { box-shadow: 0 0 8px rgba(216,144,47,0.3); }
+  50%      { box-shadow: 0 0 16px rgba(216,144,47,0.6); }
 }
 .animate-glow-pulse { animation: glow-pulse 2s ease-in-out infinite; }
 
 /* 青色霓虹发光 */
 @keyframes neon-glow {
   0%, 100% {
-    box-shadow: 0 0 5px rgba(56,189,248,0.5), 0 0 10px rgba(56,189,248,0.3);
+    box-shadow: 0 0 5px rgba(232,223,207,0.5), 0 0 10px rgba(216,144,47,0.3);
   }
   50% {
-    box-shadow: 0 0 10px rgba(56,189,248,0.7), 0 0 20px rgba(56,189,248,0.4), 0 0 30px rgba(56,189,248,0.2);
+    box-shadow: 0 0 10px rgba(216,144,47,0.7), 0 0 20px rgba(216,144,47,0.4), 0 0 30px rgba(232,223,207,0.2);
   }
 }
 .animate-neon-glow { animation: neon-glow 2s ease-in-out infinite; }
@@ -628,8 +674,8 @@
 
 ::-webkit-scrollbar { width: 4px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: rgba(56,189,248,0.2); border-radius: 2px; }
-::-webkit-scrollbar-thumb:hover { background: rgba(56,189,248,0.4); }
+::-webkit-scrollbar-thumb { background: rgba(232,223,207,0.2); border-radius: 2px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(216,144,47,0.4); }
 
 @media (max-width: 768px) {
   .custom-popup .leaflet-popup-content { min-width: 200px; max-width: 260px; }
@@ -742,7 +788,7 @@
   background: conic-gradient(
     from 0deg,
     transparent,
-    rgba(56,189,248,0.1),
+    rgba(232,223,207,0.1),
     transparent,
     rgba(245,158,11,0.1),
     transparent
