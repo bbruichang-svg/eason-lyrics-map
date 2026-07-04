@@ -25,6 +25,15 @@ function slug(name: string): string {
   return name.replace(/\s+/g, '-').toLowerCase();
 }
 
+// Deterministic stand-in for checkin counts so SSR/CSR and refreshes produce
+// stable values (Math.random at module load would diverge server vs client).
+// Real counts come from Supabase where available (see /place/[id]).
+function deterministicCount(name: string): number {
+  let h = 0;
+  for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
+  return 50 + (h % 500);
+}
+
 const LYRIC_LOCATIONS: Omit<Location, 'id' | 'cover' | 'checkinCount' | 'description' | 'songs'>[] = [
   // 中国内地
   { name: '恒山', lat: 39.6736, lng: 113.764, country: '中国', city: '山西' },
@@ -368,7 +377,7 @@ export const LOCATIONS: Location[] = LYRIC_LOCATIONS.map((loc) => {
       year: 2000 + (i % 15),
       lyric: s.lyric,
     })),
-    checkinCount: Math.floor(Math.random() * 500) + 50,
+    checkinCount: deterministicCount(loc.name),
   };
 });
 
