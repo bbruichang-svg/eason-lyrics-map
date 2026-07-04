@@ -161,16 +161,6 @@ export default function HomePage() {
               <div className="mt-4 h-px w-full bg-gradient-to-r from-[#eee7d9]/25 via-slate-500/20 to-transparent" />
             </header>
 
-            <div className="absolute right-5 top-5 z-[1000] flex items-start gap-3 md:right-7 md:gap-4">
-              <div className="hidden items-center gap-2 text-[11px] uppercase tracking-[0.24em] text-slate-400/80 sm:flex">
-                <span className="h-2.5 w-2.5 border border-slate-500/70" />
-                AI Explore
-              </div>
-              <div className="grid h-12 w-12 place-items-center rounded-full bg-white/10 text-xl font-semibold text-white shadow-[0_0_28px_rgba(255,255,255,0.12)] backdrop-blur-xl md:h-16 md:w-16 md:text-3xl">
-                2/7
-              </div>
-            </div>
-
             {!selectedLocation && (
               <section className="absolute bottom-[130px] left-5 z-[950] hidden max-w-[340px] md:block lg:left-8">
                 <p className="text-sm leading-relaxed text-slate-300/72">
