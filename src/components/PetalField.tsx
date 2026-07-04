@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, useSyncExternalStore } from 'react';
 
 const PETAL_COLORS = ['#d46a87', '#b94339', '#d8902f', '#d3b84f', '#8e6aa8', '#eee7d9'];
 
@@ -9,11 +9,21 @@ function seededRandom(seed: number) {
   return x - Math.floor(x);
 }
 
+// Render client-only: petals are decorative and animation-driven, and their
+// inline styles (float precision, `background` shorthand) get normalized by
+// the browser CSSOM, which would mismatch server-rendered HTML on hydration.
+// useSyncExternalStore returns false during SSR + hydration, then true.
+const subscribeNoop = () => () => {};
+const getClientSnapshot = () => true;
+const getServerSnapshot = () => false;
+
 interface PetalFieldProps {
   mode: 'landing' | 'explorer';
 }
 
 export default function PetalField({ mode }: PetalFieldProps) {
+  const mounted = useSyncExternalStore(subscribeNoop, getClientSnapshot, getServerSnapshot);
+
   const petals = useMemo(() => {
     const count = mode === 'landing' ? 28 : 12;
     return Array.from({ length: count }, (_, i) => {
@@ -32,6 +42,8 @@ export default function PetalField({ mode }: PetalFieldProps) {
       };
     });
   }, [mode]);
+
+  if (!mounted) return null;
 
   return (
     <div className={`petal-field petal-field--${mode}`} aria-hidden="true">
