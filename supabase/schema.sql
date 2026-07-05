@@ -155,7 +155,11 @@ CREATE POLICY "comments_delete_self" ON comments
 
 -- 7.6 自动创建 profile 的触发器（用户注册时自动创建）
 CREATE OR REPLACE FUNCTION public.handle_new_user()
-RETURNS TRIGGER AS $$
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = 'public, pg_temp'
+AS $$
 BEGIN
     INSERT INTO public.profiles (user_id, nickname)
     VALUES (
@@ -164,7 +168,11 @@ BEGIN
     );
     RETURN NEW;
 END;
-$$ LANGUAGE plpgsql SECURITY DEFINER;
+$$;
+
+-- 触发器以 owner 权限运行；撤销 PUBLIC 的 EXECUTE，防止 anon/authenticated 经 RPC 调用
+REVOKE EXECUTE ON FUNCTION public.handle_new_user() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.handle_new_user() TO service_role;
 
 CREATE OR REPLACE TRIGGER on_auth_user_created
     AFTER INSERT ON auth.users
