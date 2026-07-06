@@ -65,10 +65,12 @@ export function useCheckins() {
       if (!user) throw new Error('Not logged in');
 
       // locationId is a LOCATIONS slug; resolve to songs_places UUID (FK target).
+      // Decode in case a URL-encoded slug is passed through.
+      const slug = locationId.includes('%') ? decodeURIComponent(locationId) : locationId;
       const { data: place } = await supabase
         .from('songs_places')
         .select('id')
-        .eq('slug', locationId)
+        .eq('slug', slug)
         .single();
       if (!place) throw new Error('该地点尚未同步到数据库');
 

@@ -381,5 +381,14 @@ export const LOCATIONS: Location[] = LYRIC_LOCATIONS.map((loc) => {
   };
 });
 
-export const getLocationById = (id: string): Location | undefined =>
-  LOCATIONS.find((l) => l.id === id);
+export const getLocationById = (id: string): Location | undefined => {
+  // Dynamic route params may arrive URL-encoded (e.g. "%E5%AF%8C%E5%A3%AB%E5%B1%B1"
+  // instead of "富士山"); decode so both code-level and route-level lookups match.
+  let key = id;
+  try {
+    if (id.includes('%')) key = decodeURIComponent(id);
+  } catch {
+    /* leave as-is if not valid percent-encoding */
+  }
+  return LOCATIONS.find((l) => l.id === key);
+};

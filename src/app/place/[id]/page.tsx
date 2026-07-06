@@ -6,6 +6,7 @@ import { AuthProvider, useAuth } from '@/components/AuthProvider';
 import { supabase } from '@/lib/supabase';
 import type { SongPlace, Comment, Profile } from '@/types/database';
 import { COMMENTS_PAGE_SIZE } from '@/utils/constants';
+import { decodeRouteParam } from '@/lib/utils';
 import { ArrowLeft, Send, Trash2, MessageCircle } from 'lucide-react';
 import LoadingSpinner from '@/components/LoadingSpinner';
 
@@ -15,6 +16,7 @@ interface CommentWithProfile extends Comment {
 
 function PlaceDetailContent({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
+  const slug = decodeRouteParam(id);
   const { user } = useAuth();
   const [place, setPlace] = useState<SongPlace | null>(null);
   const [comments, setComments] = useState<CommentWithProfile[]>([]);
@@ -64,7 +66,7 @@ function PlaceDetailContent({ params }: { params: Promise<{ id: string }> }) {
       const { data: placeData } = await supabase
         .from('songs_places')
         .select('*')
-        .eq('slug', id)
+        .eq('slug', slug)
         .single();
 
       setPlace(placeData);
@@ -84,7 +86,7 @@ function PlaceDetailContent({ params }: { params: Promise<{ id: string }> }) {
     };
 
     load();
-  }, [id, loadComments]);
+  }, [slug, loadComments]);
 
   const handleSubmit = async () => {
     if (!user || !newComment.trim() || !place) return;

@@ -17,6 +17,9 @@ function CheckinContent({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const router = useRouter();
   const { user } = useAuth();
+  // Dynamic route param may be URL-encoded (e.g. "%E5%AF%8C%E5%A3%AB%E5%B1%B1");
+  // decode for both static lookup and Supabase slug queries.
+  const slug = decodeURIComponent(id);
   const location = getLocationById(id);
 
   const [step, setStep] = useState<CheckinStep>('verify');
@@ -138,7 +141,7 @@ function CheckinContent({ params }: { params: Promise<{ id: string }> }) {
       const { data: place, error: placeError } = await supabase
         .from('songs_places')
         .select('id')
-        .eq('slug', id)
+        .eq('slug', slug)
         .single();
       if (placeError || !place) {
         setError('该地点尚未同步到数据库，请先运行 npm run gen:seed 并执行 seed-places-v3.sql');
