@@ -21,8 +21,33 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setUser(session?.user ?? null);
+    let mounted = true;
+
+    supabase.auth.getSession().then(async ({ data: { session } }) => {
+      if (!mounted) return;
+      if (session?.user) {
+        setUser(session.user);
+        setLoading(false);
+        return;
+      }
+
+      // Dev convenience: if no session and test creds are configured in
+      // .env.local, auto sign in so the site can be exercised without a
+      // manual login. Remove NEXT_PUBLIC_TEST_USER_* to restore normal auth.
+      const testEmail = process.env.NEXT_PUBLIC_TEST_USER_EMAIL;
+      const testPassword = process.env.NEXT_PUBLIC_TEST_USER_PASSWORD;
+      if (testEmail && testPassword) {
+        const { data, error } = await supabase.auth.signInWithPassword({
+          email: testEmail,
+          password: testPassword,
+        });
+        if (!mounted) return;
+        if (error) {
+          console.warn('[dev auto-login] failed:', error.message);
+        } else {
+          setUser(data.user);
+        }
+      }
       setLoading(false);
     });
 
@@ -32,7 +57,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
     );
 
-    return () => subscription.unsubscribe();
+    return () => {
+      mounted = false;
+      subscription.unsubscribe();
+    };
   }, []);
 
   const signOut = async () => {
