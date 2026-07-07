@@ -24,6 +24,7 @@ function PlaceDetailContent({ params }: { params: Promise<{ id: string }> }) {
   const [newComment, setNewComment] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [page, setPage] = useState(0);
   const [hasMore, setHasMore] = useState(true);
 
@@ -38,7 +39,7 @@ function PlaceDetailContent({ params }: { params: Promise<{ id: string }> }) {
     const from = pageNum * COMMENTS_PAGE_SIZE;
     const to = from + COMMENTS_PAGE_SIZE - 1;
 
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from('comments')
       .select(`
         *,
@@ -48,6 +49,10 @@ function PlaceDetailContent({ params }: { params: Promise<{ id: string }> }) {
       .order('created_at', { ascending: false })
       .range(from, to);
 
+    if (error) {
+      console.warn('[place] loadComments failed:', error.message);
+      return;
+    }
     if (data) {
       const typedData = data as unknown as CommentWithProfile[];
       if (pageNum === 0) setComments(typedData);
@@ -60,23 +65,34 @@ function PlaceDetailContent({ params }: { params: Promise<{ id: string }> }) {
   useEffect(() => {
     const load = async () => {
       setLoading(true);
+      setLoadError(false);
 
       // Route param `id` is a slug; songs_places.id is a UUID used as the
       // FK target for checkins/comments, so resolve slug → row first.
-      const { data: placeData } = await supabase
+      const { data: placeData, error: placeErr } = await supabase
         .from('songs_places')
         .select('*')
         .eq('slug', slug)
         .single();
 
+      // PGRST116 = no rows matched (slug not in DB) → treat as "点位不存在".
+      // Any other error is a real load failure → show error UI instead.
+      if (placeErr && placeErr.code !== 'PGRST116') {
+        console.error('[place] load failed:', placeErr.message);
+        setLoadError(true);
+        setLoading(false);
+        return;
+      }
+
       setPlace(placeData);
 
       if (placeData) {
-        const { count } = await supabase
+        const { count, error: countErr } = await supabase
           .from('checkins')
           .select('*', { count: 'exact', head: true })
           .eq('place_id', placeData.id);
 
+        if (countErr) console.warn('[place] checkin count failed:', countErr.message);
         setCheckinCount(count ?? 0);
 
         loadComments(placeData.id, 0);
@@ -123,6 +139,17 @@ function PlaceDetailContent({ params }: { params: Promise<{ id: string }> }) {
   };
 
   if (loading) return <LoadingSpinner fullScreen />;
+
+  if (loadError) {
+    return (
+      <div className="min-h-screen flex items-center justify-center" style={{ background: 'var(--bg-base)' }}>
+        <div className="text-center">
+          <p className="text-sm mb-4" style={{ color: '#b54b4b' }}>加载失败，请刷新重试</p>
+          <Link href="/" className="text-xs hover:underline" style={{ color: 'var(--primary)' }}>返回地图</Link>
+        </div>
+      </div>
+    );
+  }
 
   if (!place) {
     return (

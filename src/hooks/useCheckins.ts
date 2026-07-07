@@ -17,6 +17,7 @@ export function useCheckins() {
   const { user } = useAuth();
   const [checkins, setCheckins] = useState<Checkin[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!user) {
@@ -24,20 +25,25 @@ export function useCheckins() {
       const timer = setTimeout(() => {
         setCheckins([]);
         setLoading(false);
+        setError(null);
       }, 0);
       return () => clearTimeout(timer);
     }
 
     const load = async () => {
       setLoading(true);
+      setError(null);
       // checkins.place_id is a songs_places UUID; join to recover the slug so
       // hasCheckedIn(locationId) can be compared against LOCATIONS slugs.
-      const { data } = await supabase
+      const { data, error: queryError } = await supabase
         .from('checkins')
         .select('*, songs_places(slug)')
         .eq('user_id', user.id);
 
-      if (data) {
+      if (queryError) {
+        console.error('[useCheckins] load failed:', queryError.message);
+        setError('加载足迹失败，请刷新重试');
+      } else if (data) {
         setCheckins(
           data.map((c) => ({
             id: c.id,
@@ -108,5 +114,5 @@ export function useCheckins() {
     [checkins]
   );
 
-  return { checkins, loading, hasCheckedIn, addCheckin, getCheckinsByLocation };
+  return { checkins, loading, error, hasCheckedIn, addCheckin, getCheckinsByLocation };
 }

@@ -21,9 +21,10 @@ const MiniMap = dynamic(() => import('./MiniMap'), { ssr: false });
 function ProfileContent() {
   const { user, loading: authLoading } = useAuth();
   const router = useRouter();
-  const { checkins } = useCheckins();
+  const { checkins, error: checkinsError } = useCheckins();
   const { wishlist: wishedIds, toggle: toggleWish } = useWishlist();
   const [profile, setProfile] = useState<Profile | null>(null);
+  const [profileError, setProfileError] = useState(false);
   const [editing, setEditing] = useState(false);
   const [nickname, setNickname] = useState('');
   const [bio, setBio] = useState('');
@@ -43,8 +44,11 @@ function ProfileContent() {
       .select('*')
       .eq('user_id', user.id)
       .single()
-      .then(({ data }) => {
-        if (data) {
+      .then(({ data, error }) => {
+        if (error) {
+          console.error('[profile] load failed:', error.message);
+          setProfileError(true);
+        } else if (data) {
           setProfile(data);
           setNickname(data.nickname);
           setBio(data.user_bio ?? '');
@@ -105,6 +109,11 @@ function ProfileContent() {
             className="rounded-2xl p-5 space-y-4"
             style={{ background: 'var(--bg-surface)', border: '1px solid var(--border)' }}
           >
+            {(profileError || checkinsError) && (
+              <p className="text-xs text-center py-2 rounded-lg" style={{ background: 'rgba(181,75,75,0.1)', color: '#b54b4b' }}>
+                {profileError ? '资料加载失败，请刷新重试' : checkinsError}
+              </p>
+            )}
             <div className="flex items-start gap-4">
               <div
                 className="w-14 h-14 rounded-xl flex items-center justify-center text-lg shrink-0 overflow-hidden"
