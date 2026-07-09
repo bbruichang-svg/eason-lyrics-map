@@ -1,12 +1,19 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import dynamic from 'next/dynamic';
 import { AuthProvider } from '@/components/AuthProvider';
-import Globe3D from '@/components/Globe3D';
 import GlobeCityCard from '@/components/GlobeCityCard';
 import PetalField from '@/components/PetalField';
 import type { Location } from '@/data/locations';
 import { LOCATIONS } from '@/data/locations';
+
+// Lazy-load the 3D globe so three.js (~600KB) is split into its own chunk
+// and doesn't block first paint / LCP. Shows a CSS placeholder while loading.
+const Globe3D = dynamic(() => import('@/components/Globe3D'), {
+  ssr: false,
+  loading: () => <div className="globe-placeholder" aria-hidden="true" />,
+});
 
 const GENRES = [
   ['LYRIC', 'var(--lyric-color)'],

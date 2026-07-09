@@ -214,6 +214,17 @@
     linear-gradient(180deg, #030303 0%, #101010 48%, #050505 100%);
 }
 
+/* 占位球：Globe3D 懒加载期间显示的静态渐变球体 */
+.globe-placeholder {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 48%, rgba(102, 116, 124, 0.22) 0%, rgba(102, 116, 124, 0.08) 22%, transparent 38%),
+    radial-gradient(circle at 42% 44%, rgba(216, 144, 47, 0.1), transparent 30%);
+}
+
 .earth-vignette {
   position: absolute;
   inset: 0;
