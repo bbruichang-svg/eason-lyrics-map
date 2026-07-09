@@ -37,7 +37,7 @@ export function useCheckins() {
       // hasCheckedIn(locationId) can be compared against LOCATIONS slugs.
       const { data, error: queryError } = await supabase
         .from('checkins')
-        .select('*, songs_places(slug)')
+        .select('id, place_id, check_note, check_photos, created_at, check_type, songs_places(slug)')
         .eq('user_id', user.id);
 
       if (queryError) {

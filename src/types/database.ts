@@ -7,17 +7,18 @@ export interface SongPlace {
   id: string;
   slug: string;
   city_name: string;
-  lat: number;
-  lng: number;
+  // Fields below are optional: /place selects a subset, not every column.
+  lat?: number;
+  lng?: number;
   country_area: string;
-  address: string | null;
+  address?: string | null;
   song_title: string;
   album_name: string | null;
   lyric_text: string | null;
   place_type: PlaceType;
   place_story: string | null;
-  is_visible: boolean;
-  created_at: string;
+  is_visible?: boolean;
+  created_at?: string;
 }
 
 export interface Profile {

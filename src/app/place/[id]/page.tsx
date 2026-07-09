@@ -71,7 +71,7 @@ function PlaceDetailContent({ params }: { params: Promise<{ id: string }> }) {
       // FK target for checkins/comments, so resolve slug → row first.
       const { data: placeData, error: placeErr } = await supabase
         .from('songs_places')
-        .select('*')
+        .select('id, slug, city_name, country_area, song_title, album_name, lyric_text, place_type, place_story')
         .eq('slug', slug)
         .single();
 
