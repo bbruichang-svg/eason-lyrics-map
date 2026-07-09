@@ -11,6 +11,7 @@ import { useCheckins } from '@/hooks/useCheckins';
 import { useWishlist } from '@/hooks/useWishlist';
 import type { Profile } from '@/types/database';
 import LoadingSpinner from '@/components/LoadingSpinner';
+import StateMessage from '@/components/StateMessage';
 import CalendarHeatmap from '@/components/CalendarHeatmap';
 import CheckinCharts from '@/components/CheckinCharts';
 import BottomNav from '@/components/BottomNav';
@@ -110,7 +111,7 @@ function ProfileContent() {
             style={{ background: 'var(--bg-surface)', border: '1px solid var(--border)' }}
           >
             {(profileError || checkinsError) && (
-              <p className="text-xs text-center py-2 rounded-lg" style={{ background: 'rgba(181,75,75,0.1)', color: '#b54b4b' }}>
+              <p className="text-xs text-center py-2 rounded-lg" style={{ background: 'rgba(var(--danger-rgb),0.1)', color: 'var(--danger)' }}>
                 {profileError ? '资料加载失败，请刷新重试' : checkinsError}
               </p>
             )}
@@ -210,7 +211,7 @@ function ProfileContent() {
             </div>
 
             {/* Stats row */}
-            <div className="flex gap-3">
+            <div className="grid grid-cols-3 sm:flex sm:gap-3 gap-2">
               {[
                 { label: '总打卡', value: checkins.length, color: 'var(--text-primary)' },
                 { label: '实地', value: realCount, color: '#6b9e7a' },
@@ -252,14 +253,14 @@ function ProfileContent() {
 
           {/* Tabs */}
           <div
-            className="flex gap-1 rounded-xl p-1"
+            className="flex gap-1.5 rounded-xl p-1"
             style={{ background: 'var(--bg-surface)', border: '1px solid var(--border)' }}
           >
             {(['stats', 'charts', 'wishlist', 'timeline'] as const).map((tab) => (
               <button
                 key={tab}
                 onClick={() => setActiveTab(tab)}
-                className="flex-1 py-2 rounded-lg text-xs font-medium transition-all"
+                className="flex-1 py-2.5 rounded-lg text-xs font-medium transition-all"
                 style={{
                   background: activeTab === tab ? 'var(--glass-bg)' : 'transparent',
                   color: activeTab === tab ? 'var(--primary)' : 'var(--text-muted)',
@@ -345,14 +346,13 @@ function ProfileContent() {
           {activeTab === 'wishlist' && (
             <div className="space-y-2.5">
               {wishedIds.length === 0 ? (
-                <div className="rounded-2xl p-8 text-center" style={{ border: '1px solid var(--border)', background: 'var(--bg-surface)' }}>
-                  <Heart size={32} style={{ color: 'var(--text-muted)', margin: '0 auto 12px', opacity: 0.5 }} />
-                  <p className="text-sm font-display mb-1" style={{ color: 'var(--text-secondary)' }}>还没有想去的地标</p>
-                  <p className="text-xs" style={{ color: 'var(--text-muted)' }}>在地图上点击地标卡片旁的 ♡ 标记想去</p>
-                  <button onClick={() => router.push('/')} className="mt-4 px-5 py-2 rounded-full text-xs font-semibold" style={{ background: 'var(--gradient-glow)', color: '#1a1512' }}>
-                    去地图看看
-                  </button>
-                </div>
+                <StateMessage
+                  icon={Heart}
+                  title="还没有想去的地标"
+                  description="在地图上点击地标卡片旁的 ♡ 标记想去"
+                  action={<button onClick={() => router.push('/')} className="px-5 py-2 rounded-full text-xs font-semibold" style={{ background: 'var(--gradient-glow)', color: '#1a1512' }}>去地图看看</button>}
+                  className="!p-8"
+                />
               ) : (
                 LOCATIONS.filter((l) => wishedIds.includes(l.id)).map((loc) => (
                   <div key={loc.id} className="rounded-xl p-3.5 flex items-center gap-3" style={{ border: '1px solid var(--border)', background: 'var(--bg-surface)' }}>
@@ -379,21 +379,13 @@ function ProfileContent() {
           {activeTab === 'timeline' && (
             <div className="space-y-2.5">
               {checkins.length === 0 ? (
-                <div
-                  className="rounded-2xl p-8 text-center"
-                  style={{ border: '1px solid var(--border)', background: 'var(--bg-surface)' }}
-                >
-                  <Disc3 size={32} style={{ color: 'var(--text-muted)', margin: '0 auto 12px', opacity: 0.5 }} />
-                  <p className="text-sm font-display mb-1" style={{ color: 'var(--text-secondary)' }}>还没有足迹</p>
-                  <p className="text-xs" style={{ color: 'var(--text-muted)' }}>去地图上探索，点亮首个地标吧</p>
-                  <button
-                    onClick={() => router.push('/')}
-                    className="mt-4 px-5 py-2 rounded-full text-xs font-semibold"
-                    style={{ background: 'var(--gradient-glow)', color: '#1a1512' }}
-                  >
-                    去地图
-                  </button>
-                </div>
+                <StateMessage
+                  icon={Disc3}
+                  title="还没有足迹"
+                  description="去地图上探索，点亮首个地标吧"
+                  action={<button onClick={() => router.push('/')} className="px-5 py-2 rounded-full text-xs font-semibold" style={{ background: 'var(--gradient-glow)', color: '#1a1512' }}>去地图</button>}
+                  className="!p-8"
+                />
               ) : (
                 checkins.map((c) => {
                   const loc = LOCATIONS.find((l) => l.id === c.locationId);

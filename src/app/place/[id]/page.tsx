@@ -7,8 +7,9 @@ import { supabase } from '@/lib/supabase';
 import type { SongPlace, Comment, Profile } from '@/types/database';
 import { COMMENTS_PAGE_SIZE } from '@/utils/constants';
 import { decodeRouteParam } from '@/lib/utils';
-import { ArrowLeft, Send, Trash2, MessageCircle } from 'lucide-react';
+import { ArrowLeft, Send, Trash2, MessageCircle, AlertCircle, MapPin } from 'lucide-react';
 import LoadingSpinner from '@/components/LoadingSpinner';
+import StateMessage from '@/components/StateMessage';
 
 interface CommentWithProfile extends Comment {
   profiles: Pick<Profile, 'nickname' | 'avatar_url'> | null;
@@ -31,7 +32,7 @@ function PlaceDetailContent({ params }: { params: Promise<{ id: string }> }) {
   const typeLabels: Record<string, { label: string; color: string }> = {
     lyric: { label: '歌词地标', color: '#5b8fa8' },
     mv: { label: 'MV取景地', color: '#b5788e' },
-    concert: { label: '演唱会地标', color: '#b54b4b' },
+    concert: { label: '演唱会地标', color: 'var(--concert-color)' },
     eason_local: { label: '艺人专属地标', color: '#c4a86a' },
   };
 
@@ -143,10 +144,12 @@ function PlaceDetailContent({ params }: { params: Promise<{ id: string }> }) {
   if (loadError) {
     return (
       <div className="min-h-screen flex items-center justify-center" style={{ background: 'var(--bg-base)' }}>
-        <div className="text-center">
-          <p className="text-sm mb-4" style={{ color: '#b54b4b' }}>加载失败，请刷新重试</p>
-          <Link href="/" className="text-xs hover:underline" style={{ color: 'var(--primary)' }}>返回地图</Link>
-        </div>
+        <StateMessage
+          icon={AlertCircle}
+          title="加载失败，请刷新重试"
+          tone="error"
+          action={<Link href="/" className="text-xs hover:underline" style={{ color: 'var(--primary)' }}>返回地图</Link>}
+        />
       </div>
     );
   }
@@ -154,10 +157,11 @@ function PlaceDetailContent({ params }: { params: Promise<{ id: string }> }) {
   if (!place) {
     return (
       <div className="min-h-screen flex items-center justify-center" style={{ background: 'var(--bg-base)' }}>
-        <div className="text-center">
-          <p className="text-sm mb-4" style={{ color: 'var(--text-muted)' }}>点位不存在</p>
-          <Link href="/" className="text-xs hover:underline" style={{ color: 'var(--primary)' }}>返回地图</Link>
-        </div>
+        <StateMessage
+          icon={MapPin}
+          title="点位不存在"
+          action={<Link href="/" className="text-xs hover:underline" style={{ color: 'var(--primary)' }}>返回地图</Link>}
+        />
       </div>
     );
   }
@@ -223,9 +227,12 @@ function PlaceDetailContent({ params }: { params: Promise<{ id: string }> }) {
 
             <div className="space-y-4">
               {comments.length === 0 ? (
-                <p className="text-center text-xs py-6" style={{ color: 'var(--text-muted)' }}>
-                  还没有评论，来写下第一条吧
-                </p>
+                <StateMessage
+                  icon={MessageCircle}
+                  title="还没有评论"
+                  description="来写下第一条吧"
+                  className="!p-6"
+                />
               ) : (
                 comments.map((comment) => (
                   <div key={comment.id} className="flex gap-3">

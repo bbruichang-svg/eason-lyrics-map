@@ -10,6 +10,7 @@ import { getLocationById } from '@/data/locations';
 import { MAX_PHOTOS_PER_CHECKIN, MAX_PHOTO_SIZE_BYTES } from '@/utils/constants';
 import CheckinCelebration from '@/components/CheckinCelebration';
 import SharePoster from '@/components/SharePoster';
+import StateMessage from '@/components/StateMessage';
 
 type CheckinStep = 'verify' | 'form' | 'success';
 
@@ -36,7 +37,7 @@ function CheckinContent({ params }: { params: Promise<{ id: string }> }) {
   if (!location) {
     return (
       <div className="flex h-full items-center justify-center" style={{ background: 'var(--bg-base)' }}>
-        <p style={{ color: 'var(--text-muted)' }}>地点不存在</p>
+        <StateMessage icon={MapPin} title="地点不存在" tone="error" />
       </div>
     );
   }
@@ -144,7 +145,7 @@ function CheckinContent({ params }: { params: Promise<{ id: string }> }) {
         .eq('slug', slug)
         .single();
       if (placeError || !place) {
-        setError('该地点尚未同步到数据库，请先运行 npm run gen:seed 并执行 seed-places-v3.sql');
+        setError('该地点暂未开放，请稍后再试');
         setSubmitting(false);
         return;
       }
@@ -322,7 +323,7 @@ function CheckinContent({ params }: { params: Promise<{ id: string }> }) {
             </div>
 
             {error && (
-              <p className="text-xs px-3 py-2 rounded-lg" style={{ background: 'rgba(181,75,75,0.1)', color: '#b54b4b' }}>
+              <p className="text-xs px-3 py-2 rounded-lg" style={{ background: 'rgba(var(--danger-rgb),0.1)', color: 'var(--danger)' }}>
                 {error}
               </p>
             )}
@@ -392,7 +393,7 @@ function CheckinContent({ params }: { params: Promise<{ id: string }> }) {
 
       {step === 'form' && (
         <div
-          className="shrink-0 px-5 py-4"
+          className="shrink-0 px-5 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]"
           style={{ borderTop: '1px solid var(--border)', background: 'var(--bg-overlay)', backdropFilter: 'blur(20px)' }}
         >
           <button
