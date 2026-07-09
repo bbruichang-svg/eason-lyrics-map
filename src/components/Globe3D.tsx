@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls, Stars } from '@react-three/drei';
+import { EffectComposer, Bloom } from '@react-three/postprocessing';
 import * as THREE from 'three';
 import { LOCATIONS, type Location } from '@/data/locations';
 
@@ -182,41 +183,54 @@ function createFallbackTexture(kind: 'day' | 'night' | 'clouds') {
 }
 
 function useEarthTextures() {
+  const { gl } = useThree();
+  const maxAniso = useMemo(() => gl.capabilities.getMaxAnisotropy(), [gl]);
   const fallback = useMemo(() => ({
     day: createFallbackTexture('day'),
     night: createFallbackTexture('night'),
     clouds: createFallbackTexture('clouds'),
+    normal: createFallbackTexture('day'),
+    specular: createFallbackTexture('day'),
   }), []);
   const [textures, setTextures] = useState(fallback);
 
   useEffect(() => {
     let cancelled = false;
     const loader = new THREE.TextureLoader();
-    const load = (url: string) => new Promise<THREE.Texture>((resolve, reject) => {
-      loader.load(url, (texture) => resolve(configureTexture(texture)), undefined, reject);
+    const load = (url: string, srgb = true) => new Promise<THREE.Texture>((resolve, reject) => {
+      loader.load(url, (texture) => {
+        texture.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+        texture.wrapS = THREE.RepeatWrapping;
+        texture.wrapT = THREE.ClampToEdgeWrapping;
+        texture.anisotropy = maxAniso;
+        texture.needsUpdate = true;
+        resolve(texture);
+      }, undefined, reject);
     });
 
     Promise.all([
       load('/textures/earth/earth-night.jpg'),
       load('/textures/earth/earth-day.jpg'),
       load('/textures/earth/earth-clouds.png'),
+      load('/textures/earth/earth-normal.jpg', false),
+      load('/textures/earth/earth-specular.jpg', false),
     ])
-      .then(([night, day, clouds]) => {
-        if (!cancelled) setTextures({ night, day, clouds });
+      .then(([night, day, clouds, normal, specular]) => {
+        if (!cancelled) setTextures({ night, day, clouds, normal, specular });
       })
       .catch((error) => {
         console.warn('Falling back to generated Earth textures:', error);
       });
 
     return () => { cancelled = true; };
-  }, [fallback]);
+  }, [maxAniso, fallback]);
 
   return textures;
 }
 
 function EarthSphere() {
   const cloudRef = useRef<THREE.Mesh>(null);
-  const { night: nightTexture, day: dayTexture, clouds: cloudTexture } = useEarthTextures();
+  const { night: nightTexture, day: dayTexture, clouds: cloudTexture, normal: normalTexture, specular: specularTexture } = useEarthTextures();
 
   useFrame((_, delta) => {
     if (cloudRef.current) cloudRef.current.rotation.y += delta * 0.008;
@@ -225,14 +239,16 @@ function EarthSphere() {
   return (
     <group>
       <mesh>
-        <sphereGeometry args={[EARTH_RADIUS, 72, 72]} />
+        <sphereGeometry args={[EARTH_RADIUS, 96, 96]} />
         <meshStandardMaterial
           map={dayTexture}
+          normalMap={normalTexture}
+          roughnessMap={specularTexture}
           emissiveMap={nightTexture}
           emissive="#7f8f94"
           emissiveIntensity={0.48}
-          roughness={0.96}
-          metalness={0.02}
+          roughness={1}
+          metalness={0}
         />
       </mesh>
 
@@ -649,9 +665,9 @@ export default function Globe3D({
     <div className="absolute inset-0 z-[0]">
       <Canvas
         camera={{ position: CAMERA_PRESET.position, fov: CAMERA_PRESET.fov }}
-        dpr={CAMERA_PRESET.dpr}
+        dpr={[1, 2]}
+        gl={{ antialias: true, alpha: true, powerPreference: 'high-performance', toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.05 }}
         style={{ background: 'transparent' }}
-        gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
         aria-label="3D 地球：陈奕迅歌词地标分布图，可拖拽旋转，点击亮起的城市标记查看详情"
       >
         <color attach="background" args={['#020617']} />
@@ -682,6 +698,15 @@ export default function Globe3D({
           dampingFactor={0.06}
           rotateSpeed={0.5}
         />
+
+        <EffectComposer>
+          <Bloom
+            intensity={0.5}
+            luminanceThreshold={0.6}
+            luminanceSmoothing={0.4}
+            mipmapBlur
+          />
+        </EffectComposer>
       </Canvas>
     </div>
   );
