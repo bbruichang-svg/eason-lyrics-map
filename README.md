@@ -99,13 +99,15 @@ npm run dev
 
 ### 5. 部署到 Vercel
 
+> ⚠️ **部署前必读**：若 `.env.local` 里设置了 `NEXT_PUBLIC_TEST_USER_EMAIL` / `NEXT_PUBLIC_TEST_USER_PASSWORD`（开发用自动登录），**务必先删除这两行**。`NEXT_PUBLIC_` 前缀的变量会被打进客户端 bundle，上线后会泄露测试账号凭据。Vercel 的环境变量里也不要配置这两项。
+
 ```bash
 git add .
 git commit -m "init: Eason歌词足迹地图"
 git push
 ```
 
-在 Vercel 中导入仓库 → 自动识别 Next.js → 添加环境变量 → 部署完成 🎉
+在 Vercel 中导入仓库 → 自动识别 Next.js → 添加环境变量（仅 `NEXT_PUBLIC_SUPABASE_URL` 与 `NEXT_PUBLIC_SUPABASE_ANON_KEY`）→ 部署完成 🎉
 
 ## 📁 项目结构
 
