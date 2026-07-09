@@ -3,11 +3,16 @@
 import { useMemo } from 'react';
 import { MapContainer, TileLayer, CircleMarker, Polyline } from 'react-leaflet';
 import { LOCATIONS } from '@/data/locations';
-import { useCheckins } from '@/hooks/useCheckins';
+import type { Checkin } from '@/hooks/useCheckins';
 import 'leaflet/dist/leaflet.css';
 
-export default function MiniMap() {
-  const { hasCheckedIn, checkins } = useCheckins();
+interface MiniMapProps {
+  checkins: Checkin[];
+}
+
+export default function MiniMap({ checkins }: MiniMapProps) {
+  const checkedIds = useMemo(() => new Set(checkins.map((c) => c.locationId)), [checkins]);
+  const hasCheckedIn = useMemo(() => (id: string) => checkedIds.has(id), [checkedIds]);
 
   const checkedLocs = useMemo(
     () => LOCATIONS.filter((l) => hasCheckedIn(l.id)),

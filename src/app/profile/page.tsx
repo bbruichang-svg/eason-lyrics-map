@@ -288,7 +288,7 @@ function ProfileContent() {
                   </span>
                 </div>
                 <div className="h-48">
-                  <MiniMap />
+                  <MiniMap checkins={checkins} />
                 </div>
               </div>
 
