@@ -20,7 +20,6 @@ const _v3 = new THREE.Vector3();
 const CAMERA_PRESET = {
   position: [0, 0.14, 5.18] as [number, number, number],
   fov: 37,
-  dpr: [1, 1.75] as [number, number],
 };
 
 const GLOBE_PRESET = {
