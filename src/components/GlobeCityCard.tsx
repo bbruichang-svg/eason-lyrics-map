@@ -17,30 +17,30 @@ export default function GlobeCityCard({ location, selected, onClose }: GlobeCity
 
   return (
     <div className="earth-city-card hud-panel hud-corners animate-fade-in pointer-events-auto">
-      <div className="relative h-28 overflow-hidden border-b border-[rgba(238,232,218,0.12)]">
+      <div className="relative h-28 overflow-hidden border-b border-[rgba(var(--text-primary-rgb),0.12)]">
         <Image src={location.cover} alt={location.name} fill sizes="360px" className="object-cover opacity-70" />
         <div className="absolute inset-0 bg-gradient-to-t from-black via-black/45 to-transparent" />
         <button
           onClick={onClose}
-          className="absolute right-3 top-2 rounded-full px-2 text-slate-400 transition hover:bg-white/10 hover:text-[#d8902f]"
+          className="absolute right-3 top-2 rounded-full px-2 text-slate-400 transition hover:bg-white/10 hover:text-[var(--lyric-color)]"
           aria-label="关闭地点卡片"
           title={selected ? '关闭选中地点' : '清除预览'}
         >
           ×
         </button>
         <div className="absolute bottom-3 left-4 right-4">
-          <div className="text-[10px] uppercase tracking-[0.28em] text-[#b8b0a4]/70">{location.country}</div>
+          <div className="text-[10px] uppercase tracking-[0.28em] text-[var(--text-secondary)]/70">{location.country}</div>
           <div className="mt-1 text-3xl font-light tracking-wide text-slate-100 font-display">{location.city}</div>
         </div>
       </div>
 
       <div className="p-4">
         <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.28em] text-[#d8902f]/80">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#d8902f] shadow-[0_0_10px_rgba(216,144,47,0.75)]" />
+          <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.28em] text-[var(--lyric-color)]/80">
+            <span className="h-1.5 w-1.5 rounded-full bg-[var(--lyric-color)] shadow-[0_0_10px_rgba(var(--lyric-rgb),0.75)]" />
             {selected ? 'Selected signal' : 'Lyric landmark'}
           </div>
-          <span className="rounded-full border border-amber-300/20 px-2 py-0.5 text-[9px] uppercase tracking-[0.2em] text-amber-200/80">
+          <span className="rounded-full border border-amber-300/20 px-2 py-0.5 text-[10px] uppercase tracking-[0.2em] text-amber-200/80">
             {location.songs.length} tracks
           </span>
         </div>
@@ -51,12 +51,12 @@ export default function GlobeCityCard({ location, selected, onClose }: GlobeCity
         </p>
 
         {firstSong && (
-          <div className="mt-4 border-t border-[rgba(238,232,218,0.1)] pt-3">
+          <div className="mt-4 border-t border-[rgba(var(--text-primary-rgb),0.1)] pt-3">
             <div className="text-[10px] uppercase tracking-[0.28em] text-slate-500">
               First transmission
             </div>
             <div className="mt-3 flex gap-3">
-              <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded border border-[rgba(216,144,47,0.25)] bg-slate-900">
+              <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded border border-[rgba(var(--lyric-rgb),0.25)] bg-slate-900">
                 <Image src={location.cover} alt={firstSong.name} fill sizes="64px" className="object-cover" />
               </div>
               <div className="min-w-0 flex-1">
@@ -75,13 +75,13 @@ export default function GlobeCityCard({ location, selected, onClose }: GlobeCity
         <div className="mt-4 flex gap-2">
           <Link
             href={`/checkin/${location.id}`}
-            className="flex-1 rounded border border-[#eee7d9]/20 bg-[#d8902f]/10 py-2 text-center text-[10px] font-semibold uppercase tracking-[0.28em] text-[#eee7d9] shadow-[0_0_18px_rgba(216,144,47,0.08)] transition hover:border-[#d8902f]/45 hover:bg-[#d8902f]/15"
+            className="flex-1 rounded border border-[var(--text-primary)]/20 bg-[var(--lyric-color)]/10 py-2 text-center text-[10px] font-semibold uppercase tracking-[0.28em] text-[var(--text-primary)] shadow-[0_0_18px_rgba(var(--lyric-rgb),0.08)] transition hover:border-[var(--lyric-color)]/45 hover:bg-[var(--lyric-color)]/15"
           >
             Explore City
           </Link>
           <Link
             href={`/place/${location.id}`}
-            className="rounded border border-[#eee7d9]/20 px-3 py-2 text-center text-[10px] font-semibold uppercase tracking-[0.28em] text-slate-300 transition hover:border-[#d8902f]/45 hover:text-[#eee7d9]"
+            className="rounded border border-[var(--text-primary)]/20 px-3 py-2 text-center text-[10px] font-semibold uppercase tracking-[0.28em] text-slate-300 transition hover:border-[var(--lyric-color)]/45 hover:text-[var(--text-primary)]"
           >
             详情
           </Link>

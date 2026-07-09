@@ -13,69 +13,16 @@ const config = {
       screens: { "2xl": "1400px" },
     },
     extend: {
+      // Font families mirror the CSS vars in globals.css (--font-display / --font-body).
       fontFamily: {
-        display: ["'Playfair Display'", "Georgia", "serif"],
-        sans: ["'Inter'", "-apple-system", "BlinkMacSystemFont", "sans-serif"],
+        display: ['var(--font-display)'],
+        sans: ['var(--font-body)'],
       },
       colors: {
-        border: "hsl(var(--border))",
-        input: "hsl(var(--input))",
-        ring: "hsl(var(--ring))",
-        background: "hsl(var(--background))",
-        foreground: "hsl(var(--foreground))",
-        primary: {
-          DEFAULT: "hsl(var(--primary))",
-          foreground: "hsl(var(--primary-foreground))",
-        },
-        secondary: {
-          DEFAULT: "hsl(var(--secondary))",
-          foreground: "hsl(var(--secondary-foreground))",
-        },
-        destructive: {
-          DEFAULT: "hsl(var(--destructive))",
-          foreground: "hsl(var(--destructive-foreground))",
-        },
-        muted: {
-          DEFAULT: "hsl(var(--muted))",
-          foreground: "hsl(var(--muted-foreground))",
-        },
-        accent: {
-          DEFAULT: "hsl(var(--accent))",
-          foreground: "hsl(var(--accent-foreground))",
-        },
-        popover: {
-          DEFAULT: "hsl(var(--popover))",
-          foreground: "hsl(var(--popover-foreground))",
-        },
-        card: {
-          DEFAULT: "hsl(var(--card))",
-          foreground: "hsl(var(--card-foreground))",
-        },
-        checked: {
-          DEFAULT: "hsl(var(--checked))",
-          foreground: "hsl(var(--checked-foreground))",
-        },
-        hot: {
-          DEFAULT: "hsl(var(--hot))",
-          foreground: "hsl(var(--hot-foreground))",
-        },
-      },
-      borderRadius: {
-        lg: "var(--radius)",
-        md: "calc(var(--radius) - 2px)",
-        sm: "calc(var(--radius) - 4px)",
-      },
-      backgroundImage: {
-        bloom: "var(--gradient-bloom)",
-        hero: "var(--gradient-hero)",
-        subtle: "var(--gradient-subtle)",
-      },
-      boxShadow: {
-        bloom: "var(--shadow-bloom)",
-        "bloom-strong": "var(--shadow-bloom-strong)",
-        card: "var(--shadow-card)",
-        "glow-pink": "var(--shadow-glow-pink)",
-        "glow-lavender": "var(--shadow-glow-lavender)",
+        border: "var(--border)",
+        primary: "var(--primary)",
+        accent: "var(--accent)",
+        checked: "var(--checked)",
       },
       keyframes: {
         "accordion-down": {

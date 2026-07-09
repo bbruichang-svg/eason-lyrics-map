@@ -80,6 +80,7 @@
 
   /* ▸ 标注色 — 花朵点缀 */
   --lyric-color:   #d8902f;
+  --lyric-rgb:     216, 144, 47;
   --mv-color:      #d46a87;
   --concert-color: #b94339;
   --eason-local-color: #8e6aa8;
@@ -87,10 +88,12 @@
   /* ▸ 状态色 */
   --checked:       #d3b84f;
   --danger:        #b94339;
+  --danger-rgb:    185, 67, 57;
   --warning:       #d8902f;
 
   /* ▸ 前景 */
   --text-primary:    #eee7d9;
+  --text-primary-rgb: 238, 232, 218;
   --text-secondary:  #b8b0a4;
   --text-muted:      #77736d;
   --text-on-primary: #080808;

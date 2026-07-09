@@ -9,19 +9,19 @@ import type { Location } from '@/data/locations';
 import { LOCATIONS } from '@/data/locations';
 
 const GENRES = [
-  ['LYRIC', '#d8902f'],
-  ['LIVE', '#b94339'],
-  ['MV', '#d46a87'],
-  ['HOME', '#d3b84f'],
-  ['MEMORY', '#8e6aa8'],
-];
+  ['LYRIC', 'var(--lyric-color)'],
+  ['LIVE', 'var(--concert-color)'],
+  ['MV', 'var(--mv-color)'],
+  ['HOME', 'var(--checked)'],
+  ['MEMORY', 'var(--eason-local-color)'],
+] as const;
 
 const DECADES = [
-  { key: '1980', label: '1980', title: "1980s", status: 'Analog echoes entering the atlas', illumination: 34, accent: '#8e6aa8' },
-  { key: '1990', label: '1990', title: "1990s", status: 'Neon streets and cassette memories', illumination: 49, accent: '#d46a87' },
-  { key: '2000', label: '2000', title: "2000s", status: 'Lyrics crossing oceans and stations', illumination: 64, accent: '#d8902f' },
-  { key: '2010', label: '2010', title: "2010s", status: 'Cities lit by live transmissions', illumination: 74, accent: '#66747c' },
-  { key: '2020', label: '2020', title: "2020s", status: 'New signals orbiting old memories', illumination: 92, accent: '#d3b84f' },
+  { key: '1980', label: '1980', title: "1980s", status: 'Analog echoes entering the atlas', illumination: 34, accent: 'var(--eason-local-color)' },
+  { key: '1990', label: '1990', title: "1990s", status: 'Neon streets and cassette memories', illumination: 49, accent: 'var(--mv-color)' },
+  { key: '2000', label: '2000', title: "2000s", status: 'Lyrics crossing oceans and stations', illumination: 64, accent: 'var(--lyric-color)' },
+  { key: '2010', label: '2010', title: "2010s", status: 'Cities lit by live transmissions', illumination: 74, accent: 'var(--accent)' },
+  { key: '2020', label: '2020', title: "2020s", status: 'New signals orbiting old memories', illumination: 92, accent: 'var(--checked)' },
 ] as const;
 
 type DecadeKey = (typeof DECADES)[number]['key'];
@@ -84,7 +84,7 @@ export default function HomePage() {
           <section className="landing-layer pointer-events-auto absolute inset-0 z-[980]">
             <nav className="absolute left-5 right-5 top-5 z-10 flex items-center justify-between md:left-8 md:right-8 md:top-7">
               <button className="flex items-center gap-2 text-sm font-semibold text-slate-200" type="button" onClick={enterExplorer}>
-                <span className="h-1.5 w-1.5 rounded-full bg-[#d8902f] shadow-[0_0_12px_rgba(216,144,47,0.85)]" />
+                <span className="h-1.5 w-1.5 rounded-full bg-[var(--lyric-color)] shadow-[0_0_12px_rgba(var(--lyric-rgb),0.85)]" />
                 Eason Map
               </button>
               <div className="hidden items-center gap-10 text-xs text-slate-400 md:flex">
@@ -95,41 +95,41 @@ export default function HomePage() {
               </div>
               <button
                 onClick={enterExplorer}
-                className="rounded-full bg-white px-6 py-2 text-xs font-bold text-slate-950 transition hover:bg-[#fff6e6] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d8902f]"
+                className="rounded-full bg-white px-6 py-2 text-xs font-bold text-slate-950 transition hover:bg-[var(--primary-light)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--lyric-color)]"
               >
                 Launch ↗
               </button>
             </nav>
 
             <div className="absolute left-1/2 top-[27%] w-[min(760px,calc(100vw-2rem))] -translate-x-1/2 text-center">
-              <div className="mb-7 flex items-center justify-center gap-4 text-[11px] uppercase tracking-[0.44em] text-[#d8902f]/80">
-                <span className="h-8 w-px bg-[#d8902f]/80 shadow-[0_0_14px_rgba(216,144,47,0.65)]" />
+              <div className="mb-7 flex items-center justify-center gap-4 text-[11px] uppercase tracking-[0.44em] text-[var(--lyric-color)]/80">
+                <span className="h-8 w-px bg-[var(--lyric-color)]/80 shadow-[0_0_14px_rgba(var(--lyric-rgb),0.65)]" />
                 “我来到 你的城市”
               </div>
-              <h1 className="text-6xl font-black tracking-[-0.07em] text-[#eee7d9] drop-shadow-[0_0_42px_rgba(232,223,207,0.28)] md:text-7xl lg:text-8xl">
+              <h1 className="text-6xl font-black tracking-[-0.07em] leading-tight break-words text-[var(--text-primary)] drop-shadow-[0_0_42px_rgba(var(--primary-rgb),0.28)] md:text-7xl lg:text-8xl">
                 Eason Map
               </h1>
               <p className="mx-auto mt-8 max-w-xl text-lg italic leading-relaxed text-slate-200/90 font-display md:text-xl">
-                Follow the lyrics, find the city —<br />
-                <span className="text-[#eee7d9]/85">Where Eason sang，your story begins</span>
+                Follow the lyrics, find the city -<br />
+                <span className="text-[var(--text-primary)]/85">Where Eason sang，your story begins</span>
               </p>
               <div className="mt-11 flex flex-col items-center justify-center gap-4 sm:flex-row">
                 <button
                   onClick={enterExplorer}
-                  className="rounded-full bg-[#e8dfcf] px-9 py-3 text-sm font-bold text-slate-950 shadow-[0_0_30px_rgba(216,144,47,0.38)] transition hover:bg-[#fff6e6] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d8902f]"
+                  className="rounded-full bg-[var(--primary)] px-9 py-3 text-sm font-bold text-slate-950 shadow-[0_0_30px_rgba(var(--lyric-rgb),0.38)] transition hover:bg-[var(--primary-light)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--lyric-color)]"
                 >
                   Enter the World →
                 </button>
                 <button
                   onClick={enterExplorer}
-                  className="rounded-full border border-white/15 bg-white/5 px-9 py-3 text-sm font-semibold text-slate-200 backdrop-blur transition hover:border-[#d8902f]/40 hover:bg-[#d8902f]/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d8902f]"
+                  className="rounded-full border border-white/15 bg-white/5 px-9 py-3 text-sm font-semibold text-slate-200 backdrop-blur transition hover:border-[var(--lyric-color)]/40 hover:bg-[var(--lyric-color)]/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--lyric-color)]"
                 >
                   Discover more ＋
                 </button>
               </div>
             </div>
 
-            <div className="absolute bottom-14 left-1/2 grid w-[min(680px,calc(100vw-2rem))] -translate-x-1/2 grid-cols-3 border-t border-[#eee7d9]/10 pt-8 text-center">
+            <div className="absolute bottom-14 left-1/2 grid w-[min(680px,calc(100vw-2rem))] -translate-x-1/2 grid-cols-3 border-t border-[var(--text-primary)]/10 pt-8 text-center">
               <div>
                 <div className="text-3xl font-bold text-slate-100">{stats.cities}</div>
                 <div className="mt-2 text-[10px] uppercase tracking-[0.38em] text-slate-500">Cities</div>
@@ -151,14 +151,14 @@ export default function HomePage() {
             <header className="earth-title-block absolute left-5 top-5 z-[1000] w-[min(520px,calc(100vw-7rem))] md:left-8 md:top-6">
               <button
                 onClick={returnHome}
-                className="hud-kicker pointer-events-auto flex min-w-0 items-center gap-2 text-slate-300/70 transition hover:text-[#e8dfcf] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d8902f]"
+                className="hud-kicker pointer-events-auto flex min-w-0 items-center gap-2 text-slate-300/70 transition hover:text-[var(--primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--lyric-color)]"
               >
                 <span className="shrink-0 text-slate-400">←</span>
                 <span className="truncate">Back to home</span>
               </button>
               <div className="hud-title mt-3 truncate text-slate-200 md:mt-4">Eason Map</div>
               <div className="hud-subtitle mt-2 truncate text-slate-500">Global Music Explorer</div>
-              <div className="mt-4 h-px w-full bg-gradient-to-r from-[#eee7d9]/25 via-slate-500/20 to-transparent" />
+              <div className="mt-4 h-px w-full bg-gradient-to-r from-[var(--text-primary)]/25 via-slate-500/20 to-transparent" />
             </header>
 
             {!selectedLocation && (
@@ -186,7 +186,7 @@ export default function HomePage() {
                   <button
                     type="button"
                     onClick={() => shiftDecade(-1)}
-                    className="pointer-events-auto text-slate-500 transition hover:text-[#e8dfcf] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d8902f]"
+                    className="pointer-events-auto text-slate-500 transition hover:text-[var(--primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--lyric-color)]"
                     aria-label="上一个年代"
                   >
                     ‹
@@ -195,13 +195,13 @@ export default function HomePage() {
                   <button
                     type="button"
                     onClick={() => shiftDecade(1)}
-                    className="pointer-events-auto text-slate-500 transition hover:text-[#e8dfcf] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d8902f]"
+                    className="pointer-events-auto text-slate-500 transition hover:text-[var(--primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--lyric-color)]"
                     aria-label="下一个年代"
                   >
                     ›
                   </button>
                 </div>
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[8px] uppercase tracking-[0.2em] text-slate-500 md:gap-x-5 md:text-[9px] md:tracking-[0.24em]">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[10px] uppercase tracking-[0.2em] text-slate-500 md:gap-x-5 md:text-xs md:tracking-[0.24em]">
                   {GENRES.map(([label, color]) => (
                     <span key={label} className="flex items-center gap-1.5">
                       <span className="h-1.5 w-1.5 rounded-full" style={{ background: color, boxShadow: `0 0 8px ${color}` }} />
@@ -213,7 +213,7 @@ export default function HomePage() {
 
               <div className="relative h-9">
                 <div className="absolute left-0 right-0 top-3 h-px bg-slate-500/30" />
-                <div className="absolute left-0 right-0 top-3 h-px bg-gradient-to-r from-transparent via-[#e8dfcf]/40 to-transparent" />
+                <div className="absolute left-0 right-0 top-3 h-px bg-gradient-to-r from-transparent via-[var(--primary)]/40 to-transparent" />
                 <div className="flex justify-between">
                   {DECADES.map((item) => {
                     const active = item.key === activeDecade;
@@ -223,13 +223,13 @@ export default function HomePage() {
                         type="button"
                         onClick={() => changeDecade(item.key)}
                         aria-pressed={active}
-                        className="pointer-events-auto relative flex flex-col items-center gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d8902f]"
+                        className="pointer-events-auto relative flex flex-col items-center gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--lyric-color)]"
                       >
                         <span
                           className="h-2 w-2 rounded-full border border-slate-400/60 bg-slate-900 transition"
-                          style={active ? { background: '#dffcff', boxShadow: `0 0 18px ${item.accent}`, transform: 'scale(1.55)' } : undefined}
+                          style={active ? { background: 'var(--primary-light)', boxShadow: `0 0 18px ${item.accent}`, transform: 'scale(1.55)' } : undefined}
                         />
-                        <span className={active ? 'text-[9px] tracking-widest text-[#eee7d9] md:text-[10px]' : 'text-[9px] tracking-widest text-slate-700 md:text-[10px]'}>
+                        <span className={active ? 'text-[11px] tracking-widest text-[var(--text-primary)] md:text-xs' : 'text-[11px] tracking-widest text-slate-700 md:text-xs'}>
                           {item.label}
                         </span>
                       </button>
