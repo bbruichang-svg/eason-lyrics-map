@@ -177,6 +177,7 @@ function CheckinContent({ params }: { params: Promise<{ id: string }> }) {
       <div className="shrink-0 flex items-center gap-3 px-5 pt-4 pb-3" style={{ borderBottom: '1px solid var(--border)' }}>
         <button
           onClick={() => router.back()}
+          aria-label="返回"
           className="w-9 h-9 rounded-full flex items-center justify-center transition-all"
           style={{ background: 'var(--glass-bg)', border: '1px solid var(--glass-border)' }}
         >
@@ -296,6 +297,7 @@ function CheckinContent({ params }: { params: Promise<{ id: string }> }) {
                     <img src={photo} alt="" className="w-full h-full object-cover" />
                     <button
                       onClick={() => removePhoto(idx)}
+                      aria-label={`删除第 ${idx + 1} 张照片`}
                       className="absolute top-1 right-1 w-5 h-5 rounded-full flex items-center justify-center"
                       style={{ background: 'rgba(26,21,18,0.7)' }}
                     >
@@ -306,6 +308,7 @@ function CheckinContent({ params }: { params: Promise<{ id: string }> }) {
                 {photos.length < MAX_PHOTOS_PER_CHECKIN && (
                   <button
                     onClick={() => fileInputRef.current?.click()}
+                    aria-label="添加照片"
                     className="aspect-square rounded-xl flex items-center justify-center transition-all"
                     style={{ border: '2px dashed var(--glass-border)' }}
                     onMouseEnter={(e) => { e.currentTarget.style.borderColor = 'rgba(212,184,134,0.3)'; }}
@@ -369,6 +372,7 @@ function CheckinContent({ params }: { params: Promise<{ id: string }> }) {
                   className="px-4 py-3.5 rounded-full transition-all shrink-0"
                   style={{ border: '1px solid var(--glass-border)', color: 'var(--text-secondary)' }}
                   onClick={() => setShowShare(true)}
+                  aria-label="生成分享海报"
                 >
                   <Share2 size={16} />
                 </button>

@@ -256,6 +256,7 @@ function PlaceDetailContent({ params }: { params: Promise<{ id: string }> }) {
                             className="ml-auto hover:brightness-150 transition-all"
                             style={{ color: 'var(--text-muted)' }}
                             title="删除"
+                            aria-label="删除这条评论"
                           >
                             <Trash2 size={12} />
                           </button>
@@ -309,6 +310,7 @@ function PlaceDetailContent({ params }: { params: Promise<{ id: string }> }) {
           <button
             onClick={handleSubmit}
             disabled={!newComment.trim() || submitting}
+            aria-label="发送评论"
             className="px-4 py-2.5 rounded-xl disabled:opacity-40 transition-all"
             style={{ background: 'var(--gradient-glow)', color: '#1a1512' }}
           >

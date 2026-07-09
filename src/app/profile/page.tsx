@@ -96,7 +96,7 @@ function ProfileContent() {
         className="shrink-0 px-4 h-12 flex items-center gap-3"
         style={{ borderBottom: '1px solid var(--border)' }}
       >
-        <button onClick={() => router.push('/')} style={{ color: 'var(--text-muted)' }} className="hover:brightness-125">
+        <button onClick={() => router.push('/')} aria-label="返回首页" style={{ color: 'var(--text-muted)' }} className="hover:brightness-125">
           <ArrowLeft size={18} />
         </button>
         <h1 className="text-sm font-semibold font-display" style={{ color: 'var(--text-primary)' }}>我的足迹</h1>
@@ -198,6 +198,7 @@ function ProfileContent() {
                     </div>
                     <button
                       onClick={() => setEditing(true)}
+                      aria-label="编辑资料"
                       style={{ color: 'var(--text-muted)' }}
                       className="hover:brightness-125"
                     >
@@ -362,7 +363,7 @@ function ProfileContent() {
                       <p className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>{loc.name}</p>
                       <p className="text-[10px]" style={{ color: 'var(--text-muted)' }}>{loc.city} · {loc.country}</p>
                     </div>
-                    <button onClick={() => toggleWish(loc.id)} className="shrink-0 transition-all hover:scale-110">
+                    <button onClick={() => toggleWish(loc.id)} aria-label={`将${loc.name}移出想去清单`} className="shrink-0 transition-all hover:scale-110">
                       <Heart size={16} style={{ color: '#b54b4b', fill: '#b54b4b' }} />
                     </button>
                     <button onClick={() => router.push(`/checkin/${loc.id}`)} className="shrink-0 px-3 py-1.5 rounded-full text-[10px] font-semibold" style={{ background: 'var(--gradient-glow)', color: '#1a1512' }}>
