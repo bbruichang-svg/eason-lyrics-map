@@ -9,6 +9,13 @@ import { LOCATIONS, type Location } from '@/data/locations';
 const EARTH_RADIUS = 2;
 const MARKER_RADIUS = 2.047;
 
+// Scratch vectors reused across useFrame callbacks to avoid per-frame
+// allocations (GC churn). Safe because R3F runs useFrame callbacks
+// sequentially within a single frame - no concurrent access.
+const _v1 = new THREE.Vector3();
+const _v2 = new THREE.Vector3();
+const _v3 = new THREE.Vector3();
+
 const CAMERA_PRESET = {
   position: [0, 0.14, 5.18] as [number, number, number],
   fov: 37,
@@ -370,10 +377,11 @@ function CityMarker({ item, selected, interactive, onHover, onSelect }: CityMark
     }
 
     if (groupRef.current) {
-      const worldPosition = new THREE.Vector3();
+      // Reuse scratch vectors to avoid per-frame allocation/GC churn.
+      const worldPosition = _v1;
       groupRef.current.getWorldPosition(worldPosition);
-      const normal = worldPosition.clone().normalize();
-      const cameraDirection = camera.position.clone().sub(worldPosition).normalize();
+      const normal = _v2.copy(worldPosition).normalize();
+      const cameraDirection = _v3.copy(camera.position).sub(worldPosition).normalize();
       const facing = normal.dot(cameraDirection);
       const nextOpacity = facing > 0.08 ? 1 : facing > -0.15 ? 0.32 : 0.08;
       if (Math.abs(nextOpacity - frontOpacity) > 0.05) setFrontOpacity(nextOpacity);
@@ -573,9 +581,9 @@ function GlobeGroup({
     const preset = DECADE_PRESETS[activeDecade] ?? DECADE_PRESETS['2010'];
     if (!groupRef.current) return;
 
-    const targetPosition = new THREE.Vector3(...(explorerActive ? preset.explorerPosition : preset.landingPosition));
+    const targetPosition = _v1.set(...(explorerActive ? preset.explorerPosition : preset.landingPosition));
     groupRef.current.position.lerp(targetPosition, 0.035);
-    groupRef.current.scale.lerp(new THREE.Vector3().setScalar(explorerActive ? preset.explorerScale : preset.landingScale), 0.035);
+    groupRef.current.scale.lerp(_v2.setScalar(explorerActive ? preset.explorerScale : preset.landingScale), 0.035);
     groupRef.current.rotation.x = THREE.MathUtils.lerp(groupRef.current.rotation.x, preset.rotation[0], 0.02);
     groupRef.current.rotation.z = THREE.MathUtils.lerp(groupRef.current.rotation.z, preset.rotation[2], 0.02);
     groupRef.current.rotation.y += delta * (explorerActive ? GLOBE_PRESET.autoRotateSpeed : GLOBE_PRESET.autoRotateSpeed * 0.45);
@@ -613,6 +621,7 @@ export default function Globe3D({
         dpr={CAMERA_PRESET.dpr}
         style={{ background: 'transparent' }}
         gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
+        aria-label="3D 地球：陈奕迅歌词地标分布图，可拖拽旋转，点击亮起的城市标记查看详情"
       >
         <color attach="background" args={['#020617']} />
         <Stars radius={140} depth={70} count={5200} factor={4} saturation={0} fade speed={0.12} />
