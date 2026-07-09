@@ -225,7 +225,7 @@ function EarthSphere() {
   return (
     <group>
       <mesh>
-        <sphereGeometry args={[EARTH_RADIUS, 128, 128]} />
+        <sphereGeometry args={[EARTH_RADIUS, 72, 72]} />
         <meshStandardMaterial
           map={dayTexture}
           emissiveMap={nightTexture}
@@ -237,7 +237,7 @@ function EarthSphere() {
       </mesh>
 
       <mesh scale={1.003}>
-        <sphereGeometry args={[EARTH_RADIUS, 128, 128]} />
+        <sphereGeometry args={[EARTH_RADIUS, 64, 64]} />
         <meshBasicMaterial
           map={nightTexture}
           transparent
@@ -248,12 +248,12 @@ function EarthSphere() {
       </mesh>
 
       <mesh ref={cloudRef} scale={1.01}>
-        <sphereGeometry args={[EARTH_RADIUS, 96, 96]} />
+        <sphereGeometry args={[EARTH_RADIUS, 48, 48]} />
         <meshPhongMaterial map={cloudTexture} transparent opacity={0.08} depthWrite={false} />
       </mesh>
 
       <mesh scale={1.06}>
-        <sphereGeometry args={[EARTH_RADIUS, 96, 96]} />
+        <sphereGeometry args={[EARTH_RADIUS, 48, 48]} />
         <meshBasicMaterial
           color="#66747c"
           transparent
@@ -263,7 +263,7 @@ function EarthSphere() {
         />
       </mesh>
       <mesh scale={1.2}>
-        <sphereGeometry args={[EARTH_RADIUS, 80, 80]} />
+        <sphereGeometry args={[EARTH_RADIUS, 48, 48]} />
         <meshBasicMaterial
           color="#2c3337"
           transparent

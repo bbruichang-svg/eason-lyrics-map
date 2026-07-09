@@ -17,15 +17,39 @@ const subscribeNoop = () => () => {};
 const getClientSnapshot = () => true;
 const getServerSnapshot = () => false;
 
+// Subscribe to a media query so the petal count can adapt to the device
+// (fewer petals on narrow/low-power screens; none when motion is reduced).
+function subscribeMedia(query: string, onChange: () => void) {
+  const mql = window.matchMedia(query);
+  mql.addEventListener('change', onChange);
+  return () => mql.removeEventListener('change', onChange);
+}
+function readMedia(query: string): boolean {
+  return typeof window !== 'undefined' && window.matchMedia(query).matches;
+}
+
 interface PetalFieldProps {
   mode: 'landing' | 'explorer';
 }
 
 export default function PetalField({ mode }: PetalFieldProps) {
   const mounted = useSyncExternalStore(subscribeNoop, getClientSnapshot, getServerSnapshot);
+  const reducedMotion = useSyncExternalStore(
+    (onChange) => subscribeMedia('(prefers-reduced-motion: reduce)', onChange),
+    () => readMedia('(prefers-reduced-motion: reduce)'),
+    () => false,
+  );
+  const isNarrow = useSyncExternalStore(
+    (onChange) => subscribeMedia('(max-width: 640px)', onChange),
+    () => readMedia('(max-width: 640px)'),
+    () => false,
+  );
 
   const petals = useMemo(() => {
-    const count = mode === 'landing' ? 28 : 12;
+    if (reducedMotion) return [];
+    // Full count on landing desktop, scaled down on mobile; explorer is already sparse.
+    const base = mode === 'landing' ? 28 : 12;
+    const count = isNarrow ? Math.ceil(base * 0.5) : base;
     return Array.from({ length: count }, (_, i) => {
       const size = 5 + seededRandom(i * 13 + 1) * 12;
       return {
@@ -41,7 +65,7 @@ export default function PetalField({ mode }: PetalFieldProps) {
         opacity: mode === 'landing' ? 0.28 + seededRandom(i * 43 + 9) * 0.34 : 0.08 + seededRandom(i * 43 + 9) * 0.12,
       };
     });
-  }, [mode]);
+  }, [mode, reducedMotion, isNarrow]);
 
   if (!mounted) return null;
 
