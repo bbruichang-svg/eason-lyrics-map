@@ -614,6 +614,37 @@ export default function Globe3D({
   const handleHover = useCallback((location: Location | null) => onCityHover(location), [onCityHover]);
   const handleSelect = useCallback((location: Location) => onCitySelect(location), [onCitySelect]);
 
+  // Detect WebGL support once on mount; render a static fallback if unavailable
+  // so the page doesn't white-screen when <Canvas> would throw.
+  const [webglSupported] = useState(() => {
+    if (typeof window === 'undefined') return true; // assume supported during SSR
+    try {
+      const canvas = document.createElement('canvas');
+      return !!(window.WebGLRenderingContext && (canvas.getContext('webgl') || canvas.getContext('experimental-webgl')));
+    } catch {
+      return false;
+    }
+  });
+
+  if (!webglSupported) {
+    return (
+      <div className="absolute inset-0 z-[0] flex items-center justify-center">
+        <div className="text-center px-6" style={{ maxWidth: 360 }}>
+          <div
+            className="mx-auto mb-4 rounded-full flex items-center justify-center"
+            style={{ width: 64, height: 64, background: 'rgba(var(--lyric-rgb),0.12)', border: '1px solid rgba(var(--lyric-rgb),0.2)' }}
+          >
+            <span style={{ color: 'var(--lyric-color)', fontSize: 28 }}>🌍</span>
+          </div>
+          <p className="text-sm font-display mb-1" style={{ color: 'var(--text-secondary)' }}>3D 地球无法加载</p>
+          <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
+            你的浏览器不支持 WebGL。请使用现代浏览器访问，或从城市卡片浏览地点。
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="absolute inset-0 z-[0]">
       <Canvas
