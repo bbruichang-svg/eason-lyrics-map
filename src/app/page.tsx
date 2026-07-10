@@ -5,6 +5,8 @@ import dynamic from 'next/dynamic';
 import { AuthProvider } from '@/components/AuthProvider';
 import GlobeCityCard from '@/components/GlobeCityCard';
 import PetalField from '@/components/PetalField';
+import { useCheckins } from '@/hooks/useCheckins';
+import { useWishlist } from '@/hooks/useWishlist';
 import type { Location } from '@/data/locations';
 import { LOCATIONS } from '@/data/locations';
 
@@ -33,6 +35,37 @@ const DECADES = [
 
 type DecadeKey = (typeof DECADES)[number]['key'];
 type Mode = 'landing' | 'explorer';
+
+// Wraps Globe3D so checkin/wishlist state (which need the AuthProvider context)
+// can be read inside the provider tree and fed to the globe as marker state.
+function ExplorerGlobe({
+  selectedLocationId,
+  activeDecade,
+  explorerActive,
+  onCitySelect,
+}: {
+  selectedLocationId?: string;
+  activeDecade: DecadeKey;
+  explorerActive: boolean;
+  onCitySelect: (location: Location) => void;
+}) {
+  const { checkins } = useCheckins();
+  const { wishlist } = useWishlist();
+  const checkedIds = useMemo(() => new Set(checkins.map((c) => c.locationId)), [checkins]);
+  const wishedIds = useMemo(() => new Set(wishlist), [wishlist]);
+
+  return (
+    <Globe3D
+      selectedLocationId={selectedLocationId}
+      activeDecade={activeDecade}
+      explorerActive={explorerActive}
+      onCityHover={() => {}}
+      onCitySelect={onCitySelect}
+      checkedIds={checkedIds}
+      wishedIds={wishedIds}
+    />
+  );
+}
 
 export default function HomePage() {
   const [mode, setMode] = useState<Mode>('landing');
@@ -76,11 +109,10 @@ export default function HomePage() {
         <div className="earth-frame" />
         <PetalField mode={mode} />
 
-        <Globe3D
+        <ExplorerGlobe
           selectedLocationId={selectedLocation?.id}
           activeDecade={activeDecade}
           explorerActive={explorerActive}
-          onCityHover={() => {}}
           onCitySelect={(location) => {
             setMode('explorer');
             setSelectedLocation(location);
@@ -165,6 +197,20 @@ export default function HomePage() {
               </button>
               <div className="hud-title mt-3 truncate text-slate-200 md:mt-4">Eason Map</div>
               <div className="hud-subtitle mt-2 truncate text-slate-500">Global Music Explorer</div>
+              <div className="mt-3 max-w-[min(440px,calc(100vw-7rem))]">
+                <p className="text-xs leading-relaxed text-slate-300/80 font-display italic">
+                  {decade.status}
+                </p>
+                <div className="mt-2 flex items-center gap-2">
+                  <div className="h-1 flex-1 rounded-full overflow-hidden" style={{ background: 'rgba(238,232,218,0.1)' }}>
+                    <div
+                      className="h-full rounded-full transition-all duration-500"
+                      style={{ width: `${decade.illumination}%`, background: decade.accent }}
+                    />
+                  </div>
+                  <span className="text-[10px] tabular-nums" style={{ color: 'var(--text-muted)' }}>{decade.illumination}%</span>
+                </div>
+              </div>
               <div className="mt-4 h-px w-full bg-gradient-to-r from-[var(--text-primary)]/25 via-slate-500/20 to-transparent" />
             </header>
 
