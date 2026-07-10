@@ -80,11 +80,11 @@ const DECADE_PRESETS: Record<string, {
 };
 
 const LIGHTING_PRESET = {
-  ambient: 0.06,
-  key: { position: [-3.2, 2.8, 5.2] as [number, number, number], intensity: 1.8, color: '#c6e6ff' },
-  rim: { position: [4.8, -1.2, -3.8] as [number, number, number], intensity: 1.1, color: '#4a9eff' },
+  ambient: 0.05,
+  key: { position: [-3.2, 2.8, 5.2] as [number, number, number], intensity: 1.6, color: '#c6e6ff' },
+  rim: { position: [4.8, -1.2, -3.8] as [number, number, number], intensity: 0.9, color: '#4a9eff' },
   warm: { position: [-0.4, 3.2, 1.6] as [number, number, number], intensity: 0.18, color: '#d8902f' },
-  atmosphere: { position: [2.5, 1.5, 4.5] as [number, number, number], intensity: 1.35, color: '#4fc3ff' },
+  atmosphere: { position: [2.5, 1.5, 4.5] as [number, number, number], intensity: 0.85, color: '#4fc3ff' },
 };
 
 const DENSE_CLUSTER_CITIES = new Set(['香港', '东京', '伦敦', '纽约', '洛杉矶', '台北']);
@@ -265,7 +265,7 @@ function EarthSphere() {
           roughnessMap={specularTexture}
           emissiveMap={nightTexture}
           emissive="#4a8fbf"
-          emissiveIntensity={0.65}
+          emissiveIntensity={0.48}
           roughness={0.95}
           metalness={0.05}
           color="#a8d4ff"
@@ -278,7 +278,7 @@ function EarthSphere() {
         <meshBasicMaterial
           map={nightTexture}
           transparent
-          opacity={0.42}
+          opacity={0.34}
           blending={THREE.AdditiveBlending}
           depthWrite={false}
         />
@@ -287,7 +287,7 @@ function EarthSphere() {
       {/* Clouds - more prominent */}
       <mesh ref={cloudRef} scale={1.015}>
         <sphereGeometry args={[EARTH_RADIUS, 64, 64]} />
-        <meshPhongMaterial map={cloudTexture} transparent opacity={0.16} depthWrite={false} emissive="#cfe8ff" emissiveIntensity={0.25} />
+        <meshPhongMaterial map={cloudTexture} transparent opacity={0.12} depthWrite={false} emissive="#cfe8ff" emissiveIntensity={0.12} />
       </mesh>
 
       {/* Inner atmosphere glow */}
@@ -296,7 +296,7 @@ function EarthSphere() {
         <meshBasicMaterial
           color="#4fc3ff"
           transparent
-          opacity={0.16}
+          opacity={0.11}
           side={THREE.BackSide}
           blending={THREE.AdditiveBlending}
         />
@@ -308,7 +308,7 @@ function EarthSphere() {
         <meshBasicMaterial
           color="#2b8cff"
           transparent
-          opacity={0.09}
+          opacity={0.065}
           side={THREE.BackSide}
           blending={THREE.AdditiveBlending}
         />
@@ -320,7 +320,7 @@ function EarthSphere() {
         <meshBasicMaterial
           color="#1a5fff"
           transparent
-          opacity={0.08}
+          opacity={0.055}
           side={THREE.BackSide}
           blending={THREE.AdditiveBlending}
         />
@@ -332,7 +332,7 @@ function EarthSphere() {
         <meshBasicMaterial
           color="#0d3dff"
           transparent
-          opacity={0.045}
+          opacity={0.03}
           side={THREE.BackSide}
           blending={THREE.AdditiveBlending}
         />
@@ -776,7 +776,7 @@ export default function Globe3D({
       <Canvas
         camera={{ position: CAMERA_PRESET.position, fov: CAMERA_PRESET.fov }}
         dpr={[1, 2]}
-        gl={{ antialias: true, alpha: true, powerPreference: 'high-performance', toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.25 }}
+        gl={{ antialias: true, alpha: true, powerPreference: 'high-performance', toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.12 }}
         style={{ background: 'transparent' }}
         aria-label="3D 地球：陈奕迅歌词地标分布图，可拖拽旋转，点击亮起的城市标记查看详情"
       >
@@ -814,9 +814,9 @@ export default function Globe3D({
 
         <EffectComposer>
           <Bloom
-            intensity={1.15}
-            luminanceThreshold={0.45}
-            luminanceSmoothing={0.75}
+            intensity={0.78}
+            luminanceThreshold={0.55}
+            luminanceSmoothing={0.6}
             mipmapBlur
           />
         </EffectComposer>
