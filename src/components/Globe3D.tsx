@@ -80,10 +80,11 @@ const DECADE_PRESETS: Record<string, {
 };
 
 const LIGHTING_PRESET = {
-  ambient: 0.045,
-  key: { position: [-3.8, 2.4, 4.8] as [number, number, number], intensity: 1.45, color: '#dff7ff' },
-  rim: { position: [4.2, -1.8, -3.2] as [number, number, number], intensity: 0.82, color: '#66747c' },
-  warm: { position: [-0.4, 3.2, 1.6] as [number, number, number], intensity: 0.24, color: '#d8902f' },
+  ambient: 0.06,
+  key: { position: [-3.2, 2.8, 5.2] as [number, number, number], intensity: 1.8, color: '#c6e6ff' },
+  rim: { position: [4.8, -1.2, -3.8] as [number, number, number], intensity: 1.1, color: '#4a9eff' },
+  warm: { position: [-0.4, 3.2, 1.6] as [number, number, number], intensity: 0.18, color: '#d8902f' },
+  atmosphere: { position: [2.5, 1.5, 4.5] as [number, number, number], intensity: 1.35, color: '#4fc3ff' },
 };
 
 const DENSE_CLUSTER_CITIES = new Set(['香港', '东京', '伦敦', '纽约', '洛杉矶', '台北']);
@@ -128,7 +129,7 @@ function configureTexture(texture: THREE.Texture, anisotropy: number, srgb = tru
 
 function createFallbackTexture(kind: 'day' | 'night' | 'clouds', anisotropy: number, srgb = true) {
   if (typeof document === 'undefined') {
-    const color = kind === 'clouds' ? [255, 255, 255, 24] : kind === 'day' ? [10, 42, 69, 255] : [2, 8, 20, 255];
+    const color = kind === 'clouds' ? [255, 255, 255, 32] : kind === 'day' ? [5, 30, 78, 255] : [1, 5, 20, 255];
     const data = new Uint8Array(color);
     const texture = new THREE.DataTexture(data, 1, 1, THREE.RGBAFormat);
     texture.needsUpdate = true;
@@ -142,13 +143,13 @@ function createFallbackTexture(kind: 'day' | 'night' | 'clouds', anisotropy: num
 
   if (kind === 'clouds') {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    for (let i = 0; i < 90; i++) {
+    for (let i = 0; i < 120; i++) {
       const x = (Math.sin(i * 17.13) * 0.5 + 0.5) * canvas.width;
       const y = (Math.sin(i * 9.41) * 0.5 + 0.5) * canvas.height;
-      const r = 18 + (Math.sin(i * 4.7) * 0.5 + 0.5) * 42;
+      const r = 22 + (Math.sin(i * 4.7) * 0.5 + 0.5) * 55;
       const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-      g.addColorStop(0, 'rgba(255,255,255,0.34)');
-      g.addColorStop(1, 'rgba(255,255,255,0)');
+      g.addColorStop(0, 'rgba(210,235,255,0.45)');
+      g.addColorStop(1, 'rgba(210,235,255,0)');
       ctx.fillStyle = g;
       ctx.beginPath();
       ctx.arc(x, y, r, 0, Math.PI * 2);
@@ -156,23 +157,24 @@ function createFallbackTexture(kind: 'day' | 'night' | 'clouds', anisotropy: num
     }
   } else {
     const bg = ctx.createLinearGradient(0, 0, 0, canvas.height);
-    bg.addColorStop(0, kind === 'day' ? '#0b2a45' : '#020814');
-    bg.addColorStop(1, kind === 'day' ? '#04111f' : '#01030a');
+    bg.addColorStop(0, kind === 'day' ? '#051e4e' : '#010514');
+    bg.addColorStop(0.5, kind === 'day' ? '#082a5f' : '#02081a');
+    bg.addColorStop(1, kind === 'day' ? '#041535' : '#01030a');
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.fillStyle = kind === 'day' ? '#123b59' : '#06172a';
+    ctx.fillStyle = kind === 'day' ? '#174a7f' : '#08254a';
     [[170, 140, 110, 70], [520, 130, 190, 90], [540, 260, 90, 110], [830, 350, 70, 45]].forEach(([x, y, rx, ry]) => {
       ctx.beginPath();
       ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
       ctx.fill();
     });
     if (kind === 'night') {
-      for (let i = 0; i < 180; i++) {
+      for (let i = 0; i < 220; i++) {
         const x = (Math.sin(i * 19.77) * 0.5 + 0.5) * canvas.width;
         const y = (Math.sin(i * 7.31) * 0.5 + 0.5) * canvas.height;
-        ctx.fillStyle = 'rgba(245,158,11,0.35)';
+        ctx.fillStyle = i % 3 === 0 ? 'rgba(120,200,255,0.45)' : 'rgba(245,158,11,0.38)';
         ctx.beginPath();
-        ctx.arc(x, y, 0.8 + (i % 3), 0, Math.PI * 2);
+        ctx.arc(x, y, 0.9 + (i % 3), 0, Math.PI * 2);
         ctx.fill();
       }
     }
@@ -254,52 +256,83 @@ function EarthSphere() {
           </div>
         </Html>
       )}
+      {/* Core Earth - enhanced blue tone */}
       <mesh>
-        <sphereGeometry args={[EARTH_RADIUS, 96, 96]} />
+        <sphereGeometry args={[EARTH_RADIUS, 128, 128]} />
         <meshStandardMaterial
           map={dayTexture}
           normalMap={normalTexture}
           roughnessMap={specularTexture}
           emissiveMap={nightTexture}
-          emissive="#7f8f94"
-          emissiveIntensity={0.48}
-          roughness={1}
-          metalness={0}
+          emissive="#4a8fbf"
+          emissiveIntensity={0.65}
+          roughness={0.95}
+          metalness={0.05}
+          color="#a8d4ff"
         />
       </mesh>
 
+      {/* Night lights overlay - brighter */}
       <mesh scale={1.003}>
         <sphereGeometry args={[EARTH_RADIUS, 64, 64]} />
         <meshBasicMaterial
           map={nightTexture}
           transparent
-          opacity={0.34}
+          opacity={0.42}
           blending={THREE.AdditiveBlending}
           depthWrite={false}
         />
       </mesh>
 
-      <mesh ref={cloudRef} scale={1.01}>
-        <sphereGeometry args={[EARTH_RADIUS, 48, 48]} />
-        <meshPhongMaterial map={cloudTexture} transparent opacity={0.08} depthWrite={false} />
+      {/* Clouds - more prominent */}
+      <mesh ref={cloudRef} scale={1.015}>
+        <sphereGeometry args={[EARTH_RADIUS, 64, 64]} />
+        <meshPhongMaterial map={cloudTexture} transparent opacity={0.16} depthWrite={false} emissive="#cfe8ff" emissiveIntensity={0.25} />
       </mesh>
 
-      <mesh scale={1.06}>
-        <sphereGeometry args={[EARTH_RADIUS, 48, 48]} />
+      {/* Inner atmosphere glow */}
+      <mesh scale={1.08}>
+        <sphereGeometry args={[EARTH_RADIUS, 64, 64]} />
         <meshBasicMaterial
-          color="#66747c"
+          color="#4fc3ff"
           transparent
-          opacity={0.105}
+          opacity={0.16}
           side={THREE.BackSide}
           blending={THREE.AdditiveBlending}
         />
       </mesh>
-      <mesh scale={1.2}>
-        <sphereGeometry args={[EARTH_RADIUS, 48, 48]} />
+
+      {/* Medium atmosphere */}
+      <mesh scale={1.18}>
+        <sphereGeometry args={[EARTH_RADIUS, 64, 64]} />
         <meshBasicMaterial
-          color="#2c3337"
+          color="#2b8cff"
           transparent
-          opacity={0.036}
+          opacity={0.09}
+          side={THREE.BackSide}
+          blending={THREE.AdditiveBlending}
+        />
+      </mesh>
+
+      {/* Outer atmosphere - concert style strong glow */}
+      <mesh scale={1.35}>
+        <sphereGeometry args={[EARTH_RADIUS, 80, 80]} />
+        <meshBasicMaterial
+          color="#1a5fff"
+          transparent
+          opacity={0.08}
+          side={THREE.BackSide}
+          blending={THREE.AdditiveBlending}
+        />
+      </mesh>
+
+      {/* Extra faint outer halo */}
+      <mesh scale={1.55}>
+        <sphereGeometry args={[EARTH_RADIUS, 80, 80]} />
+        <meshBasicMaterial
+          color="#0d3dff"
+          transparent
+          opacity={0.045}
           side={THREE.BackSide}
           blending={THREE.AdditiveBlending}
         />
@@ -743,17 +776,18 @@ export default function Globe3D({
       <Canvas
         camera={{ position: CAMERA_PRESET.position, fov: CAMERA_PRESET.fov }}
         dpr={[1, 2]}
-        gl={{ antialias: true, alpha: true, powerPreference: 'high-performance', toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.05 }}
+        gl={{ antialias: true, alpha: true, powerPreference: 'high-performance', toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.25 }}
         style={{ background: 'transparent' }}
         aria-label="3D 地球：陈奕迅歌词地标分布图，可拖拽旋转，点击亮起的城市标记查看详情"
       >
-        <color attach="background" args={['#020617']} />
-        <Stars radius={140} depth={70} count={5200} factor={4} saturation={0} fade speed={0.12} />
+        <color attach="background" args={['#01030a']} />
+        <Stars radius={160} depth={90} count={7500} factor={4.5} saturation={0} fade speed={0.08} />
 
         <ambientLight intensity={LIGHTING_PRESET.ambient} />
         <directionalLight position={LIGHTING_PRESET.key.position} intensity={LIGHTING_PRESET.key.intensity} color={LIGHTING_PRESET.key.color} />
         <pointLight position={LIGHTING_PRESET.rim.position} intensity={LIGHTING_PRESET.rim.intensity} color={LIGHTING_PRESET.rim.color} />
         <pointLight position={LIGHTING_PRESET.warm.position} intensity={LIGHTING_PRESET.warm.intensity} color={LIGHTING_PRESET.warm.color} />
+        <pointLight position={LIGHTING_PRESET.atmosphere.position} intensity={LIGHTING_PRESET.atmosphere.intensity} color={LIGHTING_PRESET.atmosphere.color} />
 
         <CameraRig activeDecade={activeDecade} />
         <GlobeGroup
@@ -780,9 +814,9 @@ export default function Globe3D({
 
         <EffectComposer>
           <Bloom
-            intensity={0.5}
-            luminanceThreshold={0.6}
-            luminanceSmoothing={0.4}
+            intensity={1.15}
+            luminanceThreshold={0.45}
+            luminanceSmoothing={0.75}
             mipmapBlur
           />
         </EffectComposer>
