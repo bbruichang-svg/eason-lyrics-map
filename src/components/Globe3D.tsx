@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { OrbitControls, Stars } from '@react-three/drei';
+import { OrbitControls, Stars, Html } from '@react-three/drei';
 import { EffectComposer, Bloom } from '@react-three/postprocessing';
 import * as THREE from 'three';
 import { LOCATIONS, type Location } from '@/data/locations';
@@ -117,22 +117,22 @@ function surfaceQuaternion(position: THREE.Vector3) {
   );
 }
 
-function configureTexture(texture: THREE.Texture) {
-  texture.colorSpace = THREE.SRGBColorSpace;
+function configureTexture(texture: THREE.Texture, anisotropy: number, srgb = true) {
+  texture.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
   texture.wrapS = THREE.RepeatWrapping;
   texture.wrapT = THREE.ClampToEdgeWrapping;
-  texture.anisotropy = 8;
+  texture.anisotropy = anisotropy;
   texture.needsUpdate = true;
   return texture;
 }
 
-function createFallbackTexture(kind: 'day' | 'night' | 'clouds') {
+function createFallbackTexture(kind: 'day' | 'night' | 'clouds', anisotropy: number, srgb = true) {
   if (typeof document === 'undefined') {
     const color = kind === 'clouds' ? [255, 255, 255, 24] : kind === 'day' ? [10, 42, 69, 255] : [2, 8, 20, 255];
     const data = new Uint8Array(color);
     const texture = new THREE.DataTexture(data, 1, 1, THREE.RGBAFormat);
     texture.needsUpdate = true;
-    return configureTexture(texture);
+    return configureTexture(texture, anisotropy, srgb);
   }
 
   const canvas = document.createElement('canvas');
@@ -178,33 +178,38 @@ function createFallbackTexture(kind: 'day' | 'night' | 'clouds') {
     }
   }
 
-  return configureTexture(new THREE.CanvasTexture(canvas));
+  return configureTexture(new THREE.CanvasTexture(canvas), anisotropy, srgb);
 }
 
 function useEarthTextures() {
   const { gl } = useThree();
   const maxAniso = useMemo(() => gl.capabilities.getMaxAnisotropy(), [gl]);
   const fallback = useMemo(() => ({
-    day: createFallbackTexture('day'),
-    night: createFallbackTexture('night'),
-    clouds: createFallbackTexture('clouds'),
-    normal: createFallbackTexture('day'),
-    specular: createFallbackTexture('day'),
-  }), []);
+    day: createFallbackTexture('day', maxAniso),
+    night: createFallbackTexture('night', maxAniso),
+    clouds: createFallbackTexture('clouds', maxAniso),
+    normal: createFallbackTexture('day', maxAniso, false),
+    specular: createFallbackTexture('day', maxAniso, false),
+  }), [maxAniso]);
   const [textures, setTextures] = useState(fallback);
+  const [progress, setProgress] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
-    const loader = new THREE.TextureLoader();
+
+    // LoadingManager tracks combined download progress across all textures
+    // so we can show a percentage during the ~2.9MB initial fetch.
+    const manager = new THREE.LoadingManager();
+    manager.onProgress = (_url, loaded, total) => {
+      if (!cancelled) setProgress(Math.round((loaded / total) * 100));
+    };
+    manager.onError = (url) => {
+      console.warn('Texture failed to load:', url);
+    };
+
+    const loader = new THREE.TextureLoader(manager);
     const load = (url: string, srgb = true) => new Promise<THREE.Texture>((resolve, reject) => {
-      loader.load(url, (texture) => {
-        texture.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
-        texture.wrapS = THREE.RepeatWrapping;
-        texture.wrapT = THREE.ClampToEdgeWrapping;
-        texture.anisotropy = maxAniso;
-        texture.needsUpdate = true;
-        resolve(texture);
-      }, undefined, reject);
+      loader.load(url, (texture) => resolve(configureTexture(texture, maxAniso, srgb)), undefined, reject);
     });
 
     Promise.all([
@@ -224,12 +229,12 @@ function useEarthTextures() {
     return () => { cancelled = true; };
   }, [maxAniso, fallback]);
 
-  return textures;
+  return { ...textures, progress };
 }
 
 function EarthSphere() {
   const cloudRef = useRef<THREE.Mesh>(null);
-  const { night: nightTexture, day: dayTexture, clouds: cloudTexture, normal: normalTexture, specular: specularTexture } = useEarthTextures();
+  const { night: nightTexture, day: dayTexture, clouds: cloudTexture, normal: normalTexture, specular: specularTexture, progress } = useEarthTextures();
 
   useFrame((_, delta) => {
     if (cloudRef.current) cloudRef.current.rotation.y += delta * 0.008;
@@ -237,6 +242,18 @@ function EarthSphere() {
 
   return (
     <group>
+      {progress < 100 && (
+        <Html center position={[0, 0, EARTH_RADIUS * 1.4]} style={{ pointerEvents: 'none' }}>
+          <div style={{ textAlign: 'center', color: 'var(--text-secondary)', fontFamily: 'var(--font-body)', userSelect: 'none' }}>
+            <div style={{
+              width: 120, height: 2, background: 'rgba(238,232,218,0.15)', borderRadius: 2, overflow: 'hidden', margin: '0 auto 8px',
+            }}>
+              <div style={{ width: `${progress}%`, height: '100%', background: 'var(--lyric-color)', transition: 'width 0.2s ease' }} />
+            </div>
+            <div style={{ fontSize: 11, letterSpacing: '0.2em', textTransform: 'uppercase' }}>{progress}%</div>
+          </div>
+        </Html>
+      )}
       <mesh>
         <sphereGeometry args={[EARTH_RADIUS, 96, 96]} />
         <meshStandardMaterial
@@ -348,19 +365,36 @@ function clusterLocations(locations: Location[]): MarkerItem[] {
   ];
 }
 
-function markerStyle(item: MarkerItem, selected: boolean) {
+function markerStyle(item: MarkerItem, selected: boolean, isChecked: boolean, isWished: boolean) {
   const priority = Math.max(...item.locations.map(locationPriority));
   const hongKong = item.country.includes('香港') || item.city === '香港';
   const concert = item.locations.some((location) => location.tour);
-  const color = selected ? '#eee7d9' : concert ? '#b94339' : hongKong ? '#d8902f' : item.cluster ? '#d3b84f' : priority >= 2 ? '#d46a87' : '#66747c';
-  const featured = selected || item.cluster || priority >= 3;
+  // Checked (already visited) takes priority -> warm gold; wished -> soft pink ring.
+  const color = selected
+    ? '#eee7d9'
+    : isChecked
+    ? '#d3b84f'
+    : isWished
+    ? '#d46a87'
+    : concert
+    ? '#b94339'
+    : hongKong
+    ? '#d8902f'
+    : item.cluster
+    ? '#d3b84f'
+    : priority >= 2
+    ? '#d46a87'
+    : '#66747c';
+  const featured = selected || isChecked || item.cluster || priority >= 3;
 
   return {
     color,
-    core: selected ? 0.052 : item.cluster ? 0.046 : featured ? 0.034 : 0.021,
-    ring: selected ? 0.18 : item.cluster ? 0.155 : featured ? 0.125 : 0.075,
-    opacity: selected ? 1 : item.cluster ? 0.94 : featured ? 0.82 : 0.42,
+    core: selected ? 0.052 : isChecked || item.cluster ? 0.046 : featured ? 0.034 : 0.021,
+    ring: selected ? 0.18 : isChecked || item.cluster ? 0.155 : featured ? 0.125 : 0.075,
+    opacity: selected ? 1 : isChecked || item.cluster ? 0.94 : featured ? 0.82 : 0.42,
     featured,
+    isChecked,
+    isWished,
   };
 }
 
@@ -370,16 +404,19 @@ interface CityMarkerProps {
   interactive: boolean;
   onHover: (location: Location | null) => void;
   onSelect: (location: Location) => void;
+  isChecked: boolean;
+  isWished: boolean;
 }
 
-function CityMarker({ item, selected, interactive, onHover, onSelect }: CityMarkerProps) {
+function CityMarker({ item, selected, interactive, onHover, onSelect, isChecked, isWished }: CityMarkerProps) {
   const groupRef = useRef<THREE.Group>(null);
   const coreRef = useRef<THREE.Mesh>(null);
   const ringRef = useRef<THREE.Mesh>(null);
+  const checkedRingRef = useRef<THREE.Mesh>(null);
   const [hovered, setHovered] = useState(false);
   const [frontOpacity, setFrontOpacity] = useState(1);
   const { camera } = useThree();
-  const style = useMemo(() => markerStyle(item, selected), [item, selected]);
+  const style = useMemo(() => markerStyle(item, selected, isChecked, isWished), [item, selected, isChecked, isWished]);
   const position = useMemo(() => latLngToVector3(item.lat, item.lng, MARKER_RADIUS), [item.lat, item.lng]);
   const quat = useMemo(() => surfaceQuaternion(position), [position]);
 
@@ -389,6 +426,13 @@ function CityMarker({ item, selected, interactive, onHover, onSelect }: CityMark
     if (ringRef.current) {
       const ringPulse = 1 + Math.sin(clock.elapsedTime * 1.6 + item.lng) * 0.08;
       ringRef.current.scale.setScalar((hovered || selected ? 1.32 : 1) * ringPulse);
+    }
+    // Checked markers get an extra slowly-pulsing halo; wished markers breathe.
+    if (checkedRingRef.current) {
+      const haloPulse = 1 + Math.sin(clock.elapsedTime * 1.1 + item.lat) * 0.18;
+      checkedRingRef.current.scale.setScalar(haloPulse);
+      const m = checkedRingRef.current.material as THREE.MeshBasicMaterial;
+      if (m) m.opacity = 0.28 + (Math.sin(clock.elapsedTime * 1.1 + item.lat) * 0.5 + 0.5) * 0.22;
     }
 
     if (groupRef.current) {
@@ -468,6 +512,21 @@ function CityMarker({ item, selected, interactive, onHover, onSelect }: CityMark
           depthWrite={false}
         />
       </mesh>
+
+      {/* Halo for checked (gold) / wished (pink) markers */}
+      {(isChecked || isWished) && (
+        <mesh ref={checkedRingRef} position={[0, 0, 0.014]} scale={1}>
+          <ringGeometry args={[style.ring * 1.5, style.ring * 1.8, 48]} />
+          <meshBasicMaterial
+            color={isChecked ? '#d3b84f' : '#d46a87'}
+            transparent
+            opacity={0.4 * frontOpacity}
+            side={THREE.DoubleSide}
+            blending={THREE.AdditiveBlending}
+            depthWrite={false}
+          />
+        </mesh>
+      )}
     </group>
   );
 }
@@ -477,25 +536,36 @@ function CityMarkers({
   interactive,
   onHover,
   onSelect,
+  checkedIds,
+  wishedIds,
 }: {
   selectedLocationId?: string;
   interactive: boolean;
   onHover: (location: Location | null) => void;
   onSelect: (location: Location) => void;
+  checkedIds?: Set<string>;
+  wishedIds?: Set<string>;
 }) {
   const markers = useMemo(() => clusterLocations(LOCATIONS), []);
   return (
     <>
-      {markers.map((item) => (
-        <CityMarker
-          key={item.id}
-          item={item}
-          selected={item.locations.some((location) => location.id === selectedLocationId)}
-          interactive={interactive}
-          onHover={onHover}
-          onSelect={onSelect}
-        />
-      ))}
+      {markers.map((item) => {
+        // A cluster is checked/wished if any of its member locations is.
+        const isChecked = !!checkedIds && item.locations.some((l) => checkedIds.has(l.id));
+        const isWished = !!wishedIds && item.locations.some((l) => wishedIds.has(l.id));
+        return (
+          <CityMarker
+            key={item.id}
+            item={item}
+            selected={item.locations.some((location) => location.id === selectedLocationId)}
+            interactive={interactive}
+            onHover={onHover}
+            onSelect={onSelect}
+            isChecked={isChecked}
+            isWished={isWished}
+          />
+        );
+      })}
     </>
   );
 }
@@ -583,12 +653,16 @@ function GlobeGroup({
   explorerActive,
   onHover,
   onSelect,
+  checkedIds,
+  wishedIds,
 }: {
   selectedLocationId?: string;
   activeDecade?: string;
   explorerActive: boolean;
   onHover: (location: Location | null) => void;
   onSelect: (location: Location) => void;
+  checkedIds?: Set<string>;
+  wishedIds?: Set<string>;
 }) {
   const groupRef = useRef<THREE.Group>(null);
 
@@ -607,7 +681,7 @@ function GlobeGroup({
   return (
     <group ref={groupRef} position={GLOBE_PRESET.position} scale={GLOBE_PRESET.scale} rotation={GLOBE_PRESET.rotation}>
       <EarthSphere />
-      <CityMarkers selectedLocationId={selectedLocationId} interactive={explorerActive} onHover={onHover} onSelect={onSelect} />
+      <CityMarkers selectedLocationId={selectedLocationId} interactive={explorerActive} onHover={onHover} onSelect={onSelect} checkedIds={checkedIds} wishedIds={wishedIds} />
       <GlobeArcs />
     </group>
   );
@@ -619,12 +693,16 @@ export default function Globe3D({
   explorerActive,
   onCityHover,
   onCitySelect,
+  checkedIds,
+  wishedIds,
 }: {
   selectedLocationId?: string;
   activeDecade?: string;
   explorerActive: boolean;
   onCityHover: (location: Location | null) => void;
   onCitySelect: (location: Location) => void;
+  checkedIds?: Set<string>;
+  wishedIds?: Set<string>;
 }) {
   const handleHover = useCallback((location: Location | null) => onCityHover(location), [onCityHover]);
   const handleSelect = useCallback((location: Location) => onCitySelect(location), [onCitySelect]);
@@ -684,6 +762,8 @@ export default function Globe3D({
           explorerActive={explorerActive}
           onHover={handleHover}
           onSelect={handleSelect}
+          checkedIds={checkedIds}
+          wishedIds={wishedIds}
         />
 
         <OrbitControls
