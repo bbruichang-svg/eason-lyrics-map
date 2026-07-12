@@ -8,6 +8,11 @@ import { AuthProvider, useAuth } from '@/components/AuthProvider';
 import { supabase } from '@/lib/supabase';
 import { getLocationById } from '@/data/locations';
 import { MAX_PHOTOS_PER_CHECKIN, MAX_PHOTO_SIZE_BYTES } from '@/utils/constants';
+import { distanceMeters } from '@/lib/utils';
+
+// Real GPS check-in is only valid when the user is within this distance (meters)
+// of the landmark. Mirrors the advertised "≤500 米核验" feature.
+const REAL_CHECKIN_RADIUS_M = 500;
 import CheckinCelebration from '@/components/CheckinCelebration';
 import SharePoster from '@/components/SharePoster';
 import StateMessage from '@/components/StateMessage';
@@ -26,6 +31,8 @@ function CheckinContent({ params }: { params: Promise<{ id: string }> }) {
   const [step, setStep] = useState<CheckinStep>('verify');
   const [verifying, setVerifying] = useState(false);
   const [checkType, setCheckType] = useState<'real' | 'virtual'>('virtual');
+  const [checkCoords, setCheckCoords] = useState<{ lat: number; lng: number } | null>(null);
+  const [verifyMessage, setVerifyMessage] = useState<string | null>(null);
   const [content, setContent] = useState('');
   const [photos, setPhotos] = useState<string[]>([]);
   const [photoFiles, setPhotoFiles] = useState<File[]>([]);
@@ -44,19 +51,37 @@ function CheckinContent({ params }: { params: Promise<{ id: string }> }) {
 
   const handleVerify = () => {
     setVerifying(true);
+    setVerifyMessage(null);
     if (!navigator.geolocation) {
       setTimeout(() => { setVerifying(false); setCheckType('virtual'); setStep('form'); }, 1200);
       return;
     }
     navigator.geolocation.getCurrentPosition(
-      () => { setVerifying(false); setCheckType('real'); setStep('form'); },
+      (pos) => {
+        const dist = distanceMeters(pos.coords.latitude, pos.coords.longitude, location.lat, location.lng);
+        setVerifying(false);
+        if (dist <= REAL_CHECKIN_RADIUS_M) {
+          setCheckType('real');
+          setCheckCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+          setVerifyMessage(null);
+        } else {
+          // Too far from the landmark to count as an on-site check-in;
+          // fall back to virtual with a note instead of silently faking "real".
+          setCheckType('virtual');
+          setCheckCoords(null);
+          setVerifyMessage(`你距离「${location.name}」约 ${Math.round(dist / 1000) || 1} 公里，已转为云打卡`);
+        }
+        setStep('form');
+      },
       () => { setVerifying(false); setCheckType('virtual'); setStep('form'); },
-      { timeout: 5000 }
+      { timeout: 5000, enableHighAccuracy: true }
     );
   };
 
   const handleDemoCheckin = () => {
     setCheckType('virtual');
+    setCheckCoords(null);
+    setVerifyMessage(null);
     setStep('form');
   };
 
@@ -89,7 +114,13 @@ function CheckinContent({ params }: { params: Promise<{ id: string }> }) {
             }
           }, 'image/webp', 0.8);
         };
+        // If the image can't be decoded (corrupt/unsupported), fall back to the
+        // original file instead of leaving the promise pending forever (which
+        // would hang the whole submit on "提交中…").
+        img.onerror = () => resolve(file);
       };
+      // FileReader failure should also fall back, not hang.
+      reader.onerror = () => resolve(file);
     });
   };
 
@@ -156,6 +187,8 @@ function CheckinContent({ params }: { params: Promise<{ id: string }> }) {
         check_type: checkType,
         check_photos: photoUrls.length > 0 ? photoUrls : null,
         check_note: content || null,
+        check_lat: checkCoords?.lat ?? null,
+        check_lng: checkCoords?.lng ?? null,
       });
 
       if (checkinError) {
@@ -261,11 +294,17 @@ function CheckinContent({ params }: { params: Promise<{ id: string }> }) {
                   </div>
                 )}
               </div>
-              <div className="flex items-center gap-1 text-xs font-semibold self-start mt-0.5" style={{ color: '#6b9e7a' }}>
+              <div className="flex items-center gap-1 text-xs font-semibold self-start mt-0.5" style={{ color: checkType === 'real' ? '#6b9e7a' : '#5b8fa8' }}>
                 <CheckCircle className="w-4 h-4" />
-                已到达
+                {checkType === 'real' ? '已到达' : '云打卡'}
               </div>
             </div>
+
+            {verifyMessage && (
+              <p className="text-xs px-3 py-2 rounded-lg" style={{ background: 'rgba(91,143,168,0.12)', color: '#5b8fa8' }}>
+                {verifyMessage}
+              </p>
+            )}
 
             <div className="space-y-2">
               <label className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>打卡感想（选填）</label>
@@ -290,7 +329,7 @@ function CheckinContent({ params }: { params: Promise<{ id: string }> }) {
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>上传照片（最多3张）</label>
+              <label className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>上传照片（最多{MAX_PHOTOS_PER_CHECKIN}张）</label>
               <div className="grid grid-cols-4 gap-2">
                 {photos.map((photo, idx) => (
                   <div key={idx} className="relative aspect-square rounded-xl overflow-hidden" style={{ border: '1px solid var(--border)' }}>
