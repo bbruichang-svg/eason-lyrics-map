@@ -7,6 +7,7 @@ import { ArrowLeft, MapPin, Camera, X, CheckCircle, Music, Loader2, Share2 } fro
 import { AuthProvider, useAuth } from '@/components/AuthProvider';
 import { supabase } from '@/lib/supabase';
 import { getLocationById } from '@/data/locations';
+import { useCheckins } from '@/hooks/useCheckins';
 import { MAX_PHOTOS_PER_CHECKIN, MAX_PHOTO_SIZE_BYTES } from '@/utils/constants';
 import { distanceMeters } from '@/lib/utils';
 
@@ -23,6 +24,7 @@ function CheckinContent({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const router = useRouter();
   const { user } = useAuth();
+  const { checkins, loading: checkinsLoading } = useCheckins();
   // Dynamic route param may be URL-encoded (e.g. "%E5%AF%8C%E5%A3%AB%E5%B1%B1");
   // decode for both static lookup and Supabase slug queries.
   const slug = decodeURIComponent(id);
@@ -48,6 +50,12 @@ function CheckinContent({ params }: { params: Promise<{ id: string }> }) {
       </div>
     );
   }
+
+  // Pre-check: songs_places has UNIQUE(user_id, place_id), so a repeat
+  // check-in always fails with 23505 at submit time. Surface the existing
+  // check-in up front instead of letting the user walk into a doomed flow.
+  const existingCheckin = checkins.find((c) => c.locationId === location.id);
+  const alreadyCheckedIn = !!existingCheckin;
 
   const handleVerify = () => {
     setVerifying(true);
@@ -232,46 +240,84 @@ function CheckinContent({ params }: { params: Promise<{ id: string }> }) {
         {/* Step 1: Verify */}
         {step === 'verify' && (
           <div className="flex flex-col items-center justify-center h-full p-8 space-y-8">
-            <div className="relative">
-              <div
-                className="w-32 h-32 rounded-full flex items-center justify-center"
-                style={{ background: 'rgba(212,184,134,0.08)', border: '1px solid rgba(212,184,134,0.2)' }}
-              >
-                <div className="w-[88px] h-[88px] rounded-full flex items-center justify-center" style={{ background: 'rgba(212,184,134,0.12)' }}>
-                  <MapPin className="w-10 h-10" style={{ color: 'var(--primary)' }} />
+            {alreadyCheckedIn && existingCheckin ? (
+              <>
+                <div className="relative">
+                  <div
+                    className="w-32 h-32 rounded-full flex items-center justify-center"
+                    style={{ background: 'rgba(107,158,122,0.1)', border: '1px solid rgba(107,158,122,0.2)' }}
+                  >
+                    <div className="w-[88px] h-[88px] rounded-full flex items-center justify-center" style={{ background: 'rgba(107,158,122,0.14)' }}>
+                      <CheckCircle className="w-10 h-10" style={{ color: '#6b9e7a' }} />
+                    </div>
+                  </div>
                 </div>
-              </div>
-            </div>
-            <div className="text-center space-y-2">
-              <h2 className="text-2xl font-semibold font-display" style={{ color: 'var(--text-primary)' }}>验证位置</h2>
-              <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                开启定位，确认你已到达<br />
-                <span className="font-semibold" style={{ color: 'var(--text-primary)' }}>「{location.name}」</span>
-              </p>
-              <p className="text-xs" style={{ color: 'var(--text-muted)' }}>无法到达？也可以直接演示打卡</p>
-            </div>
-            <div className="w-full space-y-3">
-              <button
-                className="w-full py-3.5 rounded-full font-semibold flex items-center justify-center gap-2 disabled:opacity-60 transition-all"
-                style={{ background: 'var(--gradient-glow)', color: '#1a1512' }}
-                onClick={handleVerify}
-                disabled={verifying}
-              >
-                {verifying ? (
-                  <><Loader2 className="w-4 h-4 animate-spin" />定位中…</>
-                ) : (
-                  <><MapPin className="w-4 h-4" />开启定位打卡</>
-                )}
-              </button>
-              <button
-                className="w-full py-3.5 rounded-full text-sm font-medium transition-all hover:brightness-125"
-                style={{ border: '1px solid var(--glass-border)', color: 'var(--text-muted)' }}
-                onClick={handleDemoCheckin}
-                disabled={verifying}
-              >
-                演示打卡（无需定位）
-              </button>
-            </div>
+                <div className="text-center space-y-2">
+                  <h2 className="text-2xl font-semibold font-display" style={{ color: 'var(--text-primary)' }}>已点亮足迹</h2>
+                  <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+                    你已于 {new Date(existingCheckin.createdAt).toLocaleDateString('zh-CN')} 打卡过<br />
+                    <span className="font-semibold" style={{ color: 'var(--text-primary)' }}>「{location.name}」</span>
+                  </p>
+                  <p className="text-xs" style={{ color: 'var(--text-muted)' }}>每个地标仅可打卡一次</p>
+                </div>
+                <div className="w-full space-y-3">
+                  <button
+                    className="w-full py-3.5 rounded-full font-bold flex items-center justify-center gap-2 transition-all"
+                    style={{ background: 'var(--gradient-glow)', color: '#1a1512' }}
+                    onClick={() => router.push('/profile')}
+                  >
+                    <CheckCircle className="w-4 h-4" />查看我的足迹
+                  </button>
+                  <button
+                    className="w-full py-3.5 rounded-full text-sm font-medium transition-all hover:brightness-125"
+                    style={{ border: '1px solid var(--glass-border)', color: 'var(--text-muted)' }}
+                    onClick={() => router.push('/')}
+                  >
+                    返回地图
+                  </button>
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="relative">
+                  <div
+                    className="w-32 h-32 rounded-full flex items-center justify-center"
+                    style={{ background: 'rgba(212,184,134,0.08)', border: '1px solid rgba(212,184,134,0.2)' }}
+                  >
+                    <div className="w-[88px] h-[88px] rounded-full flex items-center justify-center" style={{ background: 'rgba(212,184,134,0.12)' }}>
+                      <MapPin className="w-10 h-10" style={{ color: 'var(--primary)' }} />
+                    </div>
+                  </div>
+                </div>
+                <div className="text-center space-y-2">
+                  <h2 className="text-2xl font-semibold font-display" style={{ color: 'var(--text-primary)' }}>验证位置</h2>
+                  <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+                    开启定位，确认你已到达<br />
+                    <span className="font-semibold" style={{ color: 'var(--text-primary)' }}>「{location.name}」</span>
+                  </p>
+                  <p className="text-xs" style={{ color: 'var(--text-muted)' }}>无法到达？也可以直接演示打卡</p>
+                </div>
+                <div className="w-full space-y-3">
+                  <button
+                    className="w-full py-3.5 rounded-full font-semibold flex items-center justify-center gap-2 disabled:opacity-60 transition-all"
+                    style={{ background: 'var(--gradient-glow)', color: '#1a1512' }}
+                    onClick={handleVerify}
+                    disabled={verifying || checkinsLoading}
+                  >
+                    {(verifying || checkinsLoading) && <Loader2 className="w-4 h-4 animate-spin" />}
+                    {verifying ? '定位中…' : checkinsLoading ? '检查中…' : (<><MapPin className="w-4 h-4" />开启定位打卡</>)}
+                  </button>
+                  <button
+                    className="w-full py-3.5 rounded-full text-sm font-medium transition-all hover:brightness-125"
+                    style={{ border: '1px solid var(--glass-border)', color: 'var(--text-muted)' }}
+                    onClick={handleDemoCheckin}
+                    disabled={verifying || checkinsLoading}
+                  >
+                    演示打卡（无需定位）
+                  </button>
+                </div>
+              </>
+            )}
           </div>
         )}
 

@@ -2,7 +2,9 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
+import { Heart } from 'lucide-react';
 import type { Location } from '@/data/locations';
+import { useWishlist } from '@/hooks/useWishlist';
 
 interface GlobeCityCardProps {
   location: Location | null;
@@ -11,9 +13,13 @@ interface GlobeCityCardProps {
 }
 
 export default function GlobeCityCard({ location, selected, onClose }: GlobeCityCardProps) {
+  // Hook must run before the early return. Reads from the shared wishlist
+  // store, so toggling here updates the profile wishlist tab live.
+  const { isWished, toggle } = useWishlist();
   if (!location) return null;
 
   const firstSong = location.songs[0];
+  const wished = isWished(location.id);
 
   return (
     <div className="earth-city-card hud-panel hud-corners animate-fade-in pointer-events-auto">
@@ -73,6 +79,19 @@ export default function GlobeCityCard({ location, selected, onClose }: GlobeCity
         )}
 
         <div className="mt-4 flex gap-2">
+          <button
+            type="button"
+            onClick={() => toggle(location.id)}
+            aria-label={wished ? `将${location.name}移出想去清单` : `将${location.name}加入想去清单`}
+            aria-pressed={wished}
+            title={wished ? '移出想去' : '加入想去'}
+            className="flex items-center justify-center rounded border border-[var(--text-primary)]/20 px-3 py-2 transition hover:border-[#b54b4b]/60"
+          >
+            <Heart
+              size={14}
+              style={wished ? { color: '#b54b4b', fill: '#b54b4b' } : { color: 'rgb(203, 213, 225)' }}
+            />
+          </button>
           <Link
             href={`/checkin/${location.id}`}
             className="flex-1 rounded border border-[var(--text-primary)]/20 bg-[var(--lyric-color)]/10 py-2 text-center text-[10px] font-semibold uppercase tracking-[0.28em] text-[var(--text-primary)] shadow-[0_0_18px_rgba(var(--lyric-rgb),0.08)] transition hover:border-[var(--lyric-color)]/45 hover:bg-[var(--lyric-color)]/15"
