@@ -15,6 +15,7 @@ import {
   PHASE_PETALS_MS,
   type CityPhase,
 } from '@/utils/story-flow';
+import { MUSIC_KINDS } from '@/utils/music-kind';
 
 // Lazy-load the 3D globe so three.js (~600KB) is split into its own chunk
 // and doesn't block first paint / LCP. Shows a CSS placeholder while loading.
@@ -23,13 +24,7 @@ const Globe3D = dynamic(() => import('@/components/Globe3D'), {
   loading: () => <div className="globe-placeholder" aria-hidden="true" />,
 });
 
-const GENRES = [
-  ['LYRIC', 'var(--lyric-color)'],
-  ['LIVE', 'var(--concert-color)'],
-  ['MV', 'var(--mv-color)'],
-  ['HOME', 'var(--checked)'],
-  ['MEMORY', 'var(--eason-local-color)'],
-] as const;
+const GENRES = MUSIC_KINDS.map((k) => [k.label, k.color] as const);
 
 const DECADES = [
   { key: '1980', label: '1980', title: "1980s", status: 'Analog echoes entering the atlas', illumination: 34, accent: 'var(--eason-local-color)' },
@@ -74,6 +69,7 @@ function ExplorerGlobe({
       focusLat={selectedLocation?.lat}
       focusLng={selectedLocation?.lng}
       focusCountry={selectedLocation?.country}
+      focusLocation={selectedLocation}
       cityPhase={cityPhase}
     />
   );

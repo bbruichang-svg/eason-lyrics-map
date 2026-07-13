@@ -655,6 +655,36 @@
 }
 .animate-fade-in { animation: fade-in 0.3s ease; }
 
+/* Lyric halo fragments orbiting a selected city (music covers the city).
+   Staggered via inline animation-delay per fragment. CJK-safe via system
+   fonts (rendered as DOM Html, not 3D Text). */
+@keyframes lyric-pulse {
+  0%, 100% { opacity: 0.22; }
+  50%      { opacity: 0.78; }
+}
+.lyric-fragment {
+  color: var(--text-secondary);
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  text-shadow: 0 0 12px rgba(5,6,8,0.95), 0 0 4px rgba(5,6,8,0.95);
+  opacity: 0.22;
+  animation: lyric-pulse 4.5s ease-in-out infinite;
+  will-change: opacity;
+}
+.lyric-fragment-static {
+  color: var(--text-secondary);
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  text-shadow: 0 0 12px rgba(5,6,8,0.95), 0 0 4px rgba(5,6,8,0.95);
+  opacity: 0.7;
+}
+
 @keyframes fade-out {
   from { opacity: 1; }
   to   { opacity: 0; }

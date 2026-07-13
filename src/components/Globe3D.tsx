@@ -7,6 +7,7 @@ import { EffectComposer, Bloom } from '@react-three/postprocessing';
 import * as THREE from 'three';
 import { LOCATIONS, type Location } from '@/data/locations';
 import { cityPhaseAtLeast, type CityPhase } from '@/utils/story-flow';
+import { musicKindHex, siblingCities } from '@/utils/music-kind';
 
 const EARTH_RADIUS = 2;
 const MARKER_RADIUS = 2.047;
@@ -458,26 +459,21 @@ function bloomColorFor(country: string): string {
 
 function markerStyle(item: MarkerItem, selected: boolean, isChecked: boolean, isWished: boolean) {
   const priority = Math.max(...item.locations.map(locationPriority));
-  const hongKong = item.country.includes('香港') || item.city === '香港';
-  const concert = item.locations.some((location) => location.tour);
-  // Semantic state colors aligned to the cold+floral palette: checked -> cyan
-  // (--checked), wished -> sakura pink (--lyric-color), concert -> coral orange
-  // (--concert-color). These overlay the country bloomColor when the marker opens.
+  // Semantic state colors aligned to the cold+floral palette: checked -> cyan,
+  // wished -> sakura pink, selected -> white. When no state applies, the base
+  // color is the city's music-kind color (live/home/memory/mv/lyric) - the same
+  // palette the GENRES legend shows - so the legend reflects what's on the
+  // globe. State overrides kind (a checked city is cyan regardless of genre).
+  // (The old concert/hongKong special cases collapse into the live/home kinds.)
+  // Uses the hex literal (musicKindHex) because THREE.Color can't parse CSS
+  // vars; the legend uses the matching var string from MUSIC_KINDS.
   const color = selected
     ? '#f7f7f7'
     : isChecked
     ? '#5CEBFF'
     : isWished
     ? '#F48FB1'
-    : concert
-    ? '#FF835A'
-    : hongKong
-    ? '#F48FB1'
-    : item.cluster
-    ? '#5CEBFF'
-    : priority >= 2
-    ? '#F48FB1'
-    : '#44E8FF';
+    : musicKindHex(item.representative);
   const featured = selected || isChecked || item.cluster || priority >= 3;
   const bloomColor = bloomColorFor(item.representative.country);
 
@@ -1065,11 +1061,123 @@ function GlobeArcs() {
   );
 }
 
+// One butterfly on a song-connection arc: two mirrored petal meshes flap as
+// wings and travel along the curve. The petal geometry is reused (PETAL_GEOMETRY)
+// so a butterfly reads as "two flowers flying" - unifying the floral + flight
+// language of the Fear-and-Dreams poster instead of importing a literal moth.
+// Wings stay camera-facing (additive glowing blob) - no per-frame orientation,
+// which also avoids a Vector3 clone in the hot path.
+function ButterflyArc({ start, end, color, reducedMotion }: { start: Location; end: Location; color: string; reducedMotion: boolean }) {
+  const curve = useMemo(() => arcCurve(start, end), [start, end]);
+  const tubeGeo = useMemo(() => new THREE.TubeGeometry(curve, 48, 0.003, 6, false), [curve]);
+  const groupRef = useRef<THREE.Group>(null);
+  const leftWingRef = useRef<THREE.Mesh>(null);
+  const rightWingRef = useRef<THREE.Mesh>(null);
+  // Cache the static midpoint position so reduced-motion doesn't sample the
+  // curve every frame.
+  const midPoint = useMemo(() => curve.getPointAt(0.5), [curve]);
+
+  useFrame(({ clock }) => {
+    const g = groupRef.current;
+    if (!g) return;
+    if (reducedMotion) {
+      g.position.copy(midPoint);
+      return;
+    }
+    const t = (clock.elapsedTime * 0.12) % 1;
+    g.position.copy(curve.getPointAt(t));
+    // Flap wings symmetrically.
+    const flap = Math.sin(clock.elapsedTime * 12) * 0.5;
+    if (leftWingRef.current) leftWingRef.current.rotation.y = flap;
+    if (rightWingRef.current) rightWingRef.current.rotation.y = -flap;
+  });
+
+  return (
+    <>
+      {/* Faint static connection line (the song's route). */}
+      <mesh geometry={tubeGeo}>
+        <meshBasicMaterial color={color} transparent opacity={0.15} blending={THREE.AdditiveBlending} depthWrite={false} />
+      </mesh>
+      <group ref={groupRef}>
+        <mesh ref={leftWingRef} geometry={PETAL_GEOMETRY} position={[-0.015, 0, 0]} scale={0.025}>
+          <meshBasicMaterial color={color} transparent opacity={0.85} blending={THREE.AdditiveBlending} depthWrite={false} side={THREE.DoubleSide} />
+        </mesh>
+        <mesh ref={rightWingRef} geometry={PETAL_GEOMETRY} position={[0.015, 0, 0]} scale={0.025}>
+          <meshBasicMaterial color={color} transparent opacity={0.85} blending={THREE.AdditiveBlending} depthWrite={false} side={THREE.DoubleSide} />
+        </mesh>
+      </group>
+    </>
+  );
+}
+
+// Music propagation: when a city is selected, butterflies fly from it along
+// arcs to every OTHER city that shares a song with it (siblingCities). This is
+// the literal "music travels between cities" - the connection graph is real
+// (shared song names in the data), not a decorative flourish.
+function ButterflyFlow({ origin, color }: { origin: Location; color: string }) {
+  const siblings = useMemo(() => siblingCities(origin), [origin]);
+  const reducedMotion = useReducedMotion();
+  if (siblings.length === 0) return null;
+
+  return (
+    <group>
+      {siblings.map((sib) => (
+        <ButterflyArc key={sib.id} start={origin} end={sib} color={color} reducedMotion={reducedMotion} />
+      ))}
+    </group>
+  );
+}
+
+// Music covers the city: the selected city's first-song lyric is shown as a
+// few fragments orbiting just above the surface, slowly pulsing. This is the
+// "flowers cover the face" beat translated to "music covers the city".
+//
+// Rendered via drei <Html> (not <Text>) so CJK lyrics work off system fonts -
+// no CJK webfont fetch (consistent with the font-slimming done earlier). Html
+// projects a 3D point to the screen and billboards, so fragments track the
+// city as the globe rotates and stay readable. distanceFactor scales them
+// with camera distance; gated to the 'city' phase so they only appear once
+// the camera has finished flying in (avoids huge text mid-fly).
+function LyricHalo({ lat, lng, lyric }: { lat: number; lng: number; lyric: string }) {
+  const reducedMotion = useReducedMotion();
+  const position = useMemo(() => latLngToVector3(lat, lng, EARTH_RADIUS), [lat, lng]);
+  const quat = useMemo(() => surfaceQuaternion(position), [position]);
+  // Split the lyric line into 2-3 fragments on punctuation; fall back to the
+  // whole line if it doesn't split cleanly.
+  const fragments = useMemo(() => {
+    if (!lyric) return [] as string[];
+    const parts = lyric.split(/[,，。；;！!？?]/).map((s) => s.trim()).filter(Boolean);
+    return parts.length >= 2 ? parts.slice(0, 3) : [lyric];
+  }, [lyric]);
+
+  if (fragments.length === 0) return null;
+
+  return (
+    <group position={position} quaternion={quat}>
+      {fragments.map((frag, i) => {
+        const angle = (i / fragments.length) * Math.PI * 2;
+        const r = 0.16;
+        return (
+          <Html
+            key={i}
+            center
+            distanceFactor={6}
+            position={[Math.cos(angle) * r, Math.sin(angle) * r, 0.05]}
+            style={{ pointerEvents: 'none' }}
+          >
+            <span className={reducedMotion ? 'lyric-fragment-static' : 'lyric-fragment'} style={!reducedMotion ? { animationDelay: `${i * 1.3}s` } : undefined}>
+              {frag}
+            </span>
+          </Html>
+        );
+      })}
+    </group>
+  );
+}
+
 // Camera distance from the globe center when a city is focused. Closer than
 // the decade presets (~5.1) so the selected city fills more of the view.
-const FOCUS_DISTANCE = 3.9;
-
-// Story-flow phase ordering lives in @/utils/story-flow (shared with the
+const FOCUS_DISTANCE = 3.9;// Story-flow phase ordering lives in @/utils/story-flow (shared with the
 // page). The globe gates its effects off it: the camera only flies once we
 // reach 'flying', and surface petals only spawn at 'petals'. 'breathing'/
 // 'blooming' leave the camera on the decade lerp so the bloom reads before
@@ -1113,6 +1221,7 @@ function GlobeGroup({
   wishedIds,
   focus,
   focusCountry,
+  focusLocation,
   bloomKey,
   cityPhase,
 }: {
@@ -1125,6 +1234,7 @@ function GlobeGroup({
   wishedIds?: Set<string>;
   focus?: { lat: number; lng: number } | null;
   focusCountry?: string;
+  focusLocation?: Location | null;
   bloomKey: string;
   cityPhase?: CityPhase;
 }) {
@@ -1182,7 +1292,19 @@ function GlobeGroup({
           fly happens before the petals, matching the story beat order.
           Skipped under reduced-motion (decorative burst, not essential). */}
       {focus && focusCountry && bloomKey && phaseAtLeast(cityPhase, 'petals') && !reducedMotion && (
-        <CityPetalBurst key={bloomKey} lat={focus.lat} lng={focus.lng} color={bloomColorFor(focusCountry)} />
+        <CityPetalBurst key={`burst-${bloomKey}`} lat={focus.lat} lng={focus.lng} color={bloomColorFor(focusCountry)} />
+      )}
+      {/* Music-connection butterflies: from the focused city, fly along the
+          arcs to every city sharing a song with it. Spawns at 'petals'. Under
+          reduced-motion the arcs stay (connections visible) but butterflies
+          rest at the arc midpoint instead of traveling. */}
+      {focusLocation && bloomKey && phaseAtLeast(cityPhase, 'petals') && (
+        <ButterflyFlow key={`butterflies-${bloomKey}`} origin={focusLocation} color={bloomColorFor(focusLocation.country)} />
+      )}
+      {/* Lyric halo: the city's own lyric floats around it once you've
+          "arrived" (city phase, after the fly). Music covers the city. */}
+      {focus && focusLocation && phaseAtLeast(cityPhase, 'city') && (
+        <LyricHalo key={`lyric-${bloomKey}`} lat={focus.lat} lng={focus.lng} lyric={focusLocation.songs[0]?.lyric ?? ''} />
       )}
     </group>
   );
@@ -1199,6 +1321,7 @@ export default function Globe3D({
   focusLat,
   focusLng,
   focusCountry,
+  focusLocation,
   cityPhase,
 }: {
   selectedLocationId?: string;
@@ -1211,6 +1334,7 @@ export default function Globe3D({
   focusLat?: number;
   focusLng?: number;
   focusCountry?: string;
+  focusLocation?: Location | null;
   cityPhase?: CityPhase;
 }) {
   const handleHover = useCallback((location: Location | null) => onCityHover(location), [onCityHover]);
@@ -1288,6 +1412,7 @@ export default function Globe3D({
           wishedIds={wishedIds}
           focus={focus}
           focusCountry={focusCountry}
+          focusLocation={focusLocation}
           bloomKey={bloomKey}
           cityPhase={cityPhase}
         />
