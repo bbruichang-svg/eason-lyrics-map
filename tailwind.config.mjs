@@ -17,6 +17,8 @@ const config = {
       fontFamily: {
         display: ['var(--font-display)'],
         sans: ['var(--font-body)'],
+        numeric: ['var(--font-numeric)'],
+        serif: ['var(--font-serif)'],
       },
       colors: {
         border: "var(--border)",

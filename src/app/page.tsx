@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { AuthProvider } from '@/components/AuthProvider';
 import GlobeCityCard from '@/components/GlobeCityCard';
@@ -9,6 +9,12 @@ import { useCheckins } from '@/hooks/useCheckins';
 import { useWishlist } from '@/hooks/useWishlist';
 import type { Location } from '@/data/locations';
 import { LOCATIONS } from '@/data/locations';
+import {
+  PHASE_BLOOMING_MS,
+  PHASE_FLYING_MS,
+  PHASE_PETALS_MS,
+  type CityPhase,
+} from '@/utils/story-flow';
 
 // Lazy-load the 3D globe so three.js (~600KB) is split into its own chunk
 // and doesn't block first paint / LCP. Shows a CSS placeholder while loading.
@@ -39,15 +45,17 @@ type Mode = 'landing' | 'explorer';
 // Wraps Globe3D so checkin/wishlist state (which need the AuthProvider context)
 // can be read inside the provider tree and fed to the globe as marker state.
 function ExplorerGlobe({
-  selectedLocationId,
+  selectedLocation,
   activeDecade,
   explorerActive,
   onCitySelect,
+  cityPhase,
 }: {
-  selectedLocationId?: string;
+  selectedLocation?: Location | null;
   activeDecade: DecadeKey;
   explorerActive: boolean;
   onCitySelect: (location: Location) => void;
+  cityPhase: CityPhase;
 }) {
   const { checkins } = useCheckins();
   const { wishlist } = useWishlist();
@@ -56,13 +64,17 @@ function ExplorerGlobe({
 
   return (
     <Globe3D
-      selectedLocationId={selectedLocationId}
+      selectedLocationId={selectedLocation?.id}
       activeDecade={activeDecade}
       explorerActive={explorerActive}
       onCityHover={() => {}}
       onCitySelect={onCitySelect}
       checkedIds={checkedIds}
       wishedIds={wishedIds}
+      focusLat={selectedLocation?.lat}
+      focusLng={selectedLocation?.lng}
+      focusCountry={selectedLocation?.country}
+      cityPhase={cityPhase}
     />
   );
 }
@@ -71,8 +83,40 @@ export default function HomePage() {
   const [mode, setMode] = useState<Mode>('landing');
   const [activeDecade, setActiveDecade] = useState<DecadeKey>('2010');
   const [selectedLocation, setSelectedLocation] = useState<Location | null>(null);
+  const [cityPhase, setCityPhase] = useState<CityPhase>('breathing');
   const explorerActive = mode === 'explorer';
   const decade = DECADES.find((item) => item.key === activeDecade) ?? DECADES[3];
+
+  // Story-flow timeout chain: blooming -> flying -> petals -> city. Held in a
+  // ref so clearing (on close / city switch) cancels every pending step -
+  // otherwise a fast re-select would race the old chain and land out of order.
+  const phaseTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const clearPhaseTimers = () => {
+    phaseTimers.current.forEach(clearTimeout);
+    phaseTimers.current = [];
+  };
+  const advanceTo = (phase: CityPhase, delay: number) => {
+    phaseTimers.current.push(setTimeout(() => setCityPhase(phase), delay));
+  };
+
+  // Begin a city's story: open the flower first (blooming), then chain the
+  // rest. Re-running this on a new city resets cleanly because clearPhaseTimers
+  // fires first in handleCitySelect.
+  const beginCityStory = () => {
+    clearPhaseTimers();
+    setCityPhase('blooming');
+    advanceTo('flying', PHASE_BLOOMING_MS);
+    advanceTo('petals', PHASE_BLOOMING_MS + PHASE_FLYING_MS);
+    advanceTo('city', PHASE_BLOOMING_MS + PHASE_FLYING_MS + PHASE_PETALS_MS);
+  };
+
+  const endCityStory = () => {
+    clearPhaseTimers();
+    setCityPhase('breathing');
+  };
+
+  // Cancel pending phase transitions on unmount.
+  useEffect(() => () => clearPhaseTimers(), []);
 
   const stats = useMemo(() => {
     const tracks = LOCATIONS.reduce((sum, location) => sum + location.songs.length, 0);
@@ -83,16 +127,19 @@ export default function HomePage() {
   const enterExplorer = () => {
     setMode('explorer');
     setSelectedLocation(null);
+    endCityStory();
   };
 
   const returnHome = () => {
     setMode('landing');
     setSelectedLocation(null);
+    endCityStory();
   };
 
   const changeDecade = (key: DecadeKey) => {
     setActiveDecade(key);
     setSelectedLocation(null);
+    endCityStory();
   };
 
   const shiftDecade = (direction: -1 | 1) => {
@@ -110,12 +157,14 @@ export default function HomePage() {
         <PetalField mode={mode} />
 
         <ExplorerGlobe
-          selectedLocationId={selectedLocation?.id}
+          selectedLocation={selectedLocation}
           activeDecade={activeDecade}
           explorerActive={explorerActive}
+          cityPhase={cityPhase}
           onCitySelect={(location) => {
             setMode('explorer');
             setSelectedLocation(location);
+            beginCityStory();
           }}
         />
 
@@ -148,7 +197,7 @@ export default function HomePage() {
               <h1 className="text-6xl font-black tracking-[-0.07em] leading-tight break-words text-[var(--text-primary)] drop-shadow-[0_0_42px_rgba(var(--primary-rgb),0.28)] md:text-7xl lg:text-8xl">
                 Eason Map
               </h1>
-              <p className="mx-auto mt-8 max-w-xl text-lg italic leading-relaxed text-slate-200/90 font-display md:text-xl">
+              <p className="mx-auto mt-8 max-w-xl text-lg leading-relaxed text-slate-200/90 font-serif md:text-xl">
                 Follow the lyrics, find the city -<br />
                 <span className="text-[var(--text-primary)]/85">Where Eason sang，your story begins</span>
               </p>
@@ -202,35 +251,39 @@ export default function HomePage() {
                   {decade.status}
                 </p>
                 <div className="mt-2 flex items-center gap-2">
-                  <div className="h-1 flex-1 rounded-full overflow-hidden" style={{ background: 'rgba(238,232,218,0.1)' }}>
+                  <div className="h-1 flex-1 rounded-full overflow-hidden" style={{ background: 'rgba(247,247,247,0.1)' }}>
                     <div
                       className="h-full rounded-full transition-all duration-500"
                       style={{ width: `${decade.illumination}%`, background: decade.accent }}
                     />
                   </div>
-                  <span className="text-[10px] tabular-nums" style={{ color: 'var(--text-muted)' }}>{decade.illumination}%</span>
+                  <span className="text-[10px] tabular-nums font-numeric" style={{ color: 'var(--text-muted)' }}>{decade.illumination}%</span>
                 </div>
               </div>
               <div className="mt-4 h-px w-full bg-gradient-to-r from-[var(--text-primary)]/25 via-slate-500/20 to-transparent" />
             </header>
 
-            {!selectedLocation && (
-              <section className="absolute bottom-[130px] left-5 z-[950] hidden max-w-[340px] md:block lg:left-8">
+            {cityPhase !== 'city' && (
+              <section key={cityPhase} className="absolute bottom-[130px] left-5 z-[950] hidden max-w-[340px] md:block lg:left-8 animate-fade-in">
                 <p className="text-sm leading-relaxed text-slate-300/72">
                   A visual journey through global music, culture,<br />and identity.
                 </p>
                 <p className="mt-4 text-[10px] uppercase tracking-[0.42em] text-slate-500">
-                  Click a glowing point to explore a city.
+                  {cityPhase === 'breathing' && 'Click a glowing point to explore a city.'}
+                  {cityPhase === 'blooming' && 'A city is blooming...'}
+                  {cityPhase === 'flying' && (selectedLocation ? `Traveling to ${selectedLocation.city}...` : 'Traveling...')}
+                  {cityPhase === 'petals' && 'Every city blooms with music.'}
                 </p>
               </section>
             )}
 
             <GlobeCityCard
               location={selectedLocation}
-              selected={!!selectedLocation}
+              selected={cityPhase === 'city' && !!selectedLocation}
               onClose={() => {
                 setSelectedLocation(null);
-                          }}
+                endCityStory();
+              }}
             />
 
             <footer className="absolute bottom-5 left-5 right-5 z-[980] md:bottom-6 md:left-7 md:right-7">
@@ -244,7 +297,7 @@ export default function HomePage() {
                   >
                     ‹
                   </button>
-                  <span>{decade.title.replace('s', '')}<span className="text-lg text-slate-500 md:text-xl">s</span></span>
+                  <span className="font-numeric">{decade.title.replace('s', '')}<span className="text-lg text-slate-500 md:text-xl">s</span></span>
                   <button
                     type="button"
                     onClick={() => shiftDecade(1)}
@@ -282,7 +335,7 @@ export default function HomePage() {
                           className="h-2 w-2 rounded-full border border-slate-400/60 bg-slate-900 transition"
                           style={active ? { background: 'var(--primary-light)', boxShadow: `0 0 18px ${item.accent}`, transform: 'scale(1.55)' } : undefined}
                         />
-                        <span className={active ? 'text-[11px] tracking-widest text-[var(--text-primary)] md:text-xs' : 'text-[11px] tracking-widest text-slate-700 md:text-xs'}>
+                        <span className={active ? 'text-[11px] tracking-widest font-numeric text-[var(--text-primary)] md:text-xs' : 'text-[11px] tracking-widest font-numeric text-slate-700 md:text-xs'}>
                           {item.label}
                         </span>
                       </button>

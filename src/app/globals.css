@@ -23,7 +23,7 @@
   transform: translateY(-8px) rotateX(4deg) rotateY(-4deg) scale(1.02);
   box-shadow:
     0 20px 40px rgba(0,0,0,0.4),
-    0 0 30px rgba(232,223,207,0.15),
+    0 0 30px rgba(68,232,255,0.15),
     inset 0 1px 0 rgba(255,255,255,0.1);
 }
 
@@ -56,67 +56,69 @@
 
 :root {
   /* ▸ 基础色板 — Poster Dark */
-  --bg-base:       #050505;
-  --bg-surface:    #111111;
-  --bg-elevated:   #1b1b1d;
-  --bg-overlay:    rgba(5,5,5,0.94);
+  --bg-base:       #050608;
+  --bg-surface:    #0a0d12;
+  --bg-elevated:   #12161d;
+  --bg-overlay:    rgba(5,6,8,0.94);
 
   /* ▸ 卡片/弹窗玻璃态 */
-  --glass-bg:      rgba(18,18,18,0.82);
-  --glass-bg-dark: rgba(8,8,8,0.9);
-  --glass-border:  rgba(238,232,218,0.12);
-  --glass-border-hover: rgba(238,232,218,0.24);
-  --glass-shadow:  0 12px 38px rgba(0,0,0,0.56), inset 0 1px 0 rgba(238,232,218,0.04);
+  --glass-bg:      rgba(10,13,18,0.82);
+  --glass-bg-dark: rgba(5,6,8,0.9);
+  --glass-border:  rgba(247,247,247,0.12);
+  --glass-border-hover: rgba(247,247,247,0.24);
+  --glass-shadow:  0 12px 38px rgba(0,0,0,0.56), inset 0 1px 0 rgba(247,247,247,0.04);
 
   /* ▸ 主色 — 米白 */
-  --primary:       #e8dfcf;
-  --primary-light: #fff6e6;
-  --primary-dark:  #b9afa0;
-  --primary-rgb:   232, 223, 207;
+  --primary:       #f7f7f7;
+  --primary-light: #ffffff;
+  --primary-dark:  #9aa3ad;
+  --primary-rgb:   247, 247, 247;
 
   /* ▸ 辅助色 — 烟灰蓝 */
-  --accent:        #66747c;
-  --accent-light:  #8b989e;
+  --accent:        #44E8FF;
+  --accent-light:  #5CEBFF;
 
   /* ▸ 标注色 — 花朵点缀 */
-  --lyric-color:   #d8902f;
-  --lyric-rgb:     216, 144, 47;
-  --mv-color:      #d46a87;
-  --concert-color: #b94339;
-  --eason-local-color: #8e6aa8;
+  --lyric-color:   #F48FB1;
+  --lyric-rgb:     244, 143, 177;
+  --mv-color:      #8E6EFF;
+  --concert-color: #FF835A;
+  --eason-local-color: #FFB938; /* 银杏金 - MEMORY 图例 + 1980s 年代色（与 --mv-color 紫区分）*/
 
   /* ▸ 状态色 */
-  --checked:       #d3b84f;
+  --checked:       #5CEBFF;
   --danger:        #b94339;
   --danger-rgb:    185, 67, 57;
-  --warning:       #d8902f;
+  --warning:       #FF835A;
 
   /* ▸ 前景 */
-  --text-primary:    #eee7d9;
-  --text-primary-rgb: 238, 232, 218;
-  --text-secondary:  #b8b0a4;
-  --text-muted:      #77736d;
-  --text-on-primary: #080808;
+  --text-primary:    #f7f7f7;
+  --text-primary-rgb: 247, 247, 247;
+  --text-secondary:  #9aa3ad;
+  --text-muted:      #5a626b;
+  --text-on-primary: #050608;
 
   /* ▸ 边框 */
-  --border: rgba(238,232,218,0.11);
-  --border-light: rgba(238,232,218,0.06);
+  --border: rgba(247,247,247,0.11);
+  --border-light: rgba(247,247,247,0.06);
 
   /* ▸ 字号 */
-  --font-display: 'Orbitron', 'Times New Roman', Georgia, 'Songti SC', serif;
-  --font-body: system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif;
+  --font-display: var(--font-orbitron), 'PingFang SC', 'Noto Sans SC', sans-serif;
+  --font-body: var(--font-inter), system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif;
+  --font-numeric: var(--font-oxanium), var(--font-inter), sans-serif;
+  --font-serif: var(--font-cormorant), 'Times New Roman', Georgia, serif;
 
   /* ▸ 渐变 — 暖暗海报感 */
-  --gradient-glow: linear-gradient(135deg, #e8dfcf 0%, #d8902f 55%, #8e6aa8 100%);
-  --gradient-cyan: linear-gradient(90deg, transparent, rgba(232,223,207,0.12), transparent);
-  --gradient-warm: linear-gradient(180deg, rgba(216,144,47,0.08) 0%, transparent 100%);
-  --gradient-stars: radial-gradient(ellipse at 50% 0%, rgba(102,116,124,0.12) 0%, transparent 60%);
+  --gradient-glow: linear-gradient(135deg, #f7f7f7 0%, #F48FB1 55%, #8E6EFF 100%);
+  --gradient-cyan: linear-gradient(90deg, transparent, rgba(68,232,255,0.14), transparent);
+  --gradient-warm: linear-gradient(180deg, rgba(244,143,177,0.08) 0%, transparent 100%);
+  --gradient-stars: radial-gradient(ellipse at 50% 0%, rgba(68,232,255,0.12) 0%, transparent 60%);
 
   /* ▸ 阴影 */
   --shadow-card: 0 6px 26px rgba(0,0,0,0.55), 0 1px 5px rgba(0,0,0,0.38);
-  --shadow-glow: 0 0 20px rgba(232,223,207,0.12);
-  --shadow-glow-strong: 0 0 30px rgba(216,144,47,0.22);
-  --shadow-neon: 0 0 10px rgba(232,223,207,0.22), 0 0 22px rgba(216,144,47,0.14), 0 0 42px rgba(142,106,168,0.08);
+  --shadow-glow: 0 0 20px rgba(68,232,255,0.12);
+  --shadow-glow-strong: 0 0 30px rgba(244,143,177,0.22);
+  --shadow-neon: 0 0 10px rgba(68,232,255,0.22), 0 0 22px rgba(244,143,177,0.14), 0 0 42px rgba(142,110,255,0.10);
 
   /* ▸ 动效曲线 */
   --ease-out-expo: cubic-bezier(0.19, 1, 0.22, 1);
@@ -151,7 +153,7 @@
       radial-gradient(1px 1px at 50px 160px, rgba(255,255,255,0.1), transparent),
       radial-gradient(1px 1px at 90px 40px, rgba(255,255,255,0.08), transparent),
       radial-gradient(1px 1px at 130px 80px, rgba(255,255,255,0.06), transparent),
-      radial-gradient(2px 2px at 160px 120px, rgba(232,223,207,0.15), transparent),
+      radial-gradient(2px 2px at 160px 120px, rgba(68,232,255,0.15), transparent),
       radial-gradient(1px 1px at 200px 50px, rgba(255,255,255,0.08), transparent),
       radial-gradient(1px 1px at 250px 90px, rgba(255,255,255,0.1), transparent),
       radial-gradient(2px 2px at 300px 150px, rgba(245,158,11,0.12), transparent),
@@ -209,9 +211,9 @@
 .earth-sound-page {
   position: relative;
   background:
-    radial-gradient(circle at 58% 42%, rgba(102, 116, 124, 0.16), transparent 34%),
-    radial-gradient(circle at 44% 68%, rgba(216, 144, 47, 0.08), transparent 28%),
-    linear-gradient(180deg, #030303 0%, #101010 48%, #050505 100%);
+    radial-gradient(circle at 58% 42%, rgba(68,232,255, 0.16), transparent 34%),
+    radial-gradient(circle at 44% 68%, rgba(244,143,177, 0.08), transparent 28%),
+    linear-gradient(180deg, #050608 0%, #08090c 48%, #050608 100%);
 }
 
 /* 占位球：Globe3D 懒加载期间显示的静态渐变球体 */
@@ -221,8 +223,8 @@
   z-index: 0;
   pointer-events: none;
   background:
-    radial-gradient(circle at 50% 48%, rgba(102, 116, 124, 0.22) 0%, rgba(102, 116, 124, 0.08) 22%, transparent 38%),
-    radial-gradient(circle at 42% 44%, rgba(216, 144, 47, 0.1), transparent 30%);
+    radial-gradient(circle at 50% 48%, rgba(68,232,255, 0.22) 0%, rgba(68,232,255, 0.08) 22%, transparent 38%),
+    radial-gradient(circle at 42% 44%, rgba(244,143,177, 0.1), transparent 30%);
 }
 
 .earth-vignette {
@@ -368,7 +370,7 @@
   box-shadow:
     0 18px 50px rgba(0,0,0,0.46),
     inset 0 1px 0 rgba(255,255,255,0.04),
-    0 0 24px rgba(232,223,207,0.08);
+    0 0 24px rgba(68,232,255,0.08);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
 }
@@ -568,7 +570,7 @@
 .leaflet-control-zoom a:hover {
   background: var(--bg-elevated) !important;
   border-color: var(--primary) !important;
-  box-shadow: 0 0 12px rgba(216,144,47,0.3);
+  box-shadow: 0 0 12px rgba(244,143,177,0.3);
 }
 
 /* ▸ 标记微动效 + 发光 */
@@ -594,7 +596,7 @@
   overflow: hidden;
   background: var(--glass-bg-dark) !important;
   backdrop-filter: blur(20px) !important;
-  box-shadow: var(--glass-shadow), 0 0 0 1px rgba(232,223,207,0.1) !important;
+  box-shadow: var(--glass-shadow), 0 0 0 1px rgba(68,232,255,0.1) !important;
   border: 1px solid var(--glass-border) !important;
 }
 
@@ -653,6 +655,12 @@
 }
 .animate-fade-in { animation: fade-in 0.3s ease; }
 
+@keyframes fade-out {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+.animate-fade-out { animation: fade-out 0.4s ease forwards; }
+
 @keyframes spin-record {
   from { transform: rotate(0deg); }
   to   { transform: rotate(360deg); }
@@ -662,18 +670,18 @@
 }
 
 @keyframes glow-pulse {
-  0%, 100% { box-shadow: 0 0 8px rgba(216,144,47,0.3); }
-  50%      { box-shadow: 0 0 16px rgba(216,144,47,0.6); }
+  0%, 100% { box-shadow: 0 0 8px rgba(244,143,177,0.3); }
+  50%      { box-shadow: 0 0 16px rgba(244,143,177,0.6); }
 }
 .animate-glow-pulse { animation: glow-pulse 2s ease-in-out infinite; }
 
 /* 青色霓虹发光 */
 @keyframes neon-glow {
   0%, 100% {
-    box-shadow: 0 0 5px rgba(232,223,207,0.5), 0 0 10px rgba(216,144,47,0.3);
+    box-shadow: 0 0 5px rgba(68,232,255,0.5), 0 0 10px rgba(244,143,177,0.3);
   }
   50% {
-    box-shadow: 0 0 10px rgba(216,144,47,0.7), 0 0 20px rgba(216,144,47,0.4), 0 0 30px rgba(232,223,207,0.2);
+    box-shadow: 0 0 10px rgba(244,143,177,0.7), 0 0 20px rgba(244,143,177,0.4), 0 0 30px rgba(68,232,255,0.2);
   }
 }
 .animate-neon-glow { animation: neon-glow 2s ease-in-out infinite; }
@@ -688,8 +696,8 @@
 
 ::-webkit-scrollbar { width: 4px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: rgba(232,223,207,0.2); border-radius: 2px; }
-::-webkit-scrollbar-thumb:hover { background: rgba(216,144,47,0.4); }
+::-webkit-scrollbar-thumb { background: rgba(68,232,255,0.2); border-radius: 2px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(244,143,177,0.4); }
 
 @media (max-width: 768px) {
   .custom-popup .leaflet-popup-content { min-width: 200px; max-width: 260px; }
@@ -802,7 +810,7 @@
   background: conic-gradient(
     from 0deg,
     transparent,
-    rgba(232,223,207,0.1),
+    rgba(68,232,255,0.1),
     transparent,
     rgba(245,158,11,0.1),
     transparent

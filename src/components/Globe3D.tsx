@@ -6,6 +6,7 @@ import { OrbitControls, Stars, Html } from '@react-three/drei';
 import { EffectComposer, Bloom } from '@react-three/postprocessing';
 import * as THREE from 'three';
 import { LOCATIONS, type Location } from '@/data/locations';
+import { cityPhaseAtLeast, type CityPhase } from '@/utils/story-flow';
 
 const EARTH_RADIUS = 2;
 const MARKER_RADIUS = 2.047;
@@ -80,11 +81,11 @@ const DECADE_PRESETS: Record<string, {
 };
 
 const LIGHTING_PRESET = {
-  ambient: 0.05,
-  key: { position: [-3.2, 2.8, 5.2] as [number, number, number], intensity: 1.6, color: '#c6e6ff' },
-  rim: { position: [4.8, -1.2, -3.8] as [number, number, number], intensity: 0.9, color: '#4a9eff' },
-  warm: { position: [-0.4, 3.2, 1.6] as [number, number, number], intensity: 0.18, color: '#d8902f' },
-  atmosphere: { position: [2.5, 1.5, 4.5] as [number, number, number], intensity: 0.85, color: '#4fc3ff' },
+  // Night-dominant scene: a low uniform ambient so the dark Earth keeps
+  // faint form instead of pure black. No directional "sun" - it would shade
+  // the night texture into a bright/dark hemisphere and dim half the city
+  // lights. The sphere's 3D form comes from the Fresnel atmosphere glow.
+  ambient: 0.12,
 };
 
 const DENSE_CLUSTER_CITIES = new Set(['香港', '东京', '伦敦', '纽约', '洛杉矶', '台北']);
@@ -101,10 +102,11 @@ type MarkerItem = {
   cluster: boolean;
 };
 
-function latLngToVector3(lat: number, lng: number, radius = EARTH_RADIUS): THREE.Vector3 {
+function latLngToVector3(lat: number, lng: number, radius = EARTH_RADIUS, out?: THREE.Vector3): THREE.Vector3 {
   const phi = (90 - lat) * (Math.PI / 180);
   const theta = (lng + 180) * (Math.PI / 180);
-  return new THREE.Vector3(
+  const v = out ?? new THREE.Vector3();
+  return v.set(
     -radius * Math.sin(phi) * Math.cos(theta),
     radius * Math.cos(phi),
     radius * Math.sin(phi) * Math.sin(theta)
@@ -127,10 +129,9 @@ function configureTexture(texture: THREE.Texture, anisotropy: number, srgb = tru
   return texture;
 }
 
-function createFallbackTexture(kind: 'day' | 'night' | 'clouds', anisotropy: number, srgb = true) {
+function createFallbackTexture(anisotropy: number, srgb = true) {
   if (typeof document === 'undefined') {
-    const color = kind === 'clouds' ? [255, 255, 255, 32] : kind === 'day' ? [5, 30, 78, 255] : [1, 5, 20, 255];
-    const data = new Uint8Array(color);
+    const data = new Uint8Array([1, 5, 20, 255]);
     const texture = new THREE.DataTexture(data, 1, 1, THREE.RGBAFormat);
     texture.needsUpdate = true;
     return configureTexture(texture, anisotropy, srgb);
@@ -141,92 +142,93 @@ function createFallbackTexture(kind: 'day' | 'night' | 'clouds', anisotropy: num
   canvas.height = 512;
   const ctx = canvas.getContext('2d')!;
 
-  if (kind === 'clouds') {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    for (let i = 0; i < 120; i++) {
-      const x = (Math.sin(i * 17.13) * 0.5 + 0.5) * canvas.width;
-      const y = (Math.sin(i * 9.41) * 0.5 + 0.5) * canvas.height;
-      const r = 22 + (Math.sin(i * 4.7) * 0.5 + 0.5) * 55;
-      const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-      g.addColorStop(0, 'rgba(210,235,255,0.45)');
-      g.addColorStop(1, 'rgba(210,235,255,0)');
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.arc(x, y, r, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  } else {
-    const bg = ctx.createLinearGradient(0, 0, 0, canvas.height);
-    bg.addColorStop(0, kind === 'day' ? '#051e4e' : '#010514');
-    bg.addColorStop(0.5, kind === 'day' ? '#082a5f' : '#02081a');
-    bg.addColorStop(1, kind === 'day' ? '#041535' : '#01030a');
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.fillStyle = kind === 'day' ? '#174a7f' : '#08254a';
-    [[170, 140, 110, 70], [520, 130, 190, 90], [540, 260, 90, 110], [830, 350, 70, 45]].forEach(([x, y, rx, ry]) => {
-      ctx.beginPath();
-      ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
-      ctx.fill();
-    });
-    if (kind === 'night') {
-      for (let i = 0; i < 220; i++) {
-        const x = (Math.sin(i * 19.77) * 0.5 + 0.5) * canvas.width;
-        const y = (Math.sin(i * 7.31) * 0.5 + 0.5) * canvas.height;
-        ctx.fillStyle = i % 3 === 0 ? 'rgba(120,200,255,0.45)' : 'rgba(245,158,11,0.38)';
-        ctx.beginPath();
-        ctx.arc(x, y, 0.9 + (i % 3), 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
+  const bg = ctx.createLinearGradient(0, 0, 0, canvas.height);
+  bg.addColorStop(0, '#010514');
+  bg.addColorStop(0.5, '#02081a');
+  bg.addColorStop(1, '#01030a');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#08254a';
+  [[170, 140, 110, 70], [520, 130, 190, 90], [540, 260, 90, 110], [830, 350, 70, 45]].forEach(([x, y, rx, ry]) => {
+    ctx.beginPath();
+    ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+    ctx.fill();
+  });
+  for (let i = 0; i < 220; i++) {
+    const x = (Math.sin(i * 19.77) * 0.5 + 0.5) * canvas.width;
+    const y = (Math.sin(i * 7.31) * 0.5 + 0.5) * canvas.height;
+    ctx.fillStyle = i % 3 === 0 ? 'rgba(120,200,255,0.45)' : 'rgba(245,158,11,0.38)';
+    ctx.beginPath();
+    ctx.arc(x, y, 0.9 + (i % 3), 0, Math.PI * 2);
+    ctx.fill();
   }
 
   return configureTexture(new THREE.CanvasTexture(canvas), anisotropy, srgb);
 }
 
+// Night-only: the night-lights texture is the whole Earth in a Black Marble
+// scene, so that's the only asset we fetch. (day/normal/specular/clouds are
+// no longer used - dropping them also removes the flaky Turbopack loads.)
+const EARTH_TEXTURE_ENTRIES = [
+  { key: 'night' as const, url: '/textures/earth/earth-night.jpg', srgb: true },
+];
+
 function useEarthTextures() {
   const { gl } = useThree();
   const maxAniso = useMemo(() => gl.capabilities.getMaxAnisotropy(), [gl]);
   const fallback = useMemo(() => ({
-    day: createFallbackTexture('day', maxAniso),
-    night: createFallbackTexture('night', maxAniso),
-    clouds: createFallbackTexture('clouds', maxAniso),
-    normal: createFallbackTexture('day', maxAniso, false),
-    specular: createFallbackTexture('day', maxAniso, false),
+    night: createFallbackTexture(maxAniso),
   }), [maxAniso]);
   const [textures, setTextures] = useState(fallback);
   const [progress, setProgress] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
+    let loadedCount = 0;
+    const total = EARTH_TEXTURE_ENTRIES.length;
 
-    // LoadingManager tracks combined download progress across all textures
-    // so we can show a percentage during the ~2.9MB initial fetch.
-    const manager = new THREE.LoadingManager();
-    manager.onProgress = (_url, loaded, total) => {
-      if (!cancelled) setProgress(Math.round((loaded / total) * 100));
-    };
-    manager.onError = (url) => {
-      console.warn('Texture failed to load:', url);
-    };
-
-    const loader = new THREE.TextureLoader(manager);
-    const load = (url: string, srgb = true) => new Promise<THREE.Texture>((resolve, reject) => {
-      loader.load(url, (texture) => resolve(configureTexture(texture, maxAniso, srgb)), undefined, reject);
+    const load = (url: string, srgb: boolean) => new Promise<THREE.Texture>((resolve, reject) => {
+      new THREE.TextureLoader().load(url, (texture) => resolve(configureTexture(texture, maxAniso, srgb)), undefined, reject);
     });
+    // Retry each texture a couple of times. Under the Turbopack dev server the
+    // browser occasionally fires onerror for a valid image (a flaky
+    // interaction with concurrent texture uploads), and without retries a
+    // single failure would strand that slot on the generated fallback for the
+    // whole session.
+    const loadWithRetry = async (url: string, srgb: boolean, retries = 2) => {
+      for (let attempt = 0; ; attempt++) {
+        try {
+          return await load(url, srgb);
+        } catch {
+          if (attempt >= retries) throw new Error(`texture failed to load: ${url}`);
+          await new Promise((r) => setTimeout(r, 200 * (attempt + 1)));
+        }
+      }
+    };
 
-    Promise.all([
-      load('/textures/earth/earth-night.jpg'),
-      load('/textures/earth/earth-day.jpg'),
-      load('/textures/earth/earth-clouds.png'),
-      load('/textures/earth/earth-normal.jpg', false),
-      load('/textures/earth/earth-specular.jpg', false),
-    ])
-      .then(([night, day, clouds, normal, specular]) => {
-        if (!cancelled) setTextures({ night, day, clouds, normal, specular });
-      })
-      .catch((error) => {
-        console.warn('Falling back to generated Earth textures:', error);
+    // allSettled keeps the retry result; with a single texture this just
+    // surfaces the final failure cleanly instead of stranding the slot.
+    Promise.allSettled(
+      EARTH_TEXTURE_ENTRIES.map((entry) =>
+        loadWithRetry(entry.url, entry.srgb).then((texture) => {
+          loadedCount += 1;
+          if (!cancelled) setProgress(Math.round((loadedCount / total) * 100));
+          return texture;
+        }),
+      ),
+    ).then((results) => {
+      if (cancelled) return;
+      const next = { ...fallback };
+      results.forEach((result, i) => {
+        const entry = EARTH_TEXTURE_ENTRIES[i];
+        if (result.status === 'fulfilled') {
+          next[entry.key] = result.value;
+        } else {
+          console.warn('Texture failed after retries, using fallback:', entry.key, entry.url);
+        }
       });
+      setTextures(next);
+    });
 
     return () => { cancelled = true; };
   }, [maxAniso, fallback]);
@@ -234,13 +236,44 @@ function useEarthTextures() {
   return { ...textures, progress };
 }
 
-function EarthSphere() {
-  const cloudRef = useRef<THREE.Mesh>(null);
-  const { night: nightTexture, day: dayTexture, clouds: cloudTexture, normal: normalTexture, specular: specularTexture, progress } = useEarthTextures();
+// Atmosphere Fresnel shaders: glow bright at the limb (silhouette), fade to
+// transparent at the center. For a BackSide sphere the far-hemisphere normal
+// points away from the camera, so abs(dot) keeps the center dark and the rim
+// lit. This is the sphere's primary 3D cue in a night-dominant scene.
+//
+// Color/power/intensity are baked as constants per shell (they never change),
+// NOT passed as shared uniforms: two meshes sharing one module-level uniforms
+// object caused per-frame uniform-upload contention and flickering pixels on
+// the rim. Separate shader sources = separate programs, no shared state.
+const ATMOSPHERE_VERT = `
+  varying vec3 vNormal;
+  varying vec3 vViewDir;
+  void main() {
+    vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+    vNormal = normalize(normalMatrix * normal);
+    vViewDir = normalize(-mvPosition.xyz);
+    gl_Position = projectionMatrix * mvPosition;
+  }
+`;
+const ATMOSPHERE_FRAG_INNER = `
+  varying vec3 vNormal;
+  varying vec3 vViewDir;
+  void main() {
+    float fresnel = pow(1.0 - abs(dot(vNormal, vViewDir)), 3.5);
+    gl_FragColor = vec4(vec3(0.361, 0.922, 1.0), fresnel * 0.55);
+  }
+`;
+const ATMOSPHERE_FRAG_OUTER = `
+  varying vec3 vNormal;
+  varying vec3 vViewDir;
+  void main() {
+    float fresnel = pow(1.0 - abs(dot(vNormal, vViewDir)), 2.4);
+    gl_FragColor = vec4(vec3(0.224, 0.902, 1.0), fresnel * 0.18);
+  }
+`;
 
-  useFrame((_, delta) => {
-    if (cloudRef.current) cloudRef.current.rotation.y += delta * 0.008;
-  });
+function EarthSphere() {
+  const { night: nightTexture, progress } = useEarthTextures();
 
   return (
     <group>
@@ -248,7 +281,7 @@ function EarthSphere() {
         <Html center position={[0, 0, EARTH_RADIUS * 1.4]} style={{ pointerEvents: 'none' }}>
           <div style={{ textAlign: 'center', color: 'var(--text-secondary)', fontFamily: 'var(--font-body)', userSelect: 'none' }}>
             <div style={{
-              width: 120, height: 2, background: 'rgba(238,232,218,0.15)', borderRadius: 2, overflow: 'hidden', margin: '0 auto 8px',
+              width: 120, height: 2, background: 'rgba(247,247,247,0.15)', borderRadius: 2, overflow: 'hidden', margin: '0 auto 8px',
             }}>
               <div style={{ width: `${progress}%`, height: '100%', background: 'var(--lyric-color)', transition: 'width 0.2s ease' }} />
             </div>
@@ -256,85 +289,47 @@ function EarthSphere() {
           </div>
         </Html>
       )}
-      {/* Core Earth - enhanced blue tone */}
+      {/* Core Earth - NASA Black Marble: the night-lights texture is both
+          the surface color and the emissive map, so city lights glow on a
+          dark Earth. No day texture, no terminator - the whole globe is
+          night. Warm-white emissive (NASA-authentic city lights) reads as
+          warm earth floating in the cold cyan atmosphere. */}
       <mesh>
-        <sphereGeometry args={[EARTH_RADIUS, 128, 128]} />
+        <sphereGeometry args={[EARTH_RADIUS, 64, 64]} />
         <meshStandardMaterial
-          map={dayTexture}
-          normalMap={normalTexture}
-          roughnessMap={specularTexture}
+          map={nightTexture}
           emissiveMap={nightTexture}
-          emissive="#4a8fbf"
-          emissiveIntensity={0.48}
-          roughness={0.95}
-          metalness={0.05}
-          color="#a8d4ff"
+          emissive="#ffe6b8"
+          emissiveIntensity={1.3}
+          roughness={1}
+          metalness={0}
+          color="#ffffff"
         />
       </mesh>
 
-      {/* Night lights overlay - brighter */}
-      <mesh scale={1.003}>
+      {/* Atmosphere - Fresnel glow. Inner shell is a tight bright cyan ring
+          at the limb; outer is a wider, fainter blue halo. Together they
+          give the sphere its 3D form (no directional light to shade it). */}
+      <mesh scale={1.05}>
         <sphereGeometry args={[EARTH_RADIUS, 64, 64]} />
-        <meshBasicMaterial
-          map={nightTexture}
+        <shaderMaterial
           transparent
-          opacity={0.34}
+          side={THREE.BackSide}
           blending={THREE.AdditiveBlending}
           depthWrite={false}
+          vertexShader={ATMOSPHERE_VERT}
+          fragmentShader={ATMOSPHERE_FRAG_INNER}
         />
       </mesh>
-
-      {/* Clouds - more prominent */}
-      <mesh ref={cloudRef} scale={1.015}>
+      <mesh scale={1.14}>
         <sphereGeometry args={[EARTH_RADIUS, 64, 64]} />
-        <meshPhongMaterial map={cloudTexture} transparent opacity={0.12} depthWrite={false} emissive="#cfe8ff" emissiveIntensity={0.12} />
-      </mesh>
-
-      {/* Inner atmosphere glow */}
-      <mesh scale={1.08}>
-        <sphereGeometry args={[EARTH_RADIUS, 64, 64]} />
-        <meshBasicMaterial
-          color="#4fc3ff"
+        <shaderMaterial
           transparent
-          opacity={0.11}
           side={THREE.BackSide}
           blending={THREE.AdditiveBlending}
-        />
-      </mesh>
-
-      {/* Medium atmosphere */}
-      <mesh scale={1.18}>
-        <sphereGeometry args={[EARTH_RADIUS, 64, 64]} />
-        <meshBasicMaterial
-          color="#2b8cff"
-          transparent
-          opacity={0.065}
-          side={THREE.BackSide}
-          blending={THREE.AdditiveBlending}
-        />
-      </mesh>
-
-      {/* Outer atmosphere - concert style strong glow */}
-      <mesh scale={1.35}>
-        <sphereGeometry args={[EARTH_RADIUS, 80, 80]} />
-        <meshBasicMaterial
-          color="#1a5fff"
-          transparent
-          opacity={0.055}
-          side={THREE.BackSide}
-          blending={THREE.AdditiveBlending}
-        />
-      </mesh>
-
-      {/* Extra faint outer halo */}
-      <mesh scale={1.55}>
-        <sphereGeometry args={[EARTH_RADIUS, 80, 80]} />
-        <meshBasicMaterial
-          color="#0d3dff"
-          transparent
-          opacity={0.03}
-          side={THREE.BackSide}
-          blending={THREE.AdditiveBlending}
+          depthWrite={false}
+          vertexShader={ATMOSPHERE_VERT}
+          fragmentShader={ATMOSPHERE_FRAG_OUTER}
         />
       </mesh>
     </group>
@@ -398,30 +393,97 @@ function clusterLocations(locations: Location[]): MarkerItem[] {
   ];
 }
 
+// Bloom color per country - the marker's "skin" color when it blooms. Maps
+// the Fear-and-Dreams floral palette onto regions so every city opens into a
+// colored flower instead of the ~half that the original 6-entry map covered
+// (the rest fell back to plain white). Regionally grouped for cohesion: East
+// Asia gold/pink, Europe cool blues/lavender, Americas coral/green, etc.
+// State colors (checked cyan / wished pink / concert coral) still overlay this
+// via markerStyle.color; bloomColor is the base floral hue, used only when
+// the marker opens into a flower, and is chosen to contrast with state colors.
+//
+// `includes` is substring matching, so MORE-SPECIFIC keys must come first:
+// "中国香港" must be checked before "中国" or it'd match the China gold.
+const COUNTRY_BLOOM_COLOR: Record<string, string> = {
+  // East Asia - golds & pinks
+  '中国香港': '#FF6FB5', // 霓虹洋红 neon magenta (HK nights)
+  '中国澳门': '#FFB938', // 银杏金 ginkgo gold
+  '中国':    '#FFB938',   // 银杏金 ginkgo gold
+  '台湾':    '#F48FB1',   // 樱粉 cherry pink
+  '日本':    '#F48FB1',   // 樱花 sakura pink
+  // Southeast Asia - tropical
+  '泰国':    '#FF835A',   // 珊瑚 coral
+  '马来西亚': '#5CEB6A',  // 热带绿 tropical green
+  '印尼':    '#5CEB6A',   // 热带绿 tropical green
+  // Middle East - amber/gold
+  '伊朗':    '#FFB938',
+  '伊拉克':  '#FFB938',
+  '波斯湾':  '#FFB938',
+  // Europe - cool blues & lavender
+  '英国':    '#44E8FF',   // 科技蓝青 tech cyan
+  '法国':    '#8E6EFF',   // 薰衣草 lavender
+  '瑞士':    '#8E6EFF',   // alpine lavender
+  '德国':    '#5C8EFF',   // 钢蓝 steel blue
+  '波兰':    '#5C8EFF',
+  '瑞典':    '#44E8FF',   // nordic cyan
+  '捷克':    '#8E6EFF',
+  '意大利':  '#FF835A',   // 赤陶 terracotta
+  '西班牙':  '#FF835A',
+  '俄罗斯':  '#8E6EFF',   // lavender
+  // Americas
+  '美国':    '#FF835A',   // coral
+  '巴西':    '#5CEB6A',   // tropical green
+  '秘鲁':    '#FFB938',   // Inca gold
+  // Oceania
+  '澳大利亚': '#5CEB6A',
+  '新西兰':  '#44E8FF',   // cyan
+  // Africa - desert gold & savanna
+  '埃及':    '#FFB938',
+  '肯尼亚':  '#5CEB6A',   // savanna
+  '阿尔及利亚': '#FFB938',
+  // Polar / equator
+  '北极':    '#A8E6FF',   // ice
+  '赤道':    '#F7F7F7',   // white
+};
+const DEFAULT_BLOOM_COLOR = '#F7F7F7';
+
+function bloomColorFor(country: string): string {
+  // country may be a compound string like "中国 香港"; match on includes so
+  // both "日本" and "日本 东京" resolve to sakura pink.
+  for (const key of Object.keys(COUNTRY_BLOOM_COLOR)) {
+    if (country.includes(key)) return COUNTRY_BLOOM_COLOR[key];
+  }
+  return DEFAULT_BLOOM_COLOR;
+}
+
 function markerStyle(item: MarkerItem, selected: boolean, isChecked: boolean, isWished: boolean) {
   const priority = Math.max(...item.locations.map(locationPriority));
   const hongKong = item.country.includes('香港') || item.city === '香港';
   const concert = item.locations.some((location) => location.tour);
-  // Checked (already visited) takes priority -> warm gold; wished -> soft pink ring.
+  // Semantic state colors aligned to the cold+floral palette: checked -> cyan
+  // (--checked), wished -> sakura pink (--lyric-color), concert -> coral orange
+  // (--concert-color). These overlay the country bloomColor when the marker opens.
   const color = selected
-    ? '#eee7d9'
+    ? '#f7f7f7'
     : isChecked
-    ? '#d3b84f'
+    ? '#5CEBFF'
     : isWished
-    ? '#d46a87'
+    ? '#F48FB1'
     : concert
-    ? '#b94339'
+    ? '#FF835A'
     : hongKong
-    ? '#d8902f'
+    ? '#F48FB1'
     : item.cluster
-    ? '#d3b84f'
+    ? '#5CEBFF'
     : priority >= 2
-    ? '#d46a87'
-    : '#66747c';
+    ? '#F48FB1'
+    : '#44E8FF';
   const featured = selected || isChecked || item.cluster || priority >= 3;
+  const bloomColor = bloomColorFor(item.representative.country);
 
   return {
     color,
+    bloomColor,
     core: selected ? 0.052 : isChecked || item.cluster ? 0.046 : featured ? 0.034 : 0.021,
     ring: selected ? 0.18 : isChecked || item.cluster ? 0.155 : featured ? 0.125 : 0.075,
     opacity: selected ? 1 : isChecked || item.cluster ? 0.94 : featured ? 0.82 : 0.42,
@@ -441,31 +503,321 @@ interface CityMarkerProps {
   isWished: boolean;
 }
 
+// A teardrop/petal shape (pointed at the base, rounded at the tip) shared by
+// the bloom petals and the burst petals. Memoized once at module load.
+const PETAL_SHAPE = (() => {
+  const s = new THREE.Shape();
+  s.moveTo(0, 0);
+  s.bezierCurveTo(0.5, 0.2, 0.5, 0.9, 0, 1.2);
+  s.bezierCurveTo(-0.5, 0.9, -0.5, 0.2, 0, 0);
+  return s;
+})();
+const PETAL_GEOMETRY = new THREE.ShapeGeometry(PETAL_SHAPE);
+PETAL_GEOMETRY.center();
+
+// One-shot petal burst fired when a city becomes selected: petals fly
+// outward from the marker, decelerate, and fade. Unmounts itself after the
+// animation completes so it isn't a standing per-frame cost.
+function PetalBurst({ color, count = 9 }: { color: string; count?: number }) {
+  const groupRef = useRef<THREE.Group>(null);
+  // Compute burst directions once on mount (not per render). useState's
+  // lazy initializer is pure-safe - Math.random here runs a single time,
+  // and the value is stable across re-renders. Burst-to-burst variation is
+  // desirable, so we don't seed it deterministically.
+  const [petals] = useState(() =>
+    Array.from({ length: count }, (_, i) => {
+      const angle = (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.6;
+      const speed = 0.06 + Math.random() * 0.05;
+      return {
+        angle,
+        speed,
+        rot: Math.random() * Math.PI * 2,
+        rotSpeed: (Math.random() - 0.5) * 4,
+        scale: 0.018 + Math.random() * 0.012,
+      };
+    }),
+  );
+  const elapsed = useRef(0);
+  const done = useRef(false);
+
+  useFrame((_, delta) => {
+    if (!groupRef.current || done.current) return;
+    elapsed.current += delta;
+    const t = elapsed.current;
+    const DURATION = 1.2;
+    groupRef.current.children.forEach((child, i) => {
+      const mesh = child as THREE.Mesh;
+      const p = petals[i];
+      if (!p) return;
+      // Ease-out: distance grows fast then slows (drag).
+      const dist = p.speed * (1 - Math.exp(-t * 3)) * 6;
+      mesh.position.set(Math.cos(p.angle) * dist, Math.sin(p.angle) * dist, 0.01);
+      mesh.rotation.z = p.rot + p.rotSpeed * t;
+      const lifeProgress = Math.min(t / DURATION, 1);
+      const m = mesh.material as THREE.MeshBasicMaterial;
+      if (m) m.opacity = (1 - lifeProgress) * 0.9;
+      mesh.scale.setScalar(p.scale * (1 - lifeProgress * 0.3));
+    });
+    if (t >= DURATION) {
+      done.current = true;
+      // Hide the group; parent unmounts via state on next render.
+      groupRef.current.visible = false;
+    }
+  });
+
+  return (
+    <group ref={groupRef}>
+      {petals.map((p, i) => (
+        <mesh key={i} geometry={PETAL_GEOMETRY}>
+          <meshBasicMaterial
+            color={color}
+            transparent
+            opacity={0.9}
+            blending={THREE.AdditiveBlending}
+            depthWrite={false}
+            side={THREE.DoubleSide}
+          />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+// Floral palette shared by the ambient orbit petals (mirrors the HTML
+// PetalField so the 3D and DOM layers read as the same bloom).
+const FLORAL_PALETTE = ['#F48FB1', '#8E6EFF', '#FF835A', '#44E8FF', '#5CEBFF', '#f7f7f7'];
+
+function useReducedMotion() {
+  const [reduced, setReduced] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  });
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const handler = (e: MediaQueryListEvent) => setReduced(e.matches);
+    mq.addEventListener('change', handler);
+    return () => mq.removeEventListener('change', handler);
+  }, []);
+  return reduced;
+}
+
+// Petals blooming off the focused city's surface: rise outward along the
+// surface normal, drift, and fade over ~2s. Mounted inside GlobeGroup so it
+// inherits the globe transform. `bloomKey` remounts it each focus change so
+// the burst replays; unmounts when focus clears.
+function CityPetalBurst({ lat, lng, color }: { lat: number; lng: number; color: string }) {
+  const groupRef = useRef<THREE.Group>(null);
+  const origin = useMemo(() => latLngToVector3(lat, lng, EARTH_RADIUS), [lat, lng]);
+  // Per-petal velocities computed once on mount (pure-safe via lazy useState).
+  const [petals] = useState(() =>
+    Array.from({ length: 8 }, (_, i) => {
+      const angle = (i / 8) * Math.PI * 2 + (Math.random() - 0.5) * 0.5;
+      const upSpeed = 0.05 + Math.random() * 0.04;
+      const drift = 0.03 + Math.random() * 0.03;
+      return {
+        angle,
+        upSpeed,
+        drift,
+        rot: Math.random() * Math.PI * 2,
+        rotSpeed: (Math.random() - 0.5) * 3,
+        scale: 0.02 + Math.random() * 0.015,
+      };
+    }),
+  );
+  const elapsed = useRef(0);
+  const done = useRef(false);
+
+  useFrame((_, delta) => {
+    if (!groupRef.current || done.current) return;
+    elapsed.current += delta;
+    const t = elapsed.current;
+    const DURATION = 2;
+    // outward (globe center -> city) is the same for every petal and lives in
+    // globe-local space (this group inherits the globe transform); it IS the
+    // surface normal at the city. Compute once and reuse the module-level
+    // scratch vectors instead of cloning/allocating per petal per frame -
+    // safe because R3F runs useFrame callbacks sequentially within a frame.
+    const outward = _v1.copy(origin).normalize();
+    const tangent = _v2.set(0, 0, 0);
+    const children = groupRef.current.children;
+    for (let i = 0; i < children.length; i++) {
+      const mesh = children[i] as THREE.Mesh;
+      const p = petals[i];
+      if (!p) continue;
+      const rise = p.upSpeed * (1 - Math.exp(-t * 2)) * 4;
+      tangent.set(Math.cos(p.angle), Math.sin(p.angle), 0).multiplyScalar(p.drift * t);
+      mesh.position.copy(outward).multiplyScalar(EARTH_RADIUS + rise).add(tangent);
+      mesh.rotation.z = p.rot + p.rotSpeed * t;
+      const life = Math.min(t / DURATION, 1);
+      const m = mesh.material as THREE.MeshBasicMaterial;
+      if (m) m.opacity = (1 - life) * 0.85;
+      mesh.scale.setScalar(p.scale * (1 - life * 0.2));
+    }
+    if (t >= DURATION) {
+      done.current = true;
+      groupRef.current.visible = false;
+    }
+  });
+
+  return (
+    <group ref={groupRef}>
+      {petals.map((_, i) => (
+        <mesh key={i} geometry={PETAL_GEOMETRY}>
+          <meshBasicMaterial
+            color={color}
+            transparent
+            opacity={0.85}
+            blending={THREE.AdditiveBlending}
+            depthWrite={false}
+            side={THREE.DoubleSide}
+          />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+// Ambient petals drifting in the globe's orbit - a standing atmosphere
+// layer, not tied to selection. Low opacity, slow rotation. Sits at the
+// scene level (siblings of <Stars>), so it does NOT rotate with the globe.
+function OrbitPetals() {
+  const groupRef = useRef<THREE.Group>(null);
+  const reducedMotion = useReducedMotion();
+  const petals = useMemo(() => {
+    const count = reducedMotion ? 6 : 15;
+    return Array.from({ length: count }, (_, i) => {
+      // Distribute on a shell between 1.5x and 2.0x earth radius.
+      const theta = (i / count) * Math.PI * 2 + (i % 3) * 0.7;
+      const phi = ((i * 137) % 180) * (Math.PI / 180);
+      const r = EARTH_RADIUS * (1.5 + ((i * 53) % 50) / 100);
+      return {
+        position: new THREE.Vector3(
+          r * Math.sin(phi) * Math.cos(theta),
+          r * Math.cos(phi),
+          r * Math.sin(phi) * Math.sin(theta),
+        ),
+        color: FLORAL_PALETTE[i % FLORAL_PALETTE.length],
+        scale: 0.03 + ((i * 17) % 20) / 1000,
+        rotSpeed: 0.1 + ((i * 11) % 30) / 100,
+        opacity: 0.08 + ((i * 29) % 7) / 100,
+      };
+    });
+  }, [reducedMotion]);
+
+  useFrame((_, delta) => {
+    if (!groupRef.current || reducedMotion) return;
+    groupRef.current.rotation.y += delta * 0.02;
+    groupRef.current.children.forEach((child, i) => {
+      const p = petals[i];
+      if (!p) return;
+      child.rotation.z += delta * p.rotSpeed;
+    });
+  });
+
+  return (
+    <group ref={groupRef}>
+      {petals.map((p, i) => (
+        <mesh key={i} position={p.position} scale={p.scale} rotation={[0, 0, (i * 37) % 360]}>
+          <primitive object={PETAL_GEOMETRY} attach="geometry" />
+          <meshBasicMaterial
+            color={p.color}
+            transparent
+            opacity={p.opacity}
+            blending={THREE.AdditiveBlending}
+            depthWrite={false}
+            side={THREE.DoubleSide}
+          />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
 function CityMarker({ item, selected, interactive, onHover, onSelect, isChecked, isWished }: CityMarkerProps) {
   const groupRef = useRef<THREE.Group>(null);
   const coreRef = useRef<THREE.Mesh>(null);
   const ringRef = useRef<THREE.Mesh>(null);
   const checkedRingRef = useRef<THREE.Mesh>(null);
+  const diffuseRef = useRef<THREE.Mesh>(null);
+  const petalsRef = useRef<THREE.Group>(null);
   const [hovered, setHovered] = useState(false);
   const [frontOpacity, setFrontOpacity] = useState(1);
+  // One-shot burst state: fires on the false->true selected transition.
+  const [burstKey, setBurstKey] = useState(0);
+  const prevSelected = useRef(false);
   const { camera } = useThree();
+  const reducedMotion = useReducedMotion();
   const style = useMemo(() => markerStyle(item, selected, isChecked, isWished), [item, selected, isChecked, isWished]);
   const position = useMemo(() => latLngToVector3(item.lat, item.lng, MARKER_RADIUS), [item.lat, item.lng]);
   const quat = useMemo(() => surfaceQuaternion(position), [position]);
 
-  useFrame(({ clock }) => {
-    const pulse = 1 + Math.sin(clock.elapsedTime * 2.2 + item.lat) * 0.14;
+  // Bloom open progress driven in useFrame (not React state) to avoid a
+  // setState every frame. 1 = fully open (selected), 0.6 = half (hovered).
+  const openProgress = useRef(0);
+
+  useFrame(({ clock }, delta) => {
+    // Fire the one-shot petal burst on the false->true selected transition.
+    if (selected && !prevSelected.current) {
+      setBurstKey((k) => k + 1);
+    }
+    prevSelected.current = selected;
+
+    // Ease openProgress toward its target.
+    const openTarget = selected ? 1 : hovered ? 0.6 : 0;
+    openProgress.current = THREE.MathUtils.damp(openProgress.current, openTarget, 6, delta);
+
+    const pulse = reducedMotion ? 1 : 1 + Math.sin(clock.elapsedTime * 2.2 + item.lat) * 0.14;
     if (coreRef.current) coreRef.current.scale.setScalar((hovered || selected || style.featured ? 1.28 : 1) * pulse);
     if (ringRef.current) {
-      const ringPulse = 1 + Math.sin(clock.elapsedTime * 1.6 + item.lng) * 0.08;
+      const ringPulse = reducedMotion ? 1 : 1 + Math.sin(clock.elapsedTime * 1.6 + item.lng) * 0.08;
       ringRef.current.scale.setScalar((hovered || selected ? 1.32 : 1) * ringPulse);
     }
     // Checked markers get an extra slowly-pulsing halo; wished markers breathe.
+    // Reduced-motion: hold the halo at a static scale/opacity (no breathing).
     if (checkedRingRef.current) {
-      const haloPulse = 1 + Math.sin(clock.elapsedTime * 1.1 + item.lat) * 0.18;
-      checkedRingRef.current.scale.setScalar(haloPulse);
       const m = checkedRingRef.current.material as THREE.MeshBasicMaterial;
-      if (m) m.opacity = 0.28 + (Math.sin(clock.elapsedTime * 1.1 + item.lat) * 0.5 + 0.5) * 0.22;
+      if (reducedMotion) {
+        checkedRingRef.current.scale.setScalar(1);
+        if (m) m.opacity = 0.4;
+      } else {
+        const haloPulse = 1 + Math.sin(clock.elapsedTime * 1.1 + item.lat) * 0.18;
+        checkedRingRef.current.scale.setScalar(haloPulse);
+        if (m) m.opacity = 0.28 + (Math.sin(clock.elapsedTime * 1.1 + item.lat) * 0.5 + 0.5) * 0.22;
+      }
+    }
+
+    // Expanding "sonar" diffusion ring for featured/selected markers: grows
+    // outward and fades on a loop, drawing the eye to active points.
+    // Reduced-motion: hide it (a looping expanding ring is a strong
+    // vestibular trigger); the marker's own glow still marks the point.
+    if (diffuseRef.current) {
+      const m = diffuseRef.current.material as THREE.MeshBasicMaterial;
+      if (reducedMotion) {
+        if (m) m.opacity = 0;
+      } else {
+        const period = 2.5;
+        const phase = ((clock.elapsedTime + item.lat) % period) / period;
+        diffuseRef.current.scale.setScalar(1 + phase * 2.6);
+        if (m) m.opacity = (1 - phase) * 0.4 * frontOpacity;
+      }
+    }
+
+    // Bloom petals: fan out, rotate, and scale with openProgress. Hidden when
+    // ~closed so non-selected markers stay as plain glowing dots.
+    if (petalsRef.current) {
+      const op = openProgress.current;
+      petalsRef.current.visible = op > 0.02;
+      petalsRef.current.children.forEach((child, i) => {
+        const mesh = child as THREE.Mesh;
+        const angle = (i / 6) * Math.PI * 2;
+        const radius = 0.05 + op * 0.09;
+        mesh.position.set(Math.cos(angle) * radius, Math.sin(angle) * radius, 0.02);
+        mesh.rotation.z = angle + Math.PI / 2 + op * 0.4;
+        const s = (0.5 + op * 0.7) * 0.04;
+        mesh.scale.set(s, s, s);
+        const m = mesh.material as THREE.MeshBasicMaterial;
+        if (m) m.opacity = op * 0.85 * frontOpacity;
+      });
     }
 
     if (groupRef.current) {
@@ -546,12 +898,27 @@ function CityMarker({ item, selected, interactive, onHover, onSelect, isChecked,
         />
       </mesh>
 
+      {/* Expanding diffusion ring for featured/selected markers (sonar ping) */}
+      {(style.featured || selected) && (
+        <mesh ref={diffuseRef} position={[0, 0, 0.014]}>
+          <ringGeometry args={[style.ring, style.ring * 1.08, 48]} />
+          <meshBasicMaterial
+            color={selected ? style.bloomColor : style.color}
+            transparent
+            opacity={0}
+            side={THREE.DoubleSide}
+            blending={THREE.AdditiveBlending}
+            depthWrite={false}
+          />
+        </mesh>
+      )}
+
       {/* Halo for checked (gold) / wished (pink) markers */}
       {(isChecked || isWished) && (
         <mesh ref={checkedRingRef} position={[0, 0, 0.014]} scale={1}>
           <ringGeometry args={[style.ring * 1.5, style.ring * 1.8, 48]} />
           <meshBasicMaterial
-            color={isChecked ? '#d3b84f' : '#d46a87'}
+            color={isChecked ? '#5CEBFF' : '#F48FB1'}
             transparent
             opacity={0.4 * frontOpacity}
             side={THREE.DoubleSide}
@@ -560,6 +927,29 @@ function CityMarker({ item, selected, interactive, onHover, onSelect, isChecked,
           />
         </mesh>
       )}
+
+      {/* Bloom petals - 6 petals fanning out when hovered/selected.
+          Color is the country's bloom hue; visibility/scale driven by
+          openProgress in useFrame. Hidden while closed so idle markers stay
+          as plain glowing dots. */}
+      <group ref={petalsRef} visible={false}>
+        {Array.from({ length: 6 }, (_, i) => (
+          <mesh key={i} geometry={PETAL_GEOMETRY}>
+            <meshBasicMaterial
+              color={style.bloomColor}
+              transparent
+              opacity={0}
+              blending={THREE.AdditiveBlending}
+              depthWrite={false}
+              side={THREE.DoubleSide}
+            />
+          </mesh>
+        ))}
+      </group>
+
+      {/* One-shot petal burst on select - keyed so each select remounts it.
+          Skipped under reduced-motion (decorative, not essential). */}
+      {burstKey > 0 && selected && !reducedMotion && <PetalBurst key={burstKey} color={style.bloomColor} />}
     </group>
   );
 }
@@ -610,20 +1000,28 @@ function arcCurve(start: Location, end: Location) {
   return new THREE.QuadraticBezierCurve3(a, mid, b);
 }
 
-function GlobeArc({ start, end, color = '#66747c', offset = 0 }: { start: Location; end: Location; color?: string; offset?: number }) {
+function GlobeArc({ start, end, color = '#44E8FF', offset = 0 }: { start: Location; end: Location; color?: string; offset?: number }) {
   const meshRef = useRef<THREE.Mesh>(null);
   const signalRef = useRef<THREE.Mesh>(null);
   const curve = useMemo(() => arcCurve(start, end), [start, end]);
   const geometry = useMemo(() => new THREE.TubeGeometry(curve, 64, 0.0045, 6, false), [curve]);
+  const reducedMotion = useReducedMotion();
 
   useFrame(({ clock }) => {
     if (meshRef.current) {
       const material = meshRef.current.material as THREE.MeshBasicMaterial;
-      material.opacity = 0.11 + Math.sin(clock.elapsedTime * 1.25 + offset) * 0.035;
+      material.opacity = reducedMotion ? 0.12 : 0.11 + Math.sin(clock.elapsedTime * 1.25 + offset) * 0.035;
     }
     if (signalRef.current) {
-      const t = (clock.elapsedTime * 0.08 + offset) % 1;
-      signalRef.current.position.copy(curve.getPointAt(t));
+      // Reduced-motion: hide the traveling signal dot (a dot gliding along the
+      // arc is ambient motion). The static arc line remains.
+      if (reducedMotion) {
+        signalRef.current.visible = false;
+      } else {
+        signalRef.current.visible = true;
+        const t = (clock.elapsedTime * 0.08 + offset) % 1;
+        signalRef.current.position.copy(curve.getPointAt(t));
+      }
     }
   });
 
@@ -659,7 +1057,7 @@ function GlobeArcs() {
           key={`${route.start.id}-${route.end.id}`}
           start={route.start}
           end={route.end}
-          color={route.index % 2 === 0 ? '#66747c' : '#d8902f'}
+          color={route.index % 2 === 0 ? '#44E8FF' : '#F48FB1'}
           offset={route.index * 0.17}
         />
       ))}
@@ -667,12 +1065,37 @@ function GlobeArcs() {
   );
 }
 
-function CameraRig({ activeDecade = '2010' }: { activeDecade?: string }) {
+// Camera distance from the globe center when a city is focused. Closer than
+// the decade presets (~5.1) so the selected city fills more of the view.
+const FOCUS_DISTANCE = 3.9;
+
+// Story-flow phase ordering lives in @/utils/story-flow (shared with the
+// page). The globe gates its effects off it: the camera only flies once we
+// reach 'flying', and surface petals only spawn at 'petals'. 'breathing'/
+// 'blooming' leave the camera on the decade lerp so the bloom reads before
+// the fly begins.
+const phaseAtLeast = cityPhaseAtLeast;
+
+function CameraRig({
+  activeDecade = '2010',
+  focus,
+  cityPhase,
+}: {
+  activeDecade?: string;
+  focus?: { lat: number; lng: number } | null;
+  cityPhase?: CityPhase;
+}) {
   const { camera } = useThree();
+  const reducedMotion = useReducedMotion();
   const target = useMemo(() => new THREE.Vector3(...(DECADE_PRESETS[activeDecade] ?? DECADE_PRESETS['2010']).camera), [activeDecade]);
 
   useFrame(() => {
-    camera.position.lerp(target, 0.035);
+    // GlobeGroup owns the camera once the story reaches 'flying' (and a city
+    // is focused). Before that - breathing/blooming - we keep the decade lerp
+    // so the bloom reads on the static decade framing before the fly begins.
+    if (focus && phaseAtLeast(cityPhase, 'flying')) return;
+    // Reduced-motion: settle to the decade camera quickly, not a slow glide.
+    camera.position.lerp(target, reducedMotion ? 0.12 : 0.035);
     camera.lookAt(0.2, -0.02, 0);
     camera.updateProjectionMatrix();
   });
@@ -688,6 +1111,10 @@ function GlobeGroup({
   onSelect,
   checkedIds,
   wishedIds,
+  focus,
+  focusCountry,
+  bloomKey,
+  cityPhase,
 }: {
   selectedLocationId?: string;
   activeDecade?: string;
@@ -696,19 +1123,54 @@ function GlobeGroup({
   onSelect: (location: Location) => void;
   checkedIds?: Set<string>;
   wishedIds?: Set<string>;
+  focus?: { lat: number; lng: number } | null;
+  focusCountry?: string;
+  bloomKey: string;
+  cityPhase?: CityPhase;
 }) {
   const groupRef = useRef<THREE.Group>(null);
+  const { camera } = useThree();
+  const reducedMotion = useReducedMotion();
+  const flying = focus && phaseAtLeast(cityPhase, 'flying');
 
   useFrame((_, delta) => {
     const preset = DECADE_PRESETS[activeDecade] ?? DECADE_PRESETS['2010'];
-    if (!groupRef.current) return;
+    const g = groupRef.current;
+    if (!g) return;
 
     const targetPosition = _v1.set(...(explorerActive ? preset.explorerPosition : preset.landingPosition));
-    groupRef.current.position.lerp(targetPosition, 0.035);
-    groupRef.current.scale.lerp(_v2.setScalar(explorerActive ? preset.explorerScale : preset.landingScale), 0.035);
-    groupRef.current.rotation.x = THREE.MathUtils.lerp(groupRef.current.rotation.x, preset.rotation[0], 0.02);
-    groupRef.current.rotation.z = THREE.MathUtils.lerp(groupRef.current.rotation.z, preset.rotation[2], 0.02);
-    groupRef.current.rotation.y += delta * (explorerActive ? GLOBE_PRESET.autoRotateSpeed : GLOBE_PRESET.autoRotateSpeed * 0.45);
+    g.position.lerp(targetPosition, 0.035);
+    g.scale.lerp(_v2.setScalar(explorerActive ? preset.explorerScale : preset.landingScale), 0.035);
+    g.rotation.x = THREE.MathUtils.lerp(g.rotation.x, preset.rotation[0], 0.02);
+    g.rotation.z = THREE.MathUtils.lerp(g.rotation.z, preset.rotation[2], 0.02);
+    if (flying) {
+      // Pause autorotation and ease yaw back to the decade's base so the
+      // focused city settles into a stable, canonical framing.
+      g.rotation.y = THREE.MathUtils.lerp(g.rotation.y, preset.rotation[1], 0.04);
+    } else if (!reducedMotion) {
+      // Reduced-motion: stop the ambient autorotation (a slow spin is a
+      // common vestibular trigger). The decade framing still settles via
+      // the lerps above.
+      g.rotation.y += delta * (explorerActive ? GLOBE_PRESET.autoRotateSpeed : GLOBE_PRESET.autoRotateSpeed * 0.45);
+    }
+
+    // Fly the camera to the focused city, but only once the story reaches
+    // 'flying'. During 'blooming' the camera stays on the decade lerp so the
+    // flower opens on a static frame before the fly begins. The city's world
+    // position is computed from the group's LIVE transform (quaternion +
+    // scale + position) rather than a preset-derived guess, so the camera
+    // always points at the real city. Scratch vectors avoid per-frame allocs.
+    if (flying) {
+      const localPos = latLngToVector3(focus!.lat, focus!.lng, EARTH_RADIUS, _v1);
+      const cityWorld = localPos.applyQuaternion(g.quaternion).multiplyScalar(g.scale.x).add(g.position);
+      const normal = _v2.copy(cityWorld).sub(g.position).normalize();
+      const camTarget = _v3.copy(normal).multiplyScalar(FOCUS_DISTANCE).add(cityWorld);
+      // Reduced-motion: snap toward the city quickly (high lerp) instead of a
+      // slow drift, so the camera move is brief and direct, not a long glide.
+      camera.position.lerp(camTarget, reducedMotion ? 0.16 : 0.05);
+      camera.lookAt(cityWorld);
+      camera.updateProjectionMatrix();
+    }
   });
 
   return (
@@ -716,6 +1178,12 @@ function GlobeGroup({
       <EarthSphere />
       <CityMarkers selectedLocationId={selectedLocationId} interactive={explorerActive} onHover={onHover} onSelect={onSelect} checkedIds={checkedIds} wishedIds={wishedIds} />
       <GlobeArcs />
+      {/* Surface bloom on the focused city - only spawns at 'petals' so the
+          fly happens before the petals, matching the story beat order.
+          Skipped under reduced-motion (decorative burst, not essential). */}
+      {focus && focusCountry && bloomKey && phaseAtLeast(cityPhase, 'petals') && !reducedMotion && (
+        <CityPetalBurst key={bloomKey} lat={focus.lat} lng={focus.lng} color={bloomColorFor(focusCountry)} />
+      )}
     </group>
   );
 }
@@ -728,6 +1196,10 @@ export default function Globe3D({
   onCitySelect,
   checkedIds,
   wishedIds,
+  focusLat,
+  focusLng,
+  focusCountry,
+  cityPhase,
 }: {
   selectedLocationId?: string;
   activeDecade?: string;
@@ -736,9 +1208,28 @@ export default function Globe3D({
   onCitySelect: (location: Location) => void;
   checkedIds?: Set<string>;
   wishedIds?: Set<string>;
+  focusLat?: number;
+  focusLng?: number;
+  focusCountry?: string;
+  cityPhase?: CityPhase;
 }) {
   const handleHover = useCallback((location: Location | null) => onCityHover(location), [onCityHover]);
   const handleSelect = useCallback((location: Location) => onCitySelect(location), [onCitySelect]);
+
+  // Resolve the selected city's lat/lng into a focus target shared by
+  // CameraRig (which yields) and GlobeGroup (which flies to it). Memoized so
+  // the child components get a stable reference instead of a fresh object
+  // every render.
+  const focus = useMemo(
+    () => (focusLat != null && focusLng != null ? { lat: focusLat, lng: focusLng } : null),
+    [focusLat, focusLng],
+  );
+
+  // A string key derived from the focused city. Passing it as `key` to
+  // CityPetalBurst remounts (and thus replays) the bloom each time the focus
+  // moves to a different city; an empty string (no focus) leaves it unmounted.
+  // No state/effect needed - the prop change drives the remount directly.
+  const bloomKey = focus ? `${focus.lat.toFixed(3)},${focus.lng.toFixed(3)}` : '';
 
   // Detect WebGL support once on mount; render a static fallback if unavailable
   // so the page doesn't white-screen when <Canvas> would throw.
@@ -775,21 +1266,18 @@ export default function Globe3D({
     <div className="absolute inset-0 z-[0]">
       <Canvas
         camera={{ position: CAMERA_PRESET.position, fov: CAMERA_PRESET.fov }}
-        dpr={[1, 2]}
+        dpr={[1, 1.5]}
         gl={{ antialias: true, alpha: true, powerPreference: 'high-performance', toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.12 }}
         style={{ background: 'transparent' }}
         aria-label="3D 地球：陈奕迅歌词地标分布图，可拖拽旋转，点击亮起的城市标记查看详情"
       >
-        <color attach="background" args={['#01030a']} />
+        <color attach="background" args={['#050608']} />
         <Stars radius={160} depth={90} count={7500} factor={4.5} saturation={0} fade speed={0.08} />
+        <OrbitPetals />
 
         <ambientLight intensity={LIGHTING_PRESET.ambient} />
-        <directionalLight position={LIGHTING_PRESET.key.position} intensity={LIGHTING_PRESET.key.intensity} color={LIGHTING_PRESET.key.color} />
-        <pointLight position={LIGHTING_PRESET.rim.position} intensity={LIGHTING_PRESET.rim.intensity} color={LIGHTING_PRESET.rim.color} />
-        <pointLight position={LIGHTING_PRESET.warm.position} intensity={LIGHTING_PRESET.warm.intensity} color={LIGHTING_PRESET.warm.color} />
-        <pointLight position={LIGHTING_PRESET.atmosphere.position} intensity={LIGHTING_PRESET.atmosphere.intensity} color={LIGHTING_PRESET.atmosphere.color} />
 
-        <CameraRig activeDecade={activeDecade} />
+        <CameraRig activeDecade={activeDecade} focus={focus} cityPhase={cityPhase} />
         <GlobeGroup
           selectedLocationId={selectedLocationId}
           activeDecade={activeDecade}
@@ -798,10 +1286,14 @@ export default function Globe3D({
           onSelect={handleSelect}
           checkedIds={checkedIds}
           wishedIds={wishedIds}
+          focus={focus}
+          focusCountry={focusCountry}
+          bloomKey={bloomKey}
+          cityPhase={cityPhase}
         />
 
         <OrbitControls
-          enabled={explorerActive}
+          enabled={explorerActive && !phaseAtLeast(cityPhase, 'flying')}
           enablePan={false}
           enableZoom
           minDistance={3.3}
@@ -814,10 +1306,10 @@ export default function Globe3D({
 
         <EffectComposer>
           <Bloom
-            intensity={0.78}
-            luminanceThreshold={0.55}
+            intensity={0.9}
+            luminanceThreshold={0.6}
             luminanceSmoothing={0.6}
-            mipmapBlur
+            mipmapBlur={false}
           />
         </EffectComposer>
       </Canvas>

@@ -2,7 +2,7 @@
 
 import { useMemo, useSyncExternalStore } from 'react';
 
-const PETAL_COLORS = ['#d46a87', '#b94339', '#d8902f', '#d3b84f', '#8e6aa8', '#eee7d9'];
+const PETAL_COLORS = ['#F48FB1', '#8E6EFF', '#FF835A', '#44E8FF', '#5CEBFF', '#f7f7f7'];
 
 function seededRandom(seed: number) {
   const x = Math.sin(seed) * 10000;

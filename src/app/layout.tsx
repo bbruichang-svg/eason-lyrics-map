@@ -1,9 +1,35 @@
 import type { Metadata } from 'next';
+import { Orbitron, Inter, Oxanium, Cormorant_Garamond } from 'next/font/google';
 import './globals.css';
+
+// Self-hosted via next/font (zero CLS, no Google Fonts network at runtime).
+// Each exposes a CSS variable consumed by globals.css. CJK falls back to
+// system fonts (PingFang SC / Noto Sans SC) - these latin-only families
+// aren't loaded for Chinese to keep the bundle small.
+const orbitron = Orbitron({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700', '800', '900'],
+  variable: '--font-orbitron',
+  display: 'swap',
+});
+const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
+const oxanium = Oxanium({
+  subsets: ['latin'],
+  weight: ['500', '600', '700'],
+  variable: '--font-oxanium',
+  display: 'swap',
+});
+const cormorant = Cormorant_Garamond({
+  subsets: ['latin'],
+  weight: ['500', '600'],
+  style: ['italic'],
+  variable: '--font-cormorant',
+  display: 'swap',
+});
 
 export const metadata: Metadata = {
   title: 'Eason歌词足迹打卡地图',
-  description: '陈奕迅歌迷专属全球歌词地标互动地图 — 实地GPS打卡/云打卡点亮足迹，留存城市听歌故事',
+  description: '陈奕迅歌迷专属全球歌词地标互动地图 - 实地GPS打卡/云打卡点亮足迹，留存城市听歌故事',
   keywords: ['陈奕迅', 'Eason', '歌词地图', '打卡', '歌迷', '足迹地图'],
   openGraph: {
     title: 'Eason歌词足迹打卡地图',
@@ -18,7 +44,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="zh-CN" className="h-full">
+    <html lang="zh-CN" className={`${orbitron.variable} ${inter.variable} ${oxanium.variable} ${cormorant.variable} h-full`}>
       <body className="min-h-full antialiased">{children}</body>
     </html>
   );
