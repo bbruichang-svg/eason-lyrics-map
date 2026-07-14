@@ -113,6 +113,10 @@ export function GlobeGroup({
       // Reduced-motion: snap toward the city quickly (high lerp) instead of a
       // slow drift, so the camera move is brief and direct, not a long glide.
       camera.position.lerp(camTarget, reducedMotion ? 0.16 : 0.05);
+      // Snap to rest once close enough, so the camera has a definite "arrived"
+      // beat instead of asymptotically drifting forever - the lerp above never
+      // truly reaches the target. Gives the story flow a settled endpoint.
+      if (camera.position.distanceTo(camTarget) < 0.015) camera.position.copy(camTarget);
       camera.lookAt(cityWorld);
       camera.updateProjectionMatrix();
     }

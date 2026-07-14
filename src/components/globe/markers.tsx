@@ -127,6 +127,8 @@ function CityMarker({ item, selected, interactive, onHover, onSelect, isChecked,
   const groupRef = useRef<THREE.Group>(null);
   const coreRef = useRef<THREE.Mesh>(null);
   const ringRef = useRef<THREE.Mesh>(null);
+  const outerRingRef = useRef<THREE.Mesh>(null);
+  const coreGlowRef = useRef<THREE.Mesh>(null);
   const checkedRingRef = useRef<THREE.Mesh>(null);
   const diffuseRef = useRef<THREE.Mesh>(null);
   const petalsRef = useRef<THREE.Group>(null);
@@ -146,11 +148,19 @@ function CityMarker({ item, selected, interactive, onHover, onSelect, isChecked,
   // whole). The selected city is always exempt - you're looking at it.
   // Uses the representative's kind (same source as bloomColor).
   const dimmed = !!activeGenre && !selected && getMusicKind(item.representative) !== activeGenre;
+  // dimOpacity is the instant value (used for the JSX initial opacity so the
+  // first painted frame is already correct). dimProgress is the damped
+  // animated value (driven in useFrame) so toggling a genre fades markers
+  // instead of snapping. dimFactor = the animated multiplier applied to every
+  // per-frame opacity write below.
   const dimOpacity = dimmed ? 0.22 : 1;
 
   // Bloom open progress driven in useFrame (not React state) to avoid a
   // setState every frame. 1 = fully open (selected), 0.6 = half (hovered).
   const openProgress = useRef(0);
+  // Animated dim amount (0 = full-bright, 1 = dimmed). Initialized to the
+  // current dimmed state so there's no flash on mount.
+  const dimProgress = useRef(dimmed ? 1 : 0);
 
   useFrame(({ clock }, delta) => {
     // Fire the one-shot petal burst on the false->true selected transition.
@@ -164,24 +174,44 @@ function CityMarker({ item, selected, interactive, onHover, onSelect, isChecked,
     const openTarget = dimmed ? 0 : selected ? 1 : hovered ? 0.6 : 0;
     openProgress.current = THREE.MathUtils.damp(openProgress.current, openTarget, 6, delta);
 
+    // Animated dim: damp toward the dimmed target so toggling a genre fades
+    // markers in/out instead of snapping. dimFactor multiplies every opacity
+    // below (1 = full-bright, 0.22 = dimmed constellation).
+    dimProgress.current = THREE.MathUtils.damp(dimProgress.current, dimmed ? 1 : 0, 6, delta);
+    const dimFactor = THREE.MathUtils.lerp(1, 0.22, dimProgress.current);
+
     const pulse = reducedMotion ? 1 : 1 + Math.sin(clock.elapsedTime * 2.2 + item.lat) * 0.14;
-    if (coreRef.current) coreRef.current.scale.setScalar((hovered || selected || style.featured ? 1.28 : 1) * pulse);
+    if (coreRef.current) {
+      coreRef.current.scale.setScalar((hovered || selected || style.featured ? 1.28 : 1) * pulse);
+      const m = coreRef.current.material as THREE.MeshBasicMaterial;
+      if (m) m.opacity = (hovered || selected ? 1 : style.opacity) * frontOpacity * dimFactor;
+    }
     if (ringRef.current) {
       const ringPulse = reducedMotion ? 1 : 1 + Math.sin(clock.elapsedTime * 1.6 + item.lng) * 0.08;
       ringRef.current.scale.setScalar((hovered || selected ? 1.32 : 1) * ringPulse);
+      const m = ringRef.current.material as THREE.MeshBasicMaterial;
+      if (m) m.opacity = (hovered || selected ? 0.56 : style.featured ? 0.3 : 0.14) * frontOpacity * dimFactor;
+    }
+    if (outerRingRef.current) {
+      const m = outerRingRef.current.material as THREE.MeshBasicMaterial;
+      if (m) m.opacity = (selected ? 0.28 : 0.12) * frontOpacity * dimFactor;
+    }
+    if (coreGlowRef.current) {
+      const m = coreGlowRef.current.material as THREE.MeshBasicMaterial;
+      if (m) m.opacity = (hovered || selected ? 0.22 : style.featured ? 0.11 : 0.05) * frontOpacity * dimFactor;
     }
     // Checked markers get an extra slowly-pulsing halo; wished markers breathe.
     // Reduced-motion: hold the halo at a static scale/opacity (no breathing).
-    // Dimmed (genre-filtered out): fade the halo with the marker.
+    // Dimmed (genre-filtered out): fade the halo with the marker (dimFactor).
     if (checkedRingRef.current) {
       const m = checkedRingRef.current.material as THREE.MeshBasicMaterial;
       if (reducedMotion) {
         checkedRingRef.current.scale.setScalar(1);
-        if (m) m.opacity = 0.4 * dimOpacity;
+        if (m) m.opacity = 0.4 * dimFactor;
       } else {
         const haloPulse = 1 + Math.sin(clock.elapsedTime * 1.1 + item.lat) * 0.18;
         checkedRingRef.current.scale.setScalar(haloPulse);
-        if (m) m.opacity = (0.28 + (Math.sin(clock.elapsedTime * 1.1 + item.lat) * 0.5 + 0.5) * 0.22) * dimOpacity;
+        if (m) m.opacity = (0.28 + (Math.sin(clock.elapsedTime * 1.1 + item.lat) * 0.5 + 0.5) * 0.22) * dimFactor;
       }
     }
 
@@ -189,10 +219,11 @@ function CityMarker({ item, selected, interactive, onHover, onSelect, isChecked,
     // outward and fades on a loop, drawing the eye to active points.
     // Reduced-motion: hide it (a looping expanding ring is a strong
     // vestibular trigger); the marker's own glow still marks the point.
-    // Dimmed (genre-filtered out): no sonar ping - filtered markers stay quiet.
+    // Dimmed: fade out with (1 - dimProgress) so it dies smoothly as the
+    // marker dims, rather than snapping off.
     if (diffuseRef.current) {
       const m = diffuseRef.current.material as THREE.MeshBasicMaterial;
-      if (reducedMotion || dimmed) {
+      if (reducedMotion) {
         if (m) m.opacity = 0;
       } else {
         const period = 2.5;
@@ -200,7 +231,7 @@ function CityMarker({ item, selected, interactive, onHover, onSelect, isChecked,
         // Smaller expansion range + lower peak opacity so the sonar ring
         // reads as a subtle pulse at the point, not a wide halo sweeping out.
         diffuseRef.current.scale.setScalar(1 + phase * 1.2);
-        if (m) m.opacity = (1 - phase) * 0.25 * frontOpacity;
+        if (m) m.opacity = (1 - phase) * 0.25 * frontOpacity * (1 - dimProgress.current);
       }
     }
 
@@ -271,7 +302,7 @@ function CityMarker({ item, selected, interactive, onHover, onSelect, isChecked,
       </mesh>
 
       {(style.featured || item.cluster || selected) && (
-        <mesh scale={1.45}>
+        <mesh ref={outerRingRef} scale={1.45}>
           <ringGeometry args={[style.ring * 1.06, style.ring * 1.22, 52]} />
           <meshBasicMaterial
             color={style.color}
@@ -289,7 +320,7 @@ function CityMarker({ item, selected, interactive, onHover, onSelect, isChecked,
         <meshBasicMaterial color={style.color} transparent opacity={activeOpacity} blending={THREE.AdditiveBlending} />
       </mesh>
 
-      <mesh position={[0, 0, 0.014]} scale={hovered || selected ? 4.0 : style.featured ? 2.9 : 2.0}>
+      <mesh ref={coreGlowRef} position={[0, 0, 0.014]} scale={hovered || selected ? 4.0 : style.featured ? 2.9 : 2.0}>
         <sphereGeometry args={[style.core, 18, 18]} />
         <meshBasicMaterial
           color={style.color}
