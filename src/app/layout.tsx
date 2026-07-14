@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Orbitron, Inter, Oxanium, Cormorant_Garamond } from 'next/font/google';
 import './globals.css';
 
@@ -31,11 +31,26 @@ export const metadata: Metadata = {
   title: 'Eason歌词足迹打卡地图',
   description: '陈奕迅歌迷专属全球歌词地标互动地图 - 实地GPS打卡/云打卡点亮足迹，留存城市听歌故事',
   keywords: ['陈奕迅', 'Eason', '歌词地图', '打卡', '歌迷', '足迹地图'],
+  manifest: '/manifest.webmanifest',
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'black-translucent',
+    title: 'Eason Map',
+  },
   openGraph: {
     title: 'Eason歌词足迹打卡地图',
     description: '点亮你的Eason足迹，收藏城市的听歌故事',
     type: 'website',
   },
+};
+
+// themeColor + viewport-fit cover live here (Next 14+ moved them out of
+// metadata into the Viewport export). cover handles notched displays.
+export const viewport: Viewport = {
+  themeColor: '#050608',
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
 };
 
 export default function RootLayout({
