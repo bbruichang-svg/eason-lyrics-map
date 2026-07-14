@@ -15,7 +15,7 @@ import {
   PHASE_PETALS_MS,
   type CityPhase,
 } from '@/utils/story-flow';
-import { MUSIC_KINDS } from '@/utils/music-kind';
+import { MUSIC_KINDS, type MusicKind } from '@/utils/music-kind';
 
 // Lazy-load the 3D globe so three.js (~600KB) is split into its own chunk
 // and doesn't block first paint / LCP. Shows a CSS placeholder while loading.
@@ -23,8 +23,6 @@ const Globe3D = dynamic(() => import('@/components/Globe3D'), {
   ssr: false,
   loading: () => <div className="globe-placeholder" aria-hidden="true" />,
 });
-
-const GENRES = MUSIC_KINDS.map((k) => [k.label, k.color] as const);
 
 const DECADES = [
   { key: '1980', label: '1980', title: "1980s", status: 'Analog echoes entering the atlas', illumination: 34, accent: 'var(--eason-local-color)' },
@@ -45,12 +43,14 @@ function ExplorerGlobe({
   explorerActive,
   onCitySelect,
   cityPhase,
+  activeGenre,
 }: {
   selectedLocation?: Location | null;
   activeDecade: DecadeKey;
   explorerActive: boolean;
   onCitySelect: (location: Location) => void;
   cityPhase: CityPhase;
+  activeGenre: MusicKind | null;
 }) {
   const { checkins } = useCheckins();
   const { wishlist } = useWishlist();
@@ -71,6 +71,7 @@ function ExplorerGlobe({
       focusCountry={selectedLocation?.country}
       focusLocation={selectedLocation}
       cityPhase={cityPhase}
+      activeGenre={activeGenre}
     />
   );
 }
@@ -80,6 +81,9 @@ export default function HomePage() {
   const [activeDecade, setActiveDecade] = useState<DecadeKey>('2010');
   const [selectedLocation, setSelectedLocation] = useState<Location | null>(null);
   const [cityPhase, setCityPhase] = useState<CityPhase>('breathing');
+  // Active music-kind filter from the GENRES legend (null = no filter). Click
+  // a genre to isolate its markers; click again to clear.
+  const [activeGenre, setActiveGenre] = useState<MusicKind | null>(null);
   const explorerActive = mode === 'explorer';
   const decade = DECADES.find((item) => item.key === activeDecade) ?? DECADES[3];
 
@@ -157,6 +161,7 @@ export default function HomePage() {
           activeDecade={activeDecade}
           explorerActive={explorerActive}
           cityPhase={cityPhase}
+          activeGenre={activeGenre}
           onCitySelect={(location) => {
             setMode('explorer');
             setSelectedLocation(location);
@@ -304,12 +309,30 @@ export default function HomePage() {
                   </button>
                 </div>
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[10px] uppercase tracking-[0.2em] text-slate-500 md:gap-x-5 md:text-xs md:tracking-[0.24em]">
-                  {GENRES.map(([label, color]) => (
-                    <span key={label} className="flex items-center gap-1.5">
-                      <span className="h-1.5 w-1.5 rounded-full" style={{ background: color, boxShadow: `0 0 8px ${color}` }} />
-                      {label}
-                    </span>
-                  ))}
+                  {MUSIC_KINDS.map((kind) => {
+                    const isActive = activeGenre === kind.key;
+                    return (
+                      <button
+                        key={kind.key}
+                        type="button"
+                        onClick={() => setActiveGenre(isActive ? null : kind.key)}
+                        aria-pressed={isActive}
+                        title={isActive ? `仅显示 ${kind.label} 城市（再次点击清除）` : `仅显示 ${kind.label} 城市`}
+                        className="pointer-events-auto flex items-center gap-1.5 transition opacity-60 hover:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--lyric-color)]"
+                        style={isActive ? { opacity: 1 } : undefined}
+                      >
+                        <span
+                          className="h-1.5 w-1.5 rounded-full transition"
+                          style={{
+                            background: kind.color,
+                            boxShadow: isActive ? `0 0 12px ${kind.color}, 0 0 4px ${kind.color}` : `0 0 8px ${kind.color}`,
+                            transform: isActive ? 'scale(1.5)' : undefined,
+                          }}
+                        />
+                        <span style={isActive ? { color: 'var(--text-primary)' } : undefined}>{kind.label}</span>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 

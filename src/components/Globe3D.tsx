@@ -7,7 +7,7 @@ import { EffectComposer, Bloom } from '@react-three/postprocessing';
 import * as THREE from 'three';
 import { LOCATIONS, type Location } from '@/data/locations';
 import { cityPhaseAtLeast, type CityPhase } from '@/utils/story-flow';
-import { musicKindHex, siblingCities } from '@/utils/music-kind';
+import { musicKindHex, siblingCities, getMusicKind, type MusicKind } from '@/utils/music-kind';
 
 const EARTH_RADIUS = 2;
 const MARKER_RADIUS = 2.047;
@@ -497,6 +497,7 @@ interface CityMarkerProps {
   onSelect: (location: Location) => void;
   isChecked: boolean;
   isWished: boolean;
+  activeGenre?: MusicKind | null;
 }
 
 // A teardrop/petal shape (pointed at the base, rounded at the tip) shared by
@@ -514,6 +515,13 @@ PETAL_GEOMETRY.center();
 // One-shot petal burst fired when a city becomes selected: petals fly
 // outward from the marker, decelerate, and fade. Unmounts itself after the
 // animation completes so it isn't a standing per-frame cost.
+//
+// Petal trails: each petal leaves a short fading tail behind it as it flies
+// outward - a combined Points object (one draw call) holds count*PETAL_TRAIL
+// sprites. Each petal owns a contiguous slice; per-frame we shift its position
+// history down and write the slice with a fade that tracks both trail age
+// and the petal's own life (so the trail dies with the petal).
+const PETAL_TRAIL = 6;
 function PetalBurst({ color, count = 9 }: { color: string; count?: number }) {
   const groupRef = useRef<THREE.Group>(null);
   // Compute burst directions once on mount (not per render). useState's
@@ -535,47 +543,104 @@ function PetalBurst({ color, count = 9 }: { color: string; count?: number }) {
   );
   const elapsed = useRef(0);
   const done = useRef(false);
+  const baseColor = useMemo(() => new THREE.Color(color), [color]);
+  // Per-petal position history (ring of recent xyz). Initialized to origin so
+  // the trail starts collapsed at the marker, not flying in from nowhere.
+  const hist = useMemo(
+    () => Array.from({ length: count }, () => new Float32Array(PETAL_TRAIL * 3)),
+    [count],
+  );
+  const trailGeo = useMemo(() => {
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(count * PETAL_TRAIL * 3), 3));
+    geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(count * PETAL_TRAIL * 3), 3));
+    return geo;
+  }, [count]);
+  const trailRef = useRef<THREE.Points>(null);
 
   useFrame((_, delta) => {
     if (!groupRef.current || done.current) return;
     elapsed.current += delta;
     const t = elapsed.current;
     const DURATION = 1.2;
+    const lifeProgress = Math.min(t / DURATION, 1);
+    // Read the trail geometry back from the points ref rather than closing
+    // over the useMemo value - mutating a useMemo result in useFrame trips
+    // the react-hooks/immutability lint rule. The ref path is the R3F idiom.
+    const pts = trailRef.current;
+    const posAttr = pts?.geometry.getAttribute('position') as THREE.BufferAttribute | undefined;
+    const colAttr = pts?.geometry.getAttribute('color') as THREE.BufferAttribute | undefined;
+
     groupRef.current.children.forEach((child, i) => {
       const mesh = child as THREE.Mesh;
       const p = petals[i];
       if (!p) return;
       // Ease-out: distance grows fast then slows (drag).
       const dist = p.speed * (1 - Math.exp(-t * 3)) * 6;
-      mesh.position.set(Math.cos(p.angle) * dist, Math.sin(p.angle) * dist, 0.01);
+      const px = Math.cos(p.angle) * dist;
+      const py = Math.sin(p.angle) * dist;
+      mesh.position.set(px, py, 0.01);
       mesh.rotation.z = p.rot + p.rotSpeed * t;
-      const lifeProgress = Math.min(t / DURATION, 1);
       const m = mesh.material as THREE.MeshBasicMaterial;
       if (m) m.opacity = (1 - lifeProgress) * 0.9;
       mesh.scale.setScalar(p.scale * (1 - lifeProgress * 0.3));
+
+      // Shift this petal's history down one slot (drop the oldest) and insert
+      // the new position at the head, then write the slice with a fade that
+      // tracks trail-age and the petal's remaining life.
+      const h = hist[i];
+      h.copyWithin(3, 0, (PETAL_TRAIL - 1) * 3);
+      h[0] = px; h[1] = py; h[2] = 0.01;
+      if (posAttr && colAttr) {
+        const base = i * PETAL_TRAIL;
+        for (let j = 0; j < PETAL_TRAIL; j++) {
+          posAttr.setXYZ(base + j, h[j * 3], h[j * 3 + 1], h[j * 3 + 2]);
+          const fade = (1 - j / (PETAL_TRAIL - 1)) * (1 - lifeProgress) * 0.7;
+          colAttr.setXYZ(base + j, baseColor.r * fade, baseColor.g * fade, baseColor.b * fade);
+        }
+      }
     });
+    if (posAttr) posAttr.needsUpdate = true;
+    if (colAttr) colAttr.needsUpdate = true;
+
     if (t >= DURATION) {
       done.current = true;
-      // Hide the group; parent unmounts via state on next render.
+      // Hide the petals + trail; parent unmounts via state on next render.
       groupRef.current.visible = false;
+      if (trailRef.current) trailRef.current.visible = false;
     }
   });
 
   return (
-    <group ref={groupRef}>
-      {petals.map((p, i) => (
-        <mesh key={i} geometry={PETAL_GEOMETRY}>
-          <meshBasicMaterial
-            color={color}
-            transparent
-            opacity={0.9}
-            blending={THREE.AdditiveBlending}
-            depthWrite={false}
-            side={THREE.DoubleSide}
-          />
-        </mesh>
+    <>
+      {/* Combined petal trails (one draw call). Sibling of the petal group so
+          the group's children stay petal-meshes only (forEach index aligns to
+          the petals array). Same local space as the petals. */}
+      <points ref={trailRef} geometry={trailGeo}>
+        <pointsMaterial
+          size={0.011}
+          sizeAttenuation
+          vertexColors
+          transparent
+          blending={THREE.AdditiveBlending}
+          depthWrite={false}
+        />
+      </points>
+      <group ref={groupRef}>
+        {petals.map((p, i) => (
+          <mesh key={i} geometry={PETAL_GEOMETRY}>
+            <meshBasicMaterial
+              color={color}
+              transparent
+              opacity={0.9}
+              blending={THREE.AdditiveBlending}
+              depthWrite={false}
+              side={THREE.DoubleSide}
+            />
+          </mesh>
       ))}
-    </group>
+      </group>
+    </>
   );
 }
 
@@ -729,7 +794,7 @@ function OrbitPetals() {
   );
 }
 
-function CityMarker({ item, selected, interactive, onHover, onSelect, isChecked, isWished }: CityMarkerProps) {
+function CityMarker({ item, selected, interactive, onHover, onSelect, isChecked, isWished, activeGenre }: CityMarkerProps) {
   const groupRef = useRef<THREE.Group>(null);
   const coreRef = useRef<THREE.Mesh>(null);
   const ringRef = useRef<THREE.Mesh>(null);
@@ -747,6 +812,13 @@ function CityMarker({ item, selected, interactive, onHover, onSelect, isChecked,
   const position = useMemo(() => latLngToVector3(item.lat, item.lng, MARKER_RADIUS), [item.lat, item.lng]);
   const quat = useMemo(() => surfaceQuaternion(position), [position]);
 
+  // Genre filter: when a genre is active, markers whose kind doesn't match
+  // dim to a faint constellation (kept visible so the map still reads as a
+  // whole). The selected city is always exempt - you're looking at it.
+  // Uses the representative's kind (same source as bloomColor).
+  const dimmed = !!activeGenre && !selected && getMusicKind(item.representative) !== activeGenre;
+  const dimOpacity = dimmed ? 0.22 : 1;
+
   // Bloom open progress driven in useFrame (not React state) to avoid a
   // setState every frame. 1 = fully open (selected), 0.6 = half (hovered).
   const openProgress = useRef(0);
@@ -758,8 +830,9 @@ function CityMarker({ item, selected, interactive, onHover, onSelect, isChecked,
     }
     prevSelected.current = selected;
 
-    // Ease openProgress toward its target.
-    const openTarget = selected ? 1 : hovered ? 0.6 : 0;
+    // Ease openProgress toward its target. Dimmed (genre-filtered-out) markers
+    // force closed so their flower doesn't bloom while out of filter.
+    const openTarget = dimmed ? 0 : selected ? 1 : hovered ? 0.6 : 0;
     openProgress.current = THREE.MathUtils.damp(openProgress.current, openTarget, 6, delta);
 
     const pulse = reducedMotion ? 1 : 1 + Math.sin(clock.elapsedTime * 2.2 + item.lat) * 0.14;
@@ -770,15 +843,16 @@ function CityMarker({ item, selected, interactive, onHover, onSelect, isChecked,
     }
     // Checked markers get an extra slowly-pulsing halo; wished markers breathe.
     // Reduced-motion: hold the halo at a static scale/opacity (no breathing).
+    // Dimmed (genre-filtered out): fade the halo with the marker.
     if (checkedRingRef.current) {
       const m = checkedRingRef.current.material as THREE.MeshBasicMaterial;
       if (reducedMotion) {
         checkedRingRef.current.scale.setScalar(1);
-        if (m) m.opacity = 0.4;
+        if (m) m.opacity = 0.4 * dimOpacity;
       } else {
         const haloPulse = 1 + Math.sin(clock.elapsedTime * 1.1 + item.lat) * 0.18;
         checkedRingRef.current.scale.setScalar(haloPulse);
-        if (m) m.opacity = 0.28 + (Math.sin(clock.elapsedTime * 1.1 + item.lat) * 0.5 + 0.5) * 0.22;
+        if (m) m.opacity = (0.28 + (Math.sin(clock.elapsedTime * 1.1 + item.lat) * 0.5 + 0.5) * 0.22) * dimOpacity;
       }
     }
 
@@ -786,15 +860,18 @@ function CityMarker({ item, selected, interactive, onHover, onSelect, isChecked,
     // outward and fades on a loop, drawing the eye to active points.
     // Reduced-motion: hide it (a looping expanding ring is a strong
     // vestibular trigger); the marker's own glow still marks the point.
+    // Dimmed (genre-filtered out): no sonar ping - filtered markers stay quiet.
     if (diffuseRef.current) {
       const m = diffuseRef.current.material as THREE.MeshBasicMaterial;
-      if (reducedMotion) {
+      if (reducedMotion || dimmed) {
         if (m) m.opacity = 0;
       } else {
         const period = 2.5;
         const phase = ((clock.elapsedTime + item.lat) % period) / period;
-        diffuseRef.current.scale.setScalar(1 + phase * 2.6);
-        if (m) m.opacity = (1 - phase) * 0.4 * frontOpacity;
+        // Smaller expansion range + lower peak opacity so the sonar ring
+        // reads as a subtle pulse at the point, not a wide halo sweeping out.
+        diffuseRef.current.scale.setScalar(1 + phase * 1.2);
+        if (m) m.opacity = (1 - phase) * 0.25 * frontOpacity;
       }
     }
 
@@ -828,7 +905,7 @@ function CityMarker({ item, selected, interactive, onHover, onSelect, isChecked,
     }
   });
 
-  const activeOpacity = frontOpacity * (hovered || selected ? 1 : style.opacity);
+  const activeOpacity = frontOpacity * (hovered || selected ? 1 : style.opacity) * dimOpacity;
 
   return (
     <group
@@ -857,7 +934,7 @@ function CityMarker({ item, selected, interactive, onHover, onSelect, isChecked,
         <meshBasicMaterial
           color={style.color}
           transparent
-          opacity={(hovered || selected ? 0.56 : style.featured ? 0.3 : 0.14) * frontOpacity}
+          opacity={(hovered || selected ? 0.56 : style.featured ? 0.3 : 0.14) * frontOpacity * dimOpacity}
           side={THREE.DoubleSide}
           blending={THREE.AdditiveBlending}
           depthWrite={false}
@@ -870,7 +947,7 @@ function CityMarker({ item, selected, interactive, onHover, onSelect, isChecked,
           <meshBasicMaterial
             color={style.color}
             transparent
-            opacity={(selected ? 0.28 : 0.12) * frontOpacity}
+            opacity={(selected ? 0.28 : 0.12) * frontOpacity * dimOpacity}
             side={THREE.DoubleSide}
             blending={THREE.AdditiveBlending}
             depthWrite={false}
@@ -883,12 +960,12 @@ function CityMarker({ item, selected, interactive, onHover, onSelect, isChecked,
         <meshBasicMaterial color={style.color} transparent opacity={activeOpacity} blending={THREE.AdditiveBlending} />
       </mesh>
 
-      <mesh position={[0, 0, 0.014]} scale={hovered || selected ? 5.4 : style.featured ? 3.8 : 2.7}>
+      <mesh position={[0, 0, 0.014]} scale={hovered || selected ? 4.0 : style.featured ? 2.9 : 2.0}>
         <sphereGeometry args={[style.core, 18, 18]} />
         <meshBasicMaterial
           color={style.color}
           transparent
-          opacity={(hovered || selected ? 0.24 : style.featured ? 0.12 : 0.055) * frontOpacity}
+          opacity={(hovered || selected ? 0.22 : style.featured ? 0.11 : 0.05) * frontOpacity * dimOpacity}
           blending={THREE.AdditiveBlending}
           depthWrite={false}
         />
@@ -957,6 +1034,7 @@ function CityMarkers({
   onSelect,
   checkedIds,
   wishedIds,
+  activeGenre,
 }: {
   selectedLocationId?: string;
   interactive: boolean;
@@ -964,6 +1042,7 @@ function CityMarkers({
   onSelect: (location: Location) => void;
   checkedIds?: Set<string>;
   wishedIds?: Set<string>;
+  activeGenre?: MusicKind | null;
 }) {
   const markers = useMemo(() => clusterLocations(LOCATIONS), []);
   return (
@@ -982,6 +1061,7 @@ function CityMarkers({
             onSelect={onSelect}
             isChecked={isChecked}
             isWished={isWished}
+            activeGenre={activeGenre}
           />
         );
       })}
@@ -1067,21 +1147,38 @@ function GlobeArcs() {
 // language of the Fear-and-Dreams poster instead of importing a literal moth.
 // Wings stay camera-facing (additive glowing blob) - no per-frame orientation,
 // which also avoids a Vector3 clone in the hot path.
+//
+// Comet trail: N point sprites sampled along the arc BEHIND the butterfly,
+// fading to black (invisible under additive blending). Points (not a Line)
+// because WebGL linewidth is effectively 1px - a line trail would be too
+// faint to read; point sprites have a real on-screen size. One draw call.
+const TRAIL_POINTS = 14;
+const _trailV = new THREE.Vector3();
 function ButterflyArc({ start, end, color, reducedMotion }: { start: Location; end: Location; color: string; reducedMotion: boolean }) {
   const curve = useMemo(() => arcCurve(start, end), [start, end]);
   const tubeGeo = useMemo(() => new THREE.TubeGeometry(curve, 48, 0.003, 6, false), [curve]);
   const groupRef = useRef<THREE.Group>(null);
   const leftWingRef = useRef<THREE.Mesh>(null);
   const rightWingRef = useRef<THREE.Mesh>(null);
+  const trailRef = useRef<THREE.Points>(null);
   // Cache the static midpoint position so reduced-motion doesn't sample the
   // curve every frame.
   const midPoint = useMemo(() => curve.getPointAt(0.5), [curve]);
+  const baseColor = useMemo(() => new THREE.Color(color), [color]);
+  // Trail geometry: positions + per-vertex colors, updated each frame.
+  const trailGeo = useMemo(() => {
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(TRAIL_POINTS * 3), 3));
+    geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(TRAIL_POINTS * 3), 3));
+    return geo;
+  }, []);
 
   useFrame(({ clock }) => {
     const g = groupRef.current;
     if (!g) return;
     if (reducedMotion) {
       g.position.copy(midPoint);
+      if (trailRef.current) trailRef.current.visible = false;
       return;
     }
     const t = (clock.elapsedTime * 0.12) % 1;
@@ -1090,6 +1187,26 @@ function ButterflyArc({ start, end, color, reducedMotion }: { start: Location; e
     const flap = Math.sin(clock.elapsedTime * 12) * 0.5;
     if (leftWingRef.current) leftWingRef.current.rotation.y = flap;
     if (rightWingRef.current) rightWingRef.current.rotation.y = -flap;
+
+    // Comet trail: sample the arc back from the butterfly, fading out.
+    // Read the geometry from the points ref (not the useMemo value) so the
+    // react-hooks/immutability rule doesn't flag mutating a memo result.
+    const pts = trailRef.current;
+    if (!pts) return;
+    const posAttr = pts.geometry.getAttribute('position') as THREE.BufferAttribute;
+    const colAttr = pts.geometry.getAttribute('color') as THREE.BufferAttribute;
+    const step = 0.035;
+    for (let i = 0; i < TRAIL_POINTS; i++) {
+      const tt = Math.max(0, t - i * step);
+      const p = curve.getPointAt(tt, _trailV);
+      posAttr.setXYZ(i, p.x, p.y, p.z);
+      // Fade from bright (at butterfly, i=0) to 0 (tail end). Additive
+      // blending makes the black tail invisible.
+      const fade = (1 - i / (TRAIL_POINTS - 1)) * 0.85;
+      colAttr.setXYZ(i, baseColor.r * fade, baseColor.g * fade, baseColor.b * fade);
+    }
+    posAttr.needsUpdate = true;
+    colAttr.needsUpdate = true;
   });
 
   return (
@@ -1098,6 +1215,17 @@ function ButterflyArc({ start, end, color, reducedMotion }: { start: Location; e
       <mesh geometry={tubeGeo}>
         <meshBasicMaterial color={color} transparent opacity={0.15} blending={THREE.AdditiveBlending} depthWrite={false} />
       </mesh>
+      {/* Comet trail behind the butterfly. */}
+      <points ref={trailRef} geometry={trailGeo} visible={!reducedMotion}>
+        <pointsMaterial
+          size={0.014}
+          sizeAttenuation
+          vertexColors
+          transparent
+          blending={THREE.AdditiveBlending}
+          depthWrite={false}
+        />
+      </points>
       <group ref={groupRef}>
         <mesh ref={leftWingRef} geometry={PETAL_GEOMETRY} position={[-0.015, 0, 0]} scale={0.025}>
           <meshBasicMaterial color={color} transparent opacity={0.85} blending={THREE.AdditiveBlending} depthWrite={false} side={THREE.DoubleSide} />
@@ -1177,7 +1305,8 @@ function LyricHalo({ lat, lng, lyric }: { lat: number; lng: number; lyric: strin
 
 // Camera distance from the globe center when a city is focused. Closer than
 // the decade presets (~5.1) so the selected city fills more of the view.
-const FOCUS_DISTANCE = 3.9;// Story-flow phase ordering lives in @/utils/story-flow (shared with the
+const FOCUS_DISTANCE = 3.9;
+// Story-flow phase ordering lives in @/utils/story-flow (shared with the
 // page). The globe gates its effects off it: the camera only flies once we
 // reach 'flying', and surface petals only spawn at 'petals'. 'breathing'/
 // 'blooming' leave the camera on the decade lerp so the bloom reads before
@@ -1224,6 +1353,7 @@ function GlobeGroup({
   focusLocation,
   bloomKey,
   cityPhase,
+  activeGenre,
 }: {
   selectedLocationId?: string;
   activeDecade?: string;
@@ -1237,6 +1367,7 @@ function GlobeGroup({
   focusLocation?: Location | null;
   bloomKey: string;
   cityPhase?: CityPhase;
+  activeGenre?: MusicKind | null;
 }) {
   const groupRef = useRef<THREE.Group>(null);
   const { camera } = useThree();
@@ -1286,7 +1417,7 @@ function GlobeGroup({
   return (
     <group ref={groupRef} position={GLOBE_PRESET.position} scale={GLOBE_PRESET.scale} rotation={GLOBE_PRESET.rotation}>
       <EarthSphere />
-      <CityMarkers selectedLocationId={selectedLocationId} interactive={explorerActive} onHover={onHover} onSelect={onSelect} checkedIds={checkedIds} wishedIds={wishedIds} />
+      <CityMarkers selectedLocationId={selectedLocationId} interactive={explorerActive} onHover={onHover} onSelect={onSelect} checkedIds={checkedIds} wishedIds={wishedIds} activeGenre={activeGenre} />
       <GlobeArcs />
       {/* Surface bloom on the focused city - only spawns at 'petals' so the
           fly happens before the petals, matching the story beat order.
@@ -1323,6 +1454,7 @@ export default function Globe3D({
   focusCountry,
   focusLocation,
   cityPhase,
+  activeGenre,
 }: {
   selectedLocationId?: string;
   activeDecade?: string;
@@ -1336,6 +1468,7 @@ export default function Globe3D({
   focusCountry?: string;
   focusLocation?: Location | null;
   cityPhase?: CityPhase;
+  activeGenre?: MusicKind | null;
 }) {
   const handleHover = useCallback((location: Location | null) => onCityHover(location), [onCityHover]);
   const handleSelect = useCallback((location: Location) => onCitySelect(location), [onCitySelect]);
@@ -1415,6 +1548,7 @@ export default function Globe3D({
           focusLocation={focusLocation}
           bloomKey={bloomKey}
           cityPhase={cityPhase}
+          activeGenre={activeGenre}
         />
 
         <OrbitControls
