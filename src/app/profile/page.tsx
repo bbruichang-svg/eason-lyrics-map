@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { MapPin, Disc3, Edit3, ArrowLeft, Trophy, Heart } from 'lucide-react';
@@ -10,6 +10,7 @@ import { supabase } from '@/lib/supabase';
 import { LOCATIONS } from '@/data/locations';
 import { useCheckins } from '@/hooks/useCheckins';
 import { useWishlist } from '@/hooks/useWishlist';
+import { computeAchievements } from '@/utils/achievements';
 import type { Profile } from '@/types/database';
 import LoadingSpinner from '@/components/LoadingSpinner';
 import StateMessage from '@/components/StateMessage';
@@ -19,6 +20,72 @@ import BottomNav from '@/components/BottomNav';
 import dynamic from 'next/dynamic';
 
 const MiniMap = dynamic(() => import('./MiniMap'), { ssr: false });
+
+// Achievements panel: renders the computeAchievements() result as a badge
+// grid + song-family progress list. Pure presentation over checkins - no data
+// fetching. Defined here (not its own file) because it's profile-specific.
+function AchievementsPanel({ checkins }: { checkins: ReturnType<typeof useCheckins>['checkins'] }) {
+  const a = useMemo(() => computeAchievements(checkins), [checkins]);
+
+  const milestones = [10, 30, 50, a.citiesTotal];
+  const nextMilestone = milestones.find((m) => a.citiesLit < m) ?? a.citiesTotal;
+
+  const cards: { label: string; value: string; sub: string }[] = [
+    { label: '城市点亮', value: `${a.citiesLit}/${a.citiesTotal}`, sub: `距下一里程碑 ${nextMilestone} 城` },
+    { label: '实地踏足', value: `${a.realCheckins}`, sub: '实地 GPS 打卡次数' },
+    { label: '足迹国家', value: `${a.countries}`, sub: '到访过的国家/地区数' },
+    { label: '连续天数', value: `${a.streakDays}`, sub: '最近一次的连续打卡' },
+  ];
+
+  return (
+    <div className="space-y-4">
+      <div className="grid grid-cols-2 gap-2.5">
+        {cards.map((c) => (
+          <div key={c.label} className="hud-panel hud-corners rounded-lg p-3.5">
+            <div className="text-[10px] uppercase tracking-[0.24em]" style={{ color: 'var(--text-muted)' }}>{c.label}</div>
+            <div className="mt-1.5 font-numeric text-2xl font-semibold" style={{ color: 'var(--primary)' }}>{c.value}</div>
+            <div className="mt-1 text-[11px]" style={{ color: 'var(--text-muted)' }}>{c.sub}</div>
+          </div>
+        ))}
+      </div>
+
+      <div className="hud-panel hud-corners rounded-lg p-4">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2 text-sm" style={{ color: 'var(--text-primary)' }}>
+            <Trophy size={14} style={{ color: 'var(--primary)' }} />
+            同歌家族完成度
+          </div>
+          <span className="font-numeric text-xs" style={{ color: 'var(--text-muted)' }}>
+            {a.familiesComplete}/{a.familiesTotal} 已点亮
+          </span>
+        </div>
+        <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full" style={{ background: 'rgba(247,247,247,0.08)' }}>
+          <div
+            className="h-full rounded-full transition-all duration-500"
+            style={{
+              width: `${a.familiesTotal ? (a.familiesComplete / a.familiesTotal) * 100 : 0}%`,
+              background: 'linear-gradient(90deg, var(--lyric-color), var(--accent))',
+            }}
+          />
+        </div>
+        <div className="mt-3 space-y-1.5">
+          {a.families.map((f) => (
+            <div key={f.name} className="flex items-center gap-2 text-xs">
+              <span
+                className="h-1.5 w-1.5 shrink-0 rounded-full"
+                style={{ background: f.complete ? 'var(--checked)' : 'var(--text-muted)', boxShadow: f.complete ? '0 0 8px var(--checked)' : 'none' }}
+              />
+              <span className="min-w-0 flex-1 truncate" style={{ color: f.complete ? 'var(--primary)' : 'var(--text-secondary)' }}>
+                《{f.name}》
+              </span>
+              <span className="font-numeric" style={{ color: 'var(--text-muted)' }}>{f.lit}/{f.total}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
 
 function ProfileContent() {
   const { user, loading: authLoading } = useAuth();
@@ -31,7 +98,7 @@ function ProfileContent() {
   const [nickname, setNickname] = useState('');
   const [bio, setBio] = useState('');
   const [saving, setSaving] = useState(false);
-  const [activeTab, setActiveTab] = useState<'stats' | 'charts' | 'wishlist' | 'timeline'>('stats');
+  const [activeTab, setActiveTab] = useState<'stats' | 'charts' | 'wishlist' | 'achievements' | 'timeline'>('stats');
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -257,7 +324,7 @@ function ProfileContent() {
             className="flex gap-1.5 rounded-xl p-1"
             style={{ background: 'var(--bg-surface)', border: '1px solid var(--border)' }}
           >
-            {(['stats', 'charts', 'wishlist', 'timeline'] as const).map((tab) => (
+            {(['stats', 'charts', 'wishlist', 'achievements', 'timeline'] as const).map((tab) => (
               <button
                 key={tab}
                 onClick={() => setActiveTab(tab)}
@@ -268,7 +335,7 @@ function ProfileContent() {
                   border: activeTab === tab ? '1px solid var(--glass-border)' : '1px solid transparent',
                 }}
               >
-                {tab === 'stats' ? '足迹总览' : tab === 'charts' ? '数据' : tab === 'wishlist' ? '想去' : '打卡记录'}
+                {tab === 'stats' ? '足迹总览' : tab === 'charts' ? '数据' : tab === 'wishlist' ? '想去' : tab === 'achievements' ? '成就' : '打卡记录'}
               </button>
             ))}
           </div>
@@ -374,6 +441,11 @@ function ProfileContent() {
                 ))
               )}
             </div>
+          )}
+
+          {/* Achievements */}
+          {activeTab === 'achievements' && (
+            <AchievementsPanel checkins={checkins} />
           )}
 
           {/* Timeline */}
