@@ -68,10 +68,24 @@ CREATE TABLE comments (
     created_at TIMESTAMPTZ DEFAULT now()
 );
 
+-- 6.1 想去清单表（V1.2 新增 - 登录用户的云端"想去"）
+-- 镜像 checkins 模式：place_id FK + UNIQUE(user_id, place_id)。
+-- RLS 为 owner-only 读（比 checkins 的 public select 更私有 - "想去"是
+-- aspirational，无公开统计用例）。游客仍在客户端 localStorage。
+CREATE TABLE wishlist (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+    place_id UUID NOT NULL REFERENCES songs_places(id) ON DELETE CASCADE,
+    created_at TIMESTAMPTZ DEFAULT now(),
+    UNIQUE(user_id, place_id)
+);
+
 -- 7. 创建索引（性能优化）
 CREATE INDEX idx_checkins_user_id ON checkins(user_id);
 CREATE INDEX idx_checkins_place_id ON checkins(place_id);
 CREATE INDEX idx_comments_place_id ON comments(place_id);
+CREATE INDEX idx_wishlist_user_id ON wishlist(user_id);
+CREATE INDEX idx_wishlist_place_id ON wishlist(place_id);
 CREATE INDEX idx_songs_places_type ON songs_places(place_type);
 CREATE INDEX idx_songs_places_visible ON songs_places(is_visible);
 
@@ -153,6 +167,18 @@ CREATE POLICY "comments_insert_auth" ON comments
 CREATE POLICY "comments_delete_self" ON comments
     FOR DELETE USING (auth.uid() = user_id);
 
+-- 7.5.1 wishlist：owner-only 读/增/删（"想去"私有，无公开统计用例）
+ALTER TABLE wishlist ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "wishlist_select_self" ON wishlist
+    FOR SELECT USING (auth.uid() = user_id);
+
+CREATE POLICY "wishlist_insert_self" ON wishlist
+    FOR INSERT WITH CHECK (auth.uid() = user_id);
+
+CREATE POLICY "wishlist_delete_self" ON wishlist
+    FOR DELETE USING (auth.uid() = user_id);
+
 -- 7.6 自动创建 profile 的触发器（用户注册时自动创建）
 CREATE OR REPLACE FUNCTION public.handle_new_user()
 RETURNS TRIGGER
@@ -190,6 +216,23 @@ ALTER TABLE songs_places DROP CONSTRAINT IF EXISTS songs_places_lyric_text_check
 -- 若有残留 NULL slug 行需先手动处理，否则 UNIQUE 会失败：
 --   UPDATE songs_places SET slug = id::text WHERE slug IS NULL;
 ALTER TABLE songs_places ADD CONSTRAINT songs_places_slug_key UNIQUE (slug);
+
+-- ============================================================
+-- 迁移：已存在库添加 wishlist 表（新建库跳过本段；CREATE TABLE 已含）
+-- ============================================================
+CREATE TABLE IF NOT EXISTS wishlist (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+    place_id UUID NOT NULL REFERENCES songs_places(id) ON DELETE CASCADE,
+    created_at TIMESTAMPTZ DEFAULT now(),
+    UNIQUE(user_id, place_id)
+);
+CREATE INDEX IF NOT EXISTS idx_wishlist_user_id ON wishlist(user_id);
+CREATE INDEX IF NOT EXISTS idx_wishlist_place_id ON wishlist(place_id);
+ALTER TABLE wishlist ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "wishlist_select_self" ON wishlist FOR SELECT USING (auth.uid() = user_id);
+CREATE POLICY "wishlist_insert_self" ON wishlist FOR INSERT WITH CHECK (auth.uid() = user_id);
+CREATE POLICY "wishlist_delete_self" ON wishlist FOR DELETE USING (auth.uid() = user_id);
 
 -- ============================================================
 -- 验证
