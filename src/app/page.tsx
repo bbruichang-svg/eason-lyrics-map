@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { AuthProvider } from '@/components/AuthProvider';
 import GlobeCityCard from '@/components/GlobeCityCard';
+import CityIndex from '@/components/CityIndex';
 import PetalField from '@/components/PetalField';
 import { useCheckins } from '@/hooks/useCheckins';
 import { useWishlist } from '@/hooks/useWishlist';
@@ -84,6 +85,9 @@ export default function HomePage() {
   // Active music-kind filter from the GENRES legend (null = no filter). Click
   // a genre to isolate its markers; click again to clear.
   const [activeGenre, setActiveGenre] = useState<MusicKind | null>(null);
+  // City index drawer (keyboard/AT accessible). The 3D markers can't take DOM
+  // focus, so this DOM list is the keyboard path to selecting a city.
+  const [cityListOpen, setCityListOpen] = useState(false);
   const explorerActive = mode === 'explorer';
   const decade = DECADES.find((item) => item.key === activeDecade) ?? DECADES[3];
 
@@ -113,6 +117,15 @@ export default function HomePage() {
   const endCityStory = () => {
     clearPhaseTimers();
     setCityPhase('breathing');
+  };
+
+  // Shared city-selection path for both the 3D globe markers and the DOM city
+  // index (keyboard/AT). Enters explorer mode, sets the selection, and starts
+  // the bloom -> fly -> petals -> city story chain.
+  const selectCity = (location: Location) => {
+    setMode('explorer');
+    setSelectedLocation(location);
+    beginCityStory();
   };
 
   // Cancel pending phase transitions on unmount.
@@ -162,11 +175,7 @@ export default function HomePage() {
           explorerActive={explorerActive}
           cityPhase={cityPhase}
           activeGenre={activeGenre}
-          onCitySelect={(location) => {
-            setMode('explorer');
-            setSelectedLocation(location);
-            beginCityStory();
-          }}
+          onCitySelect={selectCity}
         />
 
         {mode === 'landing' && (
@@ -263,6 +272,26 @@ export default function HomePage() {
               </div>
               <div className="mt-4 h-px w-full bg-gradient-to-r from-[var(--text-primary)]/25 via-slate-500/20 to-transparent" />
             </header>
+
+            {/* City index toggle (top-right). The drawer covers this spot when
+                open, so only render the toggle when closed. */}
+            {!cityListOpen && (
+              <button
+                type="button"
+                onClick={() => setCityListOpen(true)}
+                className="hud-kicker pointer-events-auto absolute right-5 top-5 z-[1000] flex items-center gap-2 rounded-full border border-[var(--text-primary)]/15 bg-white/5 px-3 py-1.5 text-xs text-slate-300 backdrop-blur transition hover:border-[var(--lyric-color)]/40 hover:text-[var(--primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--lyric-color)] md:right-7"
+                aria-haspopup="dialog"
+                aria-expanded={cityListOpen}
+              >
+                ☰ 目录
+              </button>
+            )}
+
+            <CityIndex
+              open={cityListOpen}
+              onSelect={selectCity}
+              onClose={() => setCityListOpen(false)}
+            />
 
             {cityPhase !== 'city' && (
               <section key={cityPhase} className="absolute bottom-[130px] left-5 z-[950] hidden max-w-[340px] md:block lg:left-8 animate-fade-in">
