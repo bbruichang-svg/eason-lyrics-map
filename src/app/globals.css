@@ -542,6 +542,21 @@
   .explorer-layer {
     transition: none !important;
   }
+
+  /* Skeletons: hold a static shade instead of shimmering. */
+  .skeleton-shimmer {
+    animation: none !important;
+  }
+}
+
+/* Loading skeleton shimmer. Low-amplitude so it reads as "loading", not a
+   flashing distraction. Pulses the glass surface tint. */
+@keyframes skeleton-shimmer {
+  0%, 100% { opacity: 0.5; }
+  50%      { opacity: 0.9; }
+}
+.skeleton-shimmer {
+  animation: skeleton-shimmer 1.6s ease-in-out infinite;
 }
 
 /* ============================================================

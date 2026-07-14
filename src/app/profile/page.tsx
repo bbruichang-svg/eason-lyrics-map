@@ -14,7 +14,7 @@ import { useWishlist } from '@/hooks/useWishlist';
 import { useMyComments } from '@/hooks/useMyComments';
 import { computeAchievements } from '@/utils/achievements';
 import type { Profile } from '@/types/database';
-import LoadingSpinner from '@/components/LoadingSpinner';
+import { SkeletonList, ProfileSkeleton } from '@/components/Skeleton';
 import StateMessage from '@/components/StateMessage';
 import CalendarHeatmap from '@/components/CalendarHeatmap';
 import CheckinCharts from '@/components/CheckinCharts';
@@ -99,7 +99,7 @@ function MyCommentsPanel({
   error: string | null;
 }) {
   if (loading) {
-    return <div className="py-10 text-center text-xs" style={{ color: 'var(--text-muted)' }}>加载中…</div>;
+    return <SkeletonList count={3} />;
   }
   if (error) {
     return (
@@ -310,7 +310,7 @@ function ProfileContent() {
   ];
   const currentTier = [...tiers].reverse().find((t) => checkins.length >= t.min) ?? tiers[0];
 
-  if (authLoading) return <LoadingSpinner fullScreen />;
+  if (authLoading) return <ProfileSkeleton />;
 
   return (
     <div className="min-h-screen flex flex-col" style={{ background: 'var(--bg-base)' }}>
