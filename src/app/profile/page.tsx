@@ -2,14 +2,16 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import Image from 'next/image';
-import { MapPin, Disc3, Edit3, ArrowLeft, Trophy, Heart } from 'lucide-react';
+import { MapPin, Disc3, Edit3, ArrowLeft, Trophy, Heart, MessageCircle } from 'lucide-react';
 import { AuthProvider, useAuth } from '@/components/AuthProvider';
 import CoverImage from '@/components/CoverImage';
 import { supabase } from '@/lib/supabase';
 import { LOCATIONS } from '@/data/locations';
 import { useCheckins } from '@/hooks/useCheckins';
 import { useWishlist } from '@/hooks/useWishlist';
+import { useMyComments } from '@/hooks/useMyComments';
 import { computeAchievements } from '@/utils/achievements';
 import type { Profile } from '@/types/database';
 import LoadingSpinner from '@/components/LoadingSpinner';
@@ -87,18 +89,84 @@ function AchievementsPanel({ checkins }: { checkins: ReturnType<typeof useChecki
   );
 }
 
+function MyCommentsPanel({
+  comments,
+  loading,
+  error,
+}: {
+  comments: ReturnType<typeof useMyComments>['comments'];
+  loading: boolean;
+  error: string | null;
+}) {
+  if (loading) {
+    return <div className="py-10 text-center text-xs" style={{ color: 'var(--text-muted)' }}>加载中…</div>;
+  }
+  if (error) {
+    return (
+      <StateMessage
+        icon={MessageCircle}
+        title={error}
+        tone="error"
+        className="!p-6"
+      />
+    );
+  }
+  if (comments.length === 0) {
+    return (
+      <StateMessage
+        icon={MessageCircle}
+        title="还没有评论"
+        description="去点位详情页留下你的故事吧"
+        className="!p-6"
+      />
+    );
+  }
+  return (
+    <div className="space-y-2.5">
+      {comments.map((c) => (
+        <Link
+          key={c.id}
+          href={c.placeSlug ? `/place/${c.placeSlug}` : '/'}
+          className="block rounded-xl p-3.5 transition hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--lyric-color)]"
+          style={{ background: 'var(--glass-bg)', border: '1px solid var(--glass-border)' }}
+        >
+          <div className="flex items-center gap-2">
+            <MessageCircle size={12} style={{ color: 'var(--primary)' }} />
+            <span className="text-xs font-semibold truncate" style={{ color: 'var(--text-primary)' }}>
+              {c.cityName || '未知城市'}
+            </span>
+            <span className="ml-auto text-[10px] shrink-0" style={{ color: 'var(--text-muted)' }}>
+              {new Date(c.createdAt).toLocaleDateString('zh-CN')}
+            </span>
+          </div>
+          <p className="mt-1.5 text-xs leading-relaxed line-clamp-3" style={{ color: 'var(--text-secondary)' }}>
+            {c.content}
+          </p>
+          {c.hasNewReply && (
+            <div className="mt-2 inline-flex items-center gap-1 text-[10px]" style={{ color: 'var(--lyric-color)' }}>
+              <span className="h-1.5 w-1.5 rounded-full" style={{ background: 'var(--lyric-color)', boxShadow: '0 0 6px var(--lyric-color)' }} />
+              有新回复
+            </div>
+          )}
+        </Link>
+      ))}
+    </div>
+  );
+}
+
 function ProfileContent() {
   const { user, loading: authLoading } = useAuth();
   const router = useRouter();
   const { checkins, error: checkinsError } = useCheckins();
   const { wishlist: wishedIds, toggle: toggleWish } = useWishlist();
+  const { comments: myComments, loading: commentsLoading, error: commentsError, newReplyCount } = useMyComments();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [profileError, setProfileError] = useState(false);
   const [editing, setEditing] = useState(false);
   const [nickname, setNickname] = useState('');
   const [bio, setBio] = useState('');
   const [saving, setSaving] = useState(false);
-  const [activeTab, setActiveTab] = useState<'stats' | 'charts' | 'wishlist' | 'achievements' | 'timeline'>('stats');
+  const [activeTab, setActiveTab] = useState<'stats' | 'charts' | 'wishlist' | 'achievements' | 'comments' | 'timeline'>('stats');
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -324,18 +392,25 @@ function ProfileContent() {
             className="flex gap-1.5 rounded-xl p-1"
             style={{ background: 'var(--bg-surface)', border: '1px solid var(--border)' }}
           >
-            {(['stats', 'charts', 'wishlist', 'achievements', 'timeline'] as const).map((tab) => (
+            {(['stats', 'charts', 'wishlist', 'achievements', 'comments', 'timeline'] as const).map((tab) => (
               <button
                 key={tab}
                 onClick={() => setActiveTab(tab)}
-                className="flex-1 py-2.5 rounded-lg text-xs font-medium transition-all"
+                className="relative flex-1 py-2.5 rounded-lg text-xs font-medium transition-all"
                 style={{
                   background: activeTab === tab ? 'var(--glass-bg)' : 'transparent',
                   color: activeTab === tab ? 'var(--primary)' : 'var(--text-muted)',
                   border: activeTab === tab ? '1px solid var(--glass-border)' : '1px solid transparent',
                 }}
               >
-                {tab === 'stats' ? '足迹总览' : tab === 'charts' ? '数据' : tab === 'wishlist' ? '想去' : tab === 'achievements' ? '成就' : '打卡记录'}
+                {tab === 'stats' ? '足迹总览' : tab === 'charts' ? '数据' : tab === 'wishlist' ? '想去' : tab === 'achievements' ? '成就' : tab === 'comments' ? '我的评论' : '打卡记录'}
+                {tab === 'comments' && newReplyCount > 0 && (
+                  <span
+                    className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full"
+                    style={{ background: 'var(--lyric-color)', boxShadow: '0 0 6px var(--lyric-color)' }}
+                    aria-label={`${newReplyCount} 个点位有新回复`}
+                  />
+                )}
               </button>
             ))}
           </div>
@@ -446,6 +521,15 @@ function ProfileContent() {
           {/* Achievements */}
           {activeTab === 'achievements' && (
             <AchievementsPanel checkins={checkins} />
+          )}
+
+          {/* My comments */}
+          {activeTab === 'comments' && (
+            <MyCommentsPanel
+              comments={myComments}
+              loading={commentsLoading}
+              error={commentsError}
+            />
           )}
 
           {/* Timeline */}
