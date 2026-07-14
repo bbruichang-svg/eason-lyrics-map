@@ -154,6 +154,92 @@ function MyCommentsPanel({
   );
 }
 
+// Wishlist grouped by country with regional progress: "已点亮 N/M 城" per
+// country turns the flat wishlist into a completion signal ("you've done 3 in
+// Japan, finish the rest"). Pure data - no new table, no external maps. The
+// full route-recommendation (OSRM/Mapbox) is deferred; this is the lightweight
+// "where to go next" nudge.
+function WishlistPanel({
+  wishedIds,
+  checkedIds,
+  onToggleWish,
+  onGoToCheckin,
+}: {
+  wishedIds: string[];
+  checkedIds: Set<string>;
+  onToggleWish: (id: string) => void;
+  onGoToCheckin: (slug: string) => void;
+}) {
+  // Group wished LOCATIONS by country, first-seen order.
+  const wishedLocs = LOCATIONS.filter((l) => wishedIds.includes(l.id));
+  const groups = useMemo(() => {
+    const map = new Map<string, typeof wishedLocs>();
+    for (const loc of wishedLocs) {
+      const list = map.get(loc.country) ?? [];
+      list.push(loc);
+      map.set(loc.country, list);
+    }
+    return [...map.entries()];
+  }, [wishedLocs]);
+
+  if (wishedLocs.length === 0) {
+    return (
+      <StateMessage
+        icon={Heart}
+        title="还没有想去的地标"
+        description="在地图上点击地标卡片旁的 ♡ 标记想去"
+        className="!p-8"
+      />
+    );
+  }
+
+  return (
+    <div className="space-y-3">
+      {groups.map(([country, locs]) => {
+        // Regional progress: how many of this country's LOCATIONS are lit.
+        const countryTotal = LOCATIONS.filter((l) => l.country === country).length;
+        const countryLit = LOCATIONS.filter((l) => l.country === country && checkedIds.has(l.id)).length;
+        const complete = countryLit === countryTotal;
+        return (
+          <div key={country}>
+            <div className="flex items-center gap-2 px-1 pb-1.5">
+              <span className="text-[10px] uppercase tracking-[0.28em]" style={{ color: 'var(--text-muted)' }}>{country}</span>
+              <span
+                className="font-numeric text-[10px]"
+                style={{ color: complete ? 'var(--checked)' : 'var(--text-muted)' }}
+              >
+                已点亮 {countryLit}/{countryTotal}
+              </span>
+              {complete && (
+                <span className="text-[10px]" style={{ color: 'var(--checked)' }}>· 已点亮全境</span>
+              )}
+            </div>
+            <div className="space-y-2">
+              {locs.map((loc) => (
+                <div key={loc.id} className="rounded-xl p-3.5 flex items-center gap-3" style={{ border: '1px solid var(--border)', background: 'var(--bg-surface)' }}>
+                  <div className="relative w-10 h-10 rounded-lg overflow-hidden shrink-0">
+                    <CoverImage src={loc.cover} alt="" fill sizes="40px" className="object-cover" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>{loc.name}</p>
+                    <p className="text-[10px]" style={{ color: 'var(--text-muted)' }}>{loc.city} · {loc.country}</p>
+                  </div>
+                  <button onClick={() => onToggleWish(loc.id)} aria-label={`将${loc.name}移出想去清单`} className="shrink-0 transition-all hover:scale-110">
+                    <Heart size={16} style={{ color: '#b54b4b', fill: '#b54b4b' }} />
+                  </button>
+                  <button onClick={() => onGoToCheckin(loc.id)} className="shrink-0 px-3 py-1.5 rounded-full text-[10px] font-semibold" style={{ background: 'var(--gradient-glow)', color: '#1a1512' }}>
+                    去打卡
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 function ProfileContent() {
   const { user, loading: authLoading } = useAuth();
   const router = useRouter();
@@ -485,37 +571,16 @@ function ProfileContent() {
             />
           )}
 
-          {/* Wishlist tab */}
+          {/* Wishlist tab - grouped by country with regional progress.
+              Each country shows "已点亮 N/M 城" so the wishlist reads as a
+              "what's left to finish here" signal, not just a flat list. */}
           {activeTab === 'wishlist' && (
-            <div className="space-y-2.5">
-              {wishedIds.length === 0 ? (
-                <StateMessage
-                  icon={Heart}
-                  title="还没有想去的地标"
-                  description="在地图上点击地标卡片旁的 ♡ 标记想去"
-                  action={<button onClick={() => router.push('/')} className="px-5 py-2 rounded-full text-xs font-semibold" style={{ background: 'var(--gradient-glow)', color: '#1a1512' }}>去地图看看</button>}
-                  className="!p-8"
-                />
-              ) : (
-                LOCATIONS.filter((l) => wishedIds.includes(l.id)).map((loc) => (
-                  <div key={loc.id} className="rounded-xl p-3.5 flex items-center gap-3" style={{ border: '1px solid var(--border)', background: 'var(--bg-surface)' }}>
-                    <div className="relative w-10 h-10 rounded-lg overflow-hidden shrink-0">
-                      <CoverImage src={loc.cover} alt="" fill sizes="40px" className="object-cover" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>{loc.name}</p>
-                      <p className="text-[10px]" style={{ color: 'var(--text-muted)' }}>{loc.city} · {loc.country}</p>
-                    </div>
-                    <button onClick={() => toggleWish(loc.id)} aria-label={`将${loc.name}移出想去清单`} className="shrink-0 transition-all hover:scale-110">
-                      <Heart size={16} style={{ color: '#b54b4b', fill: '#b54b4b' }} />
-                    </button>
-                    <button onClick={() => router.push(`/checkin/${loc.id}`)} className="shrink-0 px-3 py-1.5 rounded-full text-[10px] font-semibold" style={{ background: 'var(--gradient-glow)', color: '#1a1512' }}>
-                      去打卡
-                    </button>
-                  </div>
-                ))
-              )}
-            </div>
+            <WishlistPanel
+              wishedIds={wishedIds}
+              checkedIds={checkedIds}
+              onToggleWish={toggleWish}
+              onGoToCheckin={(slug) => router.push(`/checkin/${slug}`)}
+            />
           )}
 
           {/* Achievements */}
