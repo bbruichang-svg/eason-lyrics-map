@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { MapPin, Disc3, Edit3, ArrowLeft, Trophy, Heart } from 'lucide-react';
 import { AuthProvider, useAuth } from '@/components/AuthProvider';
+import CoverImage from '@/components/CoverImage';
 import { supabase } from '@/lib/supabase';
 import { LOCATIONS } from '@/data/locations';
 import { useCheckins } from '@/hooks/useCheckins';
@@ -357,7 +358,7 @@ function ProfileContent() {
                 LOCATIONS.filter((l) => wishedIds.includes(l.id)).map((loc) => (
                   <div key={loc.id} className="rounded-xl p-3.5 flex items-center gap-3" style={{ border: '1px solid var(--border)', background: 'var(--bg-surface)' }}>
                     <div className="relative w-10 h-10 rounded-lg overflow-hidden shrink-0">
-                      <Image src={loc.cover} alt="" fill sizes="40px" className="object-cover" />
+                      <CoverImage src={loc.cover} alt="" fill sizes="40px" className="object-cover" />
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>{loc.name}</p>
@@ -401,7 +402,7 @@ function ProfileContent() {
                             className="relative w-8 h-8 rounded-lg overflow-hidden shrink-0"
                             style={{ boxShadow: 'inset 0 0 0 1px rgba(212,184,134,0.1)' }}
                           >
-                            {loc && <Image src={loc.cover} alt="" fill sizes="32px" className="object-cover" />}
+                            {loc && <CoverImage src={loc.cover} alt="" fill sizes="32px" className="object-cover" />}
                           </div>
                           <div className="min-w-0">
                             <p className="text-sm font-medium truncate" style={{ color: 'var(--text-primary)' }}>

@@ -1,6 +1,6 @@
 'use client';
 
-import Image from 'next/image';
+import CoverImage from '@/components/CoverImage';
 import Link from 'next/link';
 import { Heart } from 'lucide-react';
 import type { Location } from '@/data/locations';
@@ -24,7 +24,7 @@ export default function GlobeCityCard({ location, selected, onClose }: GlobeCity
   return (
     <div className="earth-city-card hud-panel hud-corners animate-fade-in pointer-events-auto">
       <div className="relative h-28 overflow-hidden border-b border-[rgba(var(--text-primary-rgb),0.12)]">
-        <Image src={location.cover} alt={location.name} fill sizes="360px" className="object-cover opacity-70" />
+        <CoverImage src={location.cover} alt={location.name} fill sizes="360px" className="object-cover opacity-70" />
         <div className="absolute inset-0 bg-gradient-to-t from-black via-black/45 to-transparent" />
         <button
           onClick={onClose}
@@ -63,7 +63,7 @@ export default function GlobeCityCard({ location, selected, onClose }: GlobeCity
             </div>
             <div className="mt-3 flex gap-3">
               <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded border border-[rgba(var(--lyric-rgb),0.25)] bg-slate-900">
-                <Image src={location.cover} alt={firstSong.name} fill sizes="64px" className="object-cover" />
+                <CoverImage src={location.cover} alt={firstSong.name} fill sizes="64px" className="object-cover" />
               </div>
               <div className="min-w-0 flex-1">
                 <div className="truncate text-sm text-slate-100">《{firstSong.name}》</div>

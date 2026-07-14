@@ -2,7 +2,7 @@
 
 import { useState, useRef, use } from 'react';
 import { useRouter } from 'next/navigation';
-import NextImage from 'next/image';
+import CoverImage from '@/components/CoverImage';
 import { ArrowLeft, MapPin, Camera, X, CheckCircle, Music, Loader2, Share2 } from 'lucide-react';
 import { AuthProvider, useAuth } from '@/components/AuthProvider';
 import { supabase } from '@/lib/supabase';
@@ -329,7 +329,7 @@ function CheckinContent({ params }: { params: Promise<{ id: string }> }) {
               style={{ background: 'var(--glass-bg)', border: '1px solid var(--glass-border)' }}
             >
               <div className="relative w-14 h-14 rounded-xl overflow-hidden shrink-0">
-                <NextImage src={location.cover} alt="" fill sizes="56px" className="object-cover" />
+                <CoverImage src={location.cover} alt="" fill sizes="56px" className="object-cover" />
               </div>
               <div className="flex-1 min-w-0">
                 <p className="font-display font-semibold" style={{ color: 'var(--text-primary)' }}>{location.name}</p>

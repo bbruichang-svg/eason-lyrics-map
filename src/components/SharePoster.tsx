@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import Image from 'next/image';
+import CoverImage from '@/components/CoverImage';
 import { X, Download, Share2 } from 'lucide-react';
 import type { Location } from '@/data/locations';
 
@@ -209,7 +209,7 @@ export default function SharePoster({ location, checkType, note, onClose }: Shar
             className="relative w-40 h-40 rounded-xl overflow-hidden mt-2"
             style={{ border: '1px solid var(--glass-border)' }}
           >
-            <Image src={location.cover} alt={location.name} fill sizes="160px" className="object-cover" />
+            <CoverImage src={location.cover} alt={location.name} fill sizes="160px" className="object-cover" />
           </div>
           <div className="text-[10px] w-full pt-3 mt-auto" style={{ borderTop: '1px solid var(--border)', color: 'var(--text-muted)' }}>
             <div className="flex justify-between">
