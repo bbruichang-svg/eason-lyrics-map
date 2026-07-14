@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Heart } from 'lucide-react';
 import type { Location } from '@/data/locations';
 import { useWishlist } from '@/hooks/useWishlist';
+import { siblingCities } from '@/utils/music-kind';
 
 interface GlobeCityCardProps {
   location: Location | null;
@@ -20,6 +21,9 @@ export default function GlobeCityCard({ location, selected, onClose }: GlobeCity
 
   const firstSong = location.songs[0];
   const wished = isWished(location.id);
+  // How many OTHER cities share a song with this one (the butterfly graph).
+  // Shown as a deep-link to the song's card on /songs.
+  const siblingCount = siblingCities(location).length;
 
   return (
     <div className="earth-city-card hud-panel hud-corners animate-fade-in pointer-events-auto">
@@ -72,6 +76,14 @@ export default function GlobeCityCard({ location, selected, onClose }: GlobeCity
                   <div className="mt-2 line-clamp-2 text-[11px] italic leading-relaxed text-slate-400">
                     “{firstSong.lyric}”
                   </div>
+                )}
+                {siblingCount > 0 && (
+                  <Link
+                    href={`/songs#${encodeURIComponent(firstSong.name)}`}
+                    className="mt-2 inline-flex items-center gap-1 text-[10px] uppercase tracking-[0.2em] text-[var(--accent)]/80 transition hover:text-[var(--accent)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--lyric-color)]"
+                  >
+                    这首歌还出现在 {siblingCount} 城 →
+                  </Link>
                 )}
               </div>
             </div>
