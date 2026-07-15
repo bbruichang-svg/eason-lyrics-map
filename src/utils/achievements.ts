@@ -9,6 +9,7 @@
 
 import { LOCATIONS, type Location } from '@/data/locations';
 import { SONG_FAMILY } from '@/utils/music-kind';
+import { CONCERT_CITIES, type ConcertCity } from '@/data/concerts';
 
 export interface SongFamilyProgress {
   name: string;
@@ -16,6 +17,14 @@ export interface SongFamilyProgress {
   total: number;
   /** all cities in this family checked in -> "completed" */
   complete: boolean;
+}
+
+export interface ConcertProgress {
+  /** the concert-city a user has checked into (matched by city name) */
+  city: ConcertCity;
+  /** how many of that city's shows the user could have attended — kept for the
+   *  sub display; "lit" semantics = the city is visited at all (1) */
+  visited: boolean;
 }
 
 export interface Achievements {
@@ -33,6 +42,15 @@ export interface Achievements {
   familiesTotal: number;
   /** per-family progress, most-complete first; complete ones flagged */
   families: SongFamilyProgress[];
+  /** concert footprint: how many concert-tour cities the user has visited
+   *  (matched by city name against CONCERT_CITIES). Total shows attended is
+   *  not tracked (checkins are per lyric-landmark, not per show), so this is
+   *  "you've been to a city where Eason held a concert". */
+  concertCitiesVisited: number;
+  concertCitiesTotal: number;
+  /** the visited concert cities, sorted by the city's show count (biggest
+   *  fan footprint first) */
+  concertVisited: ConcertProgress[];
 }
 
 // The Checkin shape useCheckins exposes (locationId is a LOCATIONS slug).
@@ -90,6 +108,24 @@ export function computeAchievements(checkins: CheckinLike[]): Achievements {
 
   const familiesComplete = families.filter((f) => f.complete).length;
 
+  // Concert footprint: which concert-tour cities the user has visited. We
+  // match by city name (LOCATIONS.city -> CONCERT_CITIES.city). Some
+  // concert cities aren't lyric landmarks (e.g. 宁波/合肥/泉州) so they can't
+  // be "visited" via checkins - they're aspirational here. The visited set is
+  // the cities the user has a checkin in.
+  const visitedCityNames = new Set<string>();
+  for (const slug of checkedSlugs) {
+    const loc = LOC_BY_ID.get(slug);
+    if (loc) visitedCityNames.add(loc.city);
+  }
+  const concertVisited = CONCERT_CITIES
+    .filter((c) => visitedCityNames.has(c.city))
+    .map((c) => ({ city: c, visited: true }))
+    // biggest fan footprint first: cities where Eason played the most shows
+    // that the user has been to.
+    .sort((a, b) => b.city.shows - a.city.shows);
+  const concertCitiesVisited = concertVisited.length;
+
   return {
     citiesLit,
     citiesTotal: LOCATIONS.length,
@@ -99,5 +135,8 @@ export function computeAchievements(checkins: CheckinLike[]): Achievements {
     familiesComplete,
     familiesTotal: families.length,
     families,
+    concertCitiesVisited,
+    concertCitiesTotal: CONCERT_CITIES.length,
+    concertVisited,
   };
 }

@@ -36,7 +36,9 @@ function AchievementsPanel({ checkins }: { checkins: ReturnType<typeof useChecki
     { label: '城市点亮', value: `${a.citiesLit}/${a.citiesTotal}`, sub: `距下一里程碑 ${nextMilestone} 城` },
     { label: '实地踏足', value: `${a.realCheckins}`, sub: '实地 GPS 打卡次数' },
     { label: '足迹国家', value: `${a.countries}`, sub: '到访过的国家/地区数' },
+    { label: '演唱会城市', value: `${a.concertCitiesVisited}/${a.concertCitiesTotal}`, sub: '到访过的巡演城市数' },
     { label: '连续天数', value: `${a.streakDays}`, sub: '最近一次的连续打卡' },
+    { label: '同歌家族', value: `${a.familiesComplete}/${a.familiesTotal}`, sub: '已全点亮的歌曲家族' },
   ];
 
   return (
@@ -84,6 +86,49 @@ function AchievementsPanel({ checkins }: { checkins: ReturnType<typeof useChecki
             </div>
           ))}
         </div>
+      </div>
+
+      {/* Concert footprint: concert-tour cities the user has visited.
+          Matched by city name; a concert city without a lyric landmark can't
+          be "visited" via checkins, so it stays aspirational. */}
+      <div className="hud-panel hud-corners rounded-lg p-4">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2 text-sm" style={{ color: 'var(--text-primary)' }}>
+            <Disc3 size={14} style={{ color: 'var(--primary)' }} />
+            巡演足迹
+          </div>
+          <span className="font-numeric text-xs" style={{ color: 'var(--text-muted)' }}>
+            {a.concertCitiesVisited}/{a.concertCitiesTotal} 城
+          </span>
+        </div>
+        <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full" style={{ background: 'rgba(247,247,247,0.08)' }}>
+          <div
+            className="h-full rounded-full transition-all duration-500"
+            style={{
+              width: `${a.concertCitiesTotal ? (a.concertCitiesVisited / a.concertCitiesTotal) * 100 : 0}%`,
+              background: 'linear-gradient(90deg, var(--concert-color), var(--accent))',
+            }}
+          />
+        </div>
+        {a.concertVisited.length > 0 ? (
+          <div className="mt-3 flex flex-wrap gap-1.5">
+            {a.concertVisited.map((v) => (
+              <span
+                key={v.city.id}
+                className="inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px]"
+                style={{ borderColor: 'rgba(var(--text-primary-rgb),0.12)', background: 'var(--glass-bg)', color: 'var(--text-secondary)' }}
+                title={`${v.city.city}：${v.city.shows} 场`}
+              >
+                {v.city.city}
+                <span className="font-numeric" style={{ color: 'var(--text-muted)' }}>{v.city.shows}</span>
+              </span>
+            ))}
+          </div>
+        ) : (
+          <p className="mt-3 text-[11px]" style={{ color: 'var(--text-muted)' }}>
+            去过陈奕迅开过演唱会的城市打卡，就会出现在这里。
+          </p>
+        )}
       </div>
     </div>
   );
