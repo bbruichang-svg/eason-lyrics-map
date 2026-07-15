@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Heart } from 'lucide-react';
 import type { Location } from '@/data/locations';
 import { useWishlist } from '@/hooks/useWishlist';
+import { useToast } from '@/components/ToastProvider';
 import { siblingCities } from '@/utils/music-kind';
 
 interface GlobeCityCardProps {
@@ -17,6 +18,7 @@ export default function GlobeCityCard({ location, selected, onClose }: GlobeCity
   // Hook must run before the early return. Reads from the shared wishlist
   // store, so toggling here updates the profile wishlist tab live.
   const { isWished, toggle } = useWishlist();
+  const { toast } = useToast();
   if (!location) return null;
 
   const firstSong = location.songs[0];
@@ -24,6 +26,19 @@ export default function GlobeCityCard({ location, selected, onClose }: GlobeCity
   // How many OTHER cities share a song with this one (the butterfly graph).
   // Shown as a deep-link to the song's card on /songs.
   const siblingCount = siblingCities(location).length;
+
+  // toggle() is async (cloud for logged-in users) and can throw on resolve
+  // failure or an unsynced place. Give feedback both ways: confirm on success,
+  // surface the failure instead of silently doing nothing.
+  const handleToggle = async () => {
+    const adding = !wished;
+    try {
+      await toggle(location.id);
+      toast(adding ? `已将「${location.name}」加入想去` : `已将「${location.name}」移出想去`, { type: 'success' });
+    } catch (e) {
+      toast(e instanceof Error && e.message ? e.message : '操作失败，请重试', { type: 'error' });
+    }
+  };
 
   return (
     <div className="earth-city-card hud-panel hud-corners animate-fade-in pointer-events-auto">
@@ -93,7 +108,7 @@ export default function GlobeCityCard({ location, selected, onClose }: GlobeCity
         <div className="mt-4 flex gap-2">
           <button
             type="button"
-            onClick={() => toggle(location.id)}
+            onClick={handleToggle}
             aria-label={wished ? `将${location.name}移出想去清单` : `将${location.name}加入想去清单`}
             aria-pressed={wished}
             title={wished ? '移出想去' : '加入想去'}

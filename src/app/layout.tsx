@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { Orbitron, Inter, Oxanium, Cormorant_Garamond } from 'next/font/google';
+import { ToastProvider } from '@/components/ToastProvider';
 import './globals.css';
 
 // Self-hosted via next/font (zero CLS, no Google Fonts network at runtime).
@@ -60,7 +61,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="zh-CN" className={`${orbitron.variable} ${inter.variable} ${oxanium.variable} ${cormorant.variable} h-full`}>
-      <body className="min-h-full antialiased">{children}</body>
+      <body className="min-h-full antialiased">
+        <ToastProvider>{children}</ToastProvider>
+      </body>
     </html>
   );
 }
