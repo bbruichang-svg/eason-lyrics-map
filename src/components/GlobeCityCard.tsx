@@ -1,8 +1,9 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import CoverImage from '@/components/CoverImage';
 import Link from 'next/link';
-import { Heart } from 'lucide-react';
+import { Heart, ChevronDown } from 'lucide-react';
 import type { Location } from '@/data/locations';
 import { useWishlist } from '@/hooks/useWishlist';
 import { useToast } from '@/components/ToastProvider';
@@ -19,6 +20,15 @@ export default function GlobeCityCard({ location, selected, onClose }: GlobeCity
   // store, so toggling here updates the profile wishlist tab live.
   const { isWished, toggle } = useWishlist();
   const { toast } = useToast();
+  // Song detail block is collapsible (default collapsed) so the card stays
+  // compact - the first lyric is the emotional anchor and stays visible; the
+  // cover/year/sibling-link are details behind a toggle. Reset on city switch
+  // so a new selection doesn't inherit the previous card's expanded state.
+  const [songExpanded, setSongExpanded] = useState(false);
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setSongExpanded(false));
+    return () => cancelAnimationFrame(id);
+  }, [location?.id]);
   if (!location) return null;
 
   const firstSong = location.songs[0];
@@ -77,31 +87,44 @@ export default function GlobeCityCard({ location, selected, onClose }: GlobeCity
 
         {firstSong && (
           <div className="mt-4 border-t border-[rgba(var(--text-primary-rgb),0.1)] pt-3">
-            <div className="text-[10px] uppercase tracking-[0.28em] text-slate-500">
-              First transmission
-            </div>
-            <div className="mt-3 flex gap-3">
-              <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded border border-[rgba(var(--lyric-rgb),0.25)] bg-slate-900">
-                <CoverImage src={location.cover} alt={firstSong.name} fill sizes="64px" className="object-cover" />
+            <button
+              type="button"
+              onClick={() => setSongExpanded((v) => !v)}
+              aria-expanded={songExpanded}
+              aria-controls="city-song-detail"
+              className="flex w-full items-center gap-2 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--lyric-color)] rounded"
+            >
+              <span className="text-[10px] uppercase tracking-[0.28em] text-slate-500">First transmission</span>
+              <span className="min-w-0 flex-1 truncate text-sm text-slate-100">《{firstSong.name}》</span>
+              <ChevronDown
+                size={14}
+                className="shrink-0 text-slate-500 transition-transform"
+                style={{ transform: songExpanded ? 'rotate(180deg)' : undefined }}
+              />
+            </button>
+            {firstSong.lyric && (
+              <div className="mt-2 line-clamp-2 text-[11px] italic leading-relaxed text-slate-400">
+                “{firstSong.lyric}”
               </div>
-              <div className="min-w-0 flex-1">
-                <div className="truncate text-sm text-slate-100">《{firstSong.name}》</div>
-                <div className="mt-1 text-[10px] text-slate-500">{firstSong.year} · {firstSong.artist}</div>
-                {firstSong.lyric && (
-                  <div className="mt-2 line-clamp-2 text-[11px] italic leading-relaxed text-slate-400">
-                    “{firstSong.lyric}”
-                  </div>
-                )}
-                {siblingCount > 0 && (
-                  <Link
-                    href={`/songs#${encodeURIComponent(firstSong.name)}`}
-                    className="mt-2 inline-flex items-center gap-1 text-[10px] uppercase tracking-[0.2em] text-[var(--accent)]/80 transition hover:text-[var(--accent)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--lyric-color)]"
-                  >
-                    这首歌还出现在 {siblingCount} 城 →
-                  </Link>
-                )}
+            )}
+            {songExpanded && (
+              <div id="city-song-detail" className="mt-3 flex gap-3 animate-fade-in">
+                <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded border border-[rgba(var(--lyric-rgb),0.25)] bg-slate-900">
+                  <CoverImage src={location.cover} alt={firstSong.name} fill sizes="64px" className="object-cover" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="mt-1 text-[10px] text-slate-500">{firstSong.year} · {firstSong.artist}</div>
+                  {siblingCount > 0 && (
+                    <Link
+                      href={`/songs#${encodeURIComponent(firstSong.name)}`}
+                      className="mt-2 inline-flex items-center gap-1 text-[10px] uppercase tracking-[0.2em] text-[var(--accent)]/80 transition hover:text-[var(--accent)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--lyric-color)]"
+                    >
+                      这首歌还出现在 {siblingCount} 城 →
+                    </Link>
+                  )}
+                </div>
               </div>
-            </div>
+            )}
           </div>
         )}
 
