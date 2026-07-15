@@ -5,6 +5,7 @@ import dynamic from 'next/dynamic';
 import { AuthProvider } from '@/components/AuthProvider';
 import GlobeCityCard from '@/components/GlobeCityCard';
 import CityIndex from '@/components/CityIndex';
+import Onboarding from '@/components/Onboarding';
 import PetalField from '@/components/PetalField';
 import { useCheckins } from '@/hooks/useCheckins';
 import { useWishlist } from '@/hooks/useWishlist';
@@ -292,6 +293,11 @@ export default function HomePage() {
               onSelect={selectCity}
               onClose={() => setCityListOpen(false)}
             />
+
+            {/* First-visit onboarding - only when idle (breathing), not mid
+                story-flow. Client-only render (localStorage gate in the
+                component) so it doesn't SSR or re-show after dismiss. */}
+            {cityPhase === 'breathing' && <Onboarding />}
 
             {cityPhase !== 'city' && (
               <section key={cityPhase} className="absolute bottom-[130px] left-5 z-[950] hidden max-w-[340px] md:block lg:left-8 animate-fade-in">
