@@ -46,6 +46,7 @@ function ExplorerGlobe({
   onCitySelect,
   cityPhase,
   activeGenre,
+  showConcerts,
 }: {
   selectedLocation?: Location | null;
   activeDecade: DecadeKey;
@@ -53,6 +54,7 @@ function ExplorerGlobe({
   onCitySelect: (location: Location) => void;
   cityPhase: CityPhase;
   activeGenre: MusicKind | null;
+  showConcerts?: boolean;
 }) {
   const { checkins } = useCheckins();
   const { wishlist } = useWishlist();
@@ -74,6 +76,7 @@ function ExplorerGlobe({
       focusLocation={selectedLocation}
       cityPhase={cityPhase}
       activeGenre={activeGenre}
+      showConcerts={showConcerts}
     />
   );
 }
@@ -89,6 +92,8 @@ export default function HomePage() {
   // City index drawer (keyboard/AT accessible). The 3D markers can't take DOM
   // focus, so this DOM list is the keyboard path to selecting a city.
   const [cityListOpen, setCityListOpen] = useState(false);
+  // Concert-tour marker layer toggle.
+  const [showConcerts, setShowConcerts] = useState(false);
   const explorerActive = mode === 'explorer';
   const decade = DECADES.find((item) => item.key === activeDecade) ?? DECADES[3];
 
@@ -176,6 +181,7 @@ export default function HomePage() {
           explorerActive={explorerActive}
           cityPhase={cityPhase}
           activeGenre={activeGenre}
+          showConcerts={showConcerts}
           onCitySelect={selectCity}
         />
 
@@ -368,6 +374,27 @@ export default function HomePage() {
                       </button>
                     );
                   })}
+                  {/* Concert-tour layer toggle. Distinct from genre filters
+                      above: this toggles a second marker layer (77 tour
+                      cities) on the globe, not a filter on the lyric markers. */}
+                  <button
+                    type="button"
+                    onClick={() => setShowConcerts((v) => !v)}
+                    aria-pressed={showConcerts}
+                    title={showConcerts ? '隐藏演唱会城市层（再次点击关闭）' : '显示演唱会城市层：77 个巡演城市'}
+                    className="pointer-events-auto flex items-center gap-1.5 transition opacity-60 hover:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--lyric-color)]"
+                    style={showConcerts ? { opacity: 1 } : undefined}
+                  >
+                    <span
+                      className="h-1.5 w-1.5 rounded-full transition"
+                      style={{
+                        background: 'var(--concert-color)',
+                        boxShadow: showConcerts ? '0 0 12px var(--concert-color), 0 0 4px var(--concert-color)' : '0 0 8px var(--concert-color)',
+                        transform: showConcerts ? 'scale(1.5)' : undefined,
+                      }}
+                    />
+                    <span style={showConcerts ? { color: 'var(--text-primary)' } : undefined}>演唱会</span>
+                  </button>
                 </div>
               </div>
 

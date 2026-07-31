@@ -220,3 +220,28 @@ export const CONCERT_STATS = {
   tours: [...new Set(CONCERT_CITIES.flatMap((c) => c.tours))].length,
   yearRange: [1999, 2025] as const,
 };
+
+// 里程碑（第 100/200/300/400/474 场）
+export const CONCERT_MILESTONES = [
+  { number: 100,  date: '2010/9/29',  tour: '"DUO" 世界巡回演唱会',           city: '北京', venue: '工人体育场' },
+  { number: 200,  date: '2014/3/28',  tour: "\"EASON's LIFE\" 世界巡回演唱会",   city: '伦敦', venue: 'O2体育馆' },
+  { number: 300,  date: '2022/12/18', tour: '"FEAR AND DREAMS" 世界巡回演唱会', city: '香港', venue: '红磡体育馆' },
+  { number: 400,  date: '2024/8/31',  tour: '"FEAR AND DREAMS" 世界巡回演唱会', city: '大连', venue: '大连体育中心体育馆' },
+  { number: 474,  date: '2025/8/10',  tour: '"FEAR AND DREAMS" 世界巡回演唱会', city: '澳门', venue: '银河综艺馆' },
+] as const;
+
+// 巡演概览
+export const CONCERT_TOURS: Array<{ name: string; years: string; shows: number; cities: number }> = [
+  { name: 'Big Live 陈奕迅大个唱99', years: '1999', shows: 4, cities: 1 },
+  { name: '"The Easy Ride" 演唱会', years: '2001', shows: 9, cities: 1 },
+  { name: '"Third Encounter" 演唱会', years: '2003-2006', shows: 12, cities: 5 },
+  { name: '"Get A Life" 演唱会', years: '2006', shows: 10, cities: 3 },
+  { name: '"Eason\'s Moving On Stage" 世界巡回演唱会', years: '2007-2009', shows: 44, cities: 18 },
+  { name: '陈奕迅上海演唱会2006', years: '2006', shows: 3, cities: 1 },
+  { name: '"Feel Free! Feel Music!" 演唱会', years: '2011-2012', shows: 58, cities: 30 },
+  { name: '"DUO" 世界巡回演唱会', years: '2010-2012', shows: 77, cities: 36 },
+  { name: '"EASON\'s LIFE" 世界巡回演唱会', years: '2013-2016', shows: 82, cities: 33 },
+  { name: '"ANOTHER EASON\'s LIFE" 世界巡回演唱会', years: '2015-2016', shows: 41, cities: 32 },
+  { name: '"FEAR AND DREAMS" 世界巡回演唱会', years: '2022-2025', shows: 73, cities: 35 },
+  { name: '陈奕迅欧洲演唱会2010', years: '2010', shows: 1, cities: 1 },
+];

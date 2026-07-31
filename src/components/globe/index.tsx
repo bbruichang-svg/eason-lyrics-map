@@ -26,6 +26,7 @@ export default function Globe3D({
   focusLocation,
   cityPhase,
   activeGenre,
+  showConcerts,
 }: {
   selectedLocationId?: string;
   activeDecade?: string;
@@ -40,6 +41,7 @@ export default function Globe3D({
   focusLocation?: Location | null;
   cityPhase?: CityPhase;
   activeGenre?: MusicKind | null;
+  showConcerts?: boolean;
 }) {
   const handleHover = useCallback((location: Location | null) => onCityHover(location), [onCityHover]);
   const handleSelect = useCallback((location: Location) => onCitySelect(location), [onCitySelect]);
@@ -120,6 +122,7 @@ export default function Globe3D({
           bloomKey={bloomKey}
           cityPhase={cityPhase}
           activeGenre={activeGenre}
+          showConcerts={showConcerts}
         />
 
         <OrbitControls

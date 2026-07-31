@@ -12,6 +12,7 @@ import { CityMarkers } from './markers';
 import { GlobeArcs, ButterflyFlow } from './connections';
 import { CityPetalBurst } from './petals';
 import { LyricHalo } from './lyric-halo';
+import ConcertMarkers from './concert-markers';
 
 // Camera distance from the globe center when a city is focused. Closer than
 // the decade presets (~5.1) so the selected city fills more of the view.
@@ -58,6 +59,7 @@ export function GlobeGroup({
   bloomKey,
   cityPhase,
   activeGenre,
+  showConcerts,
 }: {
   selectedLocationId?: string;
   activeDecade?: string;
@@ -72,6 +74,7 @@ export function GlobeGroup({
   bloomKey: string;
   cityPhase?: CityPhase;
   activeGenre?: MusicKind | null;
+  showConcerts?: boolean;
 }) {
   const groupRef = useRef<THREE.Group>(null);
   const { camera } = useThree();
@@ -127,6 +130,7 @@ export function GlobeGroup({
       <EarthSphere />
       <CityMarkers selectedLocationId={selectedLocationId} interactive={explorerActive} onHover={onHover} onSelect={onSelect} checkedIds={checkedIds} wishedIds={wishedIds} activeGenre={activeGenre} />
       <GlobeArcs />
+      <ConcertMarkers visible={showConcerts ?? false} />
       {/* Surface bloom on the focused city - only spawns at 'petals' so the
           fly happens before the petals, matching the story beat order.
           Skipped under reduced-motion (decorative burst, not essential). */}

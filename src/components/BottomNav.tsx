@@ -1,13 +1,14 @@
 'use client';
 
 import { usePathname, useRouter } from 'next/navigation';
-import { Disc3, Map, Footprints } from 'lucide-react';
+import { Disc3, Map, Footprints, Ticket } from 'lucide-react';
 
 export default function BottomNav() {
   const router = useRouter();
   const pathname = usePathname();
   const isMap = pathname === '/';
   const isSongs = pathname === '/songs';
+  const isConcerts = pathname === '/concerts';
   const isProfile = pathname === '/profile';
 
   if (pathname === '/login' || pathname.startsWith('/checkin')) return null;
@@ -66,6 +67,18 @@ export default function BottomNav() {
         </span>
         <span>歌曲</span>
         {isSongs && underline}
+      </button>
+
+      <button onClick={() => router.push('/concerts')} style={navBtn(isConcerts)} aria-label="演唱会">
+        <Ticket
+          size={18}
+          style={{
+            color: isConcerts ? 'var(--concert-color)' : undefined,
+            transform: isConcerts ? 'scale(1.1)' : 'scale(1)',
+          }}
+        />
+        <span>演唱会</span>
+        {isConcerts && underline}
       </button>
 
       <button onClick={() => router.push('/profile')} style={navBtn(isProfile)} aria-label="我的足迹">
