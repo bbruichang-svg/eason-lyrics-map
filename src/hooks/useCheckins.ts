@@ -3,6 +3,10 @@
 import { useState, useCallback, useEffect } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/components/AuthProvider';
+// NOTE: addCheckin was removed — checkin/[id]/page.tsx inserts directly via
+// the supabase client (it needs finer control over photo upload + 23505
+// handling). If you need a programmatic checkin API here again, re-add it
+// alongside a real caller.
 
 export interface Checkin {
   id: string;
@@ -66,53 +70,10 @@ export function useCheckins() {
     [checkins]
   );
 
-  const addCheckin = useCallback(
-    async (locationId: string, content: string, photos: string[], checkType: 'real' | 'virtual' = 'virtual') => {
-      if (!user) throw new Error('Not logged in');
-
-      // locationId is a LOCATIONS slug; resolve to songs_places UUID (FK target).
-      // Decode in case a URL-encoded slug is passed through.
-      const slug = locationId.includes('%') ? decodeURIComponent(locationId) : locationId;
-      const { data: place } = await supabase
-        .from('songs_places')
-        .select('id')
-        .eq('slug', slug)
-        .single();
-      if (!place) throw new Error('该地点尚未同步到数据库');
-
-      const { data, error } = await supabase
-        .from('checkins')
-        .insert({
-          user_id: user.id,
-          place_id: place.id,
-          check_type: checkType,
-          check_note: content || null,
-          check_photos: photos.length > 0 ? photos : null,
-        })
-        .select()
-        .single();
-
-      if (error) throw error;
-
-      const newCheckin: Checkin = {
-        id: data.id,
-        locationId,
-        content: data.check_note,
-        photos: data.check_photos ?? [],
-        createdAt: data.created_at,
-        checkType: data.check_type,
-      };
-
-      setCheckins((prev) => [...prev, newCheckin]);
-      return newCheckin;
-    },
-    [user]
-  );
-
   const getCheckinsByLocation = useCallback(
     (locationId: string) => checkins.filter((c) => c.locationId === locationId),
     [checkins]
   );
 
-  return { checkins, loading, error, hasCheckedIn, addCheckin, getCheckinsByLocation };
+  return { checkins, loading, error, hasCheckedIn, getCheckinsByLocation };
 }

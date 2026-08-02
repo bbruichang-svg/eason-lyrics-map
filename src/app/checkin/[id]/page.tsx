@@ -94,42 +94,38 @@ function CheckinContent({ params }: { params: Promise<{ id: string }> }) {
   };
 
   const compressImage = async (file: File): Promise<File> => {
-    return new Promise((resolve) => {
-      const reader = new FileReader();
-      reader.readAsDataURL(file);
-      reader.onload = (e) => {
-        const img = new Image();
-        img.src = e.target?.result as string;
-        img.onload = () => {
-          const canvas = document.createElement('canvas');
-          let { width, height } = img;
-          const MAX = 1200;
-          if (width > MAX || height > MAX) {
-            if (width > height) { height = (height / width) * MAX; width = MAX; }
-            else { width = (width / height) * MAX; height = MAX; }
-          }
-          canvas.width = width;
-          canvas.height = height;
-          canvas.getContext('2d')!.drawImage(img, 0, 0, width, height);
-          canvas.toBlob((blob) => {
-            if (!blob) { resolve(file); return; }
-            if (blob.size > MAX_PHOTO_SIZE_BYTES) {
-              canvas.toBlob((b2) => {
-                resolve(new File([b2 ?? blob], file.name, { type: 'image/jpeg' }));
-              }, 'image/jpeg', 0.6);
-            } else {
-              resolve(new File([blob], file.name, { type: blob.type }));
-            }
-          }, 'image/webp', 0.8);
-        };
-        // If the image can't be decoded (corrupt/unsupported), fall back to the
-        // original file instead of leaving the promise pending forever (which
-        // would hang the whole submit on "提交中…").
-        img.onerror = () => resolve(file);
-      };
-      // FileReader failure should also fall back, not hang.
-      reader.onerror = () => resolve(file);
-    });
+    // Phone cameras write EXIF orientation tags; browsers used to ignore them,
+    // so portrait photos could end up rotated after re-encoding. Modern browsers
+    // support createImageBitmap({ imageOrientation: 'from-image' }) which
+    // bakes the EXIF rotation into the bitmap pixels. Fall back to a plain
+    // Image if the API is unavailable (older Safari/private mode).
+    try {
+      const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+      const canvas = document.createElement('canvas');
+      let { width, height } = bitmap;
+      const MAX = 1200;
+      if (width > MAX || height > MAX) {
+        if (width > height) { height = (height / width) * MAX; width = MAX; }
+        else { width = (width / height) * MAX; height = MAX; }
+      }
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return file;
+      ctx.drawImage(bitmap, 0, 0, width, height);
+      bitmap.close?.();
+      const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, 'image/webp', 0.8));
+      if (!blob) return file;
+      if (blob.size <= MAX_PHOTO_SIZE_BYTES) {
+        return new File([blob], file.name, { type: 'image/webp' });
+      }
+      const blob2 = await new Promise<Blob | null>((r) => canvas.toBlob(r, 'image/jpeg', 0.6));
+      return new File([blob2 ?? blob], file.name, { type: 'image/jpeg' });
+    } catch {
+      // Decode failed (corrupt/unsupported) — return the original file so
+      // submit doesn't hang. Server will reject if it's truly invalid.
+      return file;
+    }
   };
 
   const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -164,22 +160,27 @@ function CheckinContent({ params }: { params: Promise<{ id: string }> }) {
     setError(null);
 
     try {
-      const photoUrls: string[] = [];
-      let photoFailures = 0;
-      for (const photo of photoFiles) {
-        const compressed = await compressImage(photo);
-        const fileName = `${user.id}/${Date.now()}-${Math.random().toString(36).slice(2)}.webp`;
-        const { data: uploadData, error: uploadError } = await supabase.storage
-          .from('checkin-photos')
-          .upload(fileName, compressed, { contentType: 'image/webp', upsert: false });
-        if (uploadError || !uploadData) {
-          photoFailures++;
-          console.warn('[checkin] photo upload failed:', uploadError?.message);
-          continue;
-        }
-        const { data: urlData } = supabase.storage.from('checkin-photos').getPublicUrl(uploadData.path);
-        if (urlData) photoUrls.push(urlData.publicUrl);
-      }
+      // Compress + upload in parallel (was sequential). Storage uploads are
+      // the slowest step — parallelizing cuts wait time roughly N-fold for N
+      // photos. Order is preserved via the resolved array so the gallery stays
+      // in the order the user picked.
+      const uploaded = await Promise.all(
+        photoFiles.map(async (photo) => {
+          const compressed = await compressImage(photo);
+          const fileName = `${user.id}/${Date.now()}-${Math.random().toString(36).slice(2)}.webp`;
+          const { data: uploadData, error: uploadError } = await supabase.storage
+            .from('checkin-photos')
+            .upload(fileName, compressed, { contentType: 'image/webp', upsert: false });
+          if (uploadError || !uploadData) {
+            console.warn('[checkin] photo upload failed:', uploadError?.message);
+            return null;
+          }
+          const { data: urlData } = supabase.storage.from('checkin-photos').getPublicUrl(uploadData.path);
+          return urlData?.publicUrl ?? null;
+        })
+      );
+      const photoUrls = uploaded.filter((u): u is string => !!u);
+      const photoFailures = uploaded.length - photoUrls.length;
 
       // Route param `id` is a LOCATIONS slug; checkins.place_id is a songs_places
       // UUID (FK), so resolve slug → UUID before inserting.
