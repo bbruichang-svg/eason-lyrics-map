@@ -165,13 +165,18 @@ function CheckinContent({ params }: { params: Promise<{ id: string }> }) {
 
     try {
       const photoUrls: string[] = [];
+      let photoFailures = 0;
       for (const photo of photoFiles) {
         const compressed = await compressImage(photo);
         const fileName = `${user.id}/${Date.now()}-${Math.random().toString(36).slice(2)}.webp`;
-        const { data: uploadData } = await supabase.storage
+        const { data: uploadData, error: uploadError } = await supabase.storage
           .from('checkin-photos')
           .upload(fileName, compressed, { contentType: 'image/webp', upsert: false });
-        if (!uploadData) continue;
+        if (uploadError || !uploadData) {
+          photoFailures++;
+          console.warn('[checkin] photo upload failed:', uploadError?.message);
+          continue;
+        }
         const { data: urlData } = supabase.storage.from('checkin-photos').getPublicUrl(uploadData.path);
         if (urlData) photoUrls.push(urlData.publicUrl);
       }
@@ -206,6 +211,11 @@ function CheckinContent({ params }: { params: Promise<{ id: string }> }) {
       }
 
       setStep('success');
+      // Surface photo upload failures after a successful checkin submit —
+      // the checkin itself went through, but some photos may not have.
+      if (photoFailures > 0) {
+        setError(`打卡已提交，但 ${photoFailures} 张照片上传失败。`);
+      }
     } catch (err) {
       setError('打卡失败，请重试');
       console.error(err);

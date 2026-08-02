@@ -115,7 +115,7 @@ const COORDS: Record<string, { lat: number; lng: number; country: string }> = {
 
 // 解析后的城市聚合（来源 concerts.json，按场次降序）。
 const RAW: Array<[string, number, string[], string[], string, string]> = [
-  ['香港', 97, ['Big Live 陈奕迅大个唱99', '"The Easy Ride" 演唱会', '"Third Encounter" 演唱会', '"Eason\'s Moving On Stage" 世界巡回演唱会', '"DUO" 世界巡回演唱会', '"Feel Free! Feel Music!" 演唱会', '"EASON\'s LIFE" 世界巡回演唱会', '"FEAR AND DREAMS" 世界巡回演唱会'], ['红磡体育馆', '亚洲国际博览馆'], '1999/10/10', '2023/1/8'],
+  ['香港', 97, ['Big Live 陈奕迅大个唱99', '"The Easy Ride" 演唱会', '"Third Encounter" 演唱会', '"Get A Life" 演唱会', '"Eason\'s Moving On Stage" 世界巡回演唱会', '"DUO" 世界巡回演唱会', '"Feel Free! Feel Music!" 演唱会', '"EASON\'s LIFE" 世界巡回演唱会', '"FEAR AND DREAMS" 世界巡回演唱会'], ['红磡体育馆', '亚洲国际博览馆'], '1999/10/10', '2023/1/8'],
   ['澳门', 20, ['"DUO" 世界巡回演唱会', '"EASON\'s LIFE" 世界巡回演唱会', '"ANOTHER EASON\'s LIFE" 世界巡回演唱会', '"FEAR AND DREAMS" 世界巡回演唱会'], ['金光综艺馆', '澳门奥体中心运动场', '银河综艺馆'], '2010/12/11', '2025/8/9'],
   ['台北', 18, ['"Eason\'s Moving On Stage" 世界巡回演唱会', '"DUO" 世界巡回演唱会', '"EASON\'s LIFE" 世界巡回演唱会', '"ANOTHER EASON\'s LIFE" 世界巡回演唱会', '"FEAR AND DREAMS" 世界巡回演唱会'], ['中山足球场', '台北小巨蛋'], '2008/2/2', '2023/7/23'],
   ['北京', 13, ['"Eason\'s Moving On Stage" 世界巡回演唱会', '"DUO" 世界巡回演唱会', '"Feel Free! Feel Music!" 演唱会', '"EASON\'s LIFE" 世界巡回演唱会', '"ANOTHER EASON\'s LIFE" 世界巡回演唱会', '"FEAR AND DREAMS" 世界巡回演唱会'], ['工人体育场', '北京工人体育场', '五棵松体育馆', '国家体育场(鸟巢)', '华熙LIVE·五棵松'], '2008/9/28', '2025/7/20'],
@@ -160,7 +160,7 @@ const RAW: Array<[string, number, string[], string[], string, string]> = [
   ['济南', 2, ['"DUO" 世界巡回演唱会', '"Feel Free! Feel Music!" 演唱会'], ['济南奥体中心体育场'], '2010/8/14', '2011/11/26'],
   ['圣荷西', 2, ['"Eason\'s Moving On Stage" 世界巡回演唱会', '"DUO" 世界巡回演唱会'], ['San Jose State Event Center'], '2008/5/9', '2010/4/23'],
   ['沈阳', 2, ['"DUO" 世界巡回演唱会', '"Feel Free! Feel Music!" 演唱会'], ['沈阳奥体中心体育场'], '2010/8/21', '2011/11/19'],
-  ['大连', 2, ['"DUO" 世界巡回演唱会', '"Feel Free! Feel Music!" 演唱会'], ['大连体育中心体育场'], '2010/9/25', '2011/12/10'],
+  ['大连', 2, ['"DUO" 世界巡回演唱会', '"Feel Free! Feel Music!" 演唱会'], ['大连体育中心体育馆'], '2010/9/25', '2011/12/10'],
   ['青岛', 2, ['"DUO" 世界巡回演唱会', '"Feel Free! Feel Music!" 演唱会'], ['国信体育中心体育场', '青岛国信体育中心体育场'], '2010/10/2', '2011/12/17'],
   ['珀斯', 1, ['"EASON\'s LIFE" 世界巡回演唱会'], ['Challenge Stadium'], '2014/5/7', '2014/5/7'],
   ['台中', 1, ['"FEAR AND DREAMS" 世界巡回演唱会'], ['国立台湾大学综合体育馆'], '2023/8/12', '2023/8/12'],
@@ -195,7 +195,10 @@ const RAW: Array<[string, number, string[], string[], string, string]> = [
 ];
 
 export const CONCERT_CITIES: ConcertCity[] = RAW.map(([city, shows, tours, venues, firstShow, lastShow]) => {
-  const coord = COORDS[city] ?? { lat: 0, lng: 0, country: '未知' };
+  const coord = COORDS[city];
+  // Fail loud at module load if a RAW city isn't in COORDS — otherwise it
+  // would silently land at Null Island (0,0) on the globe with no signal.
+  if (!coord) throw new Error(`[concerts] missing coords for city: ${city}`);
   return {
     id: slug(city),
     city,
@@ -214,11 +217,19 @@ export const getConcertCityById = (id: string): ConcertCity | undefined =>
   CONCERT_CITIES.find((c) => c.id === id);
 
 // 统计
+// NOTE: /concerts page metadata (src/app/concerts/page.tsx) hardcodes these
+// numbers for SEO stability. Update both when the dataset changes.
 export const CONCERT_STATS = {
   totalShows: CONCERT_CITIES.reduce((s, c) => s + c.shows, 0),
   cities: CONCERT_CITIES.length,
   tours: [...new Set(CONCERT_CITIES.flatMap((c) => c.tours))].length,
-  yearRange: [1999, 2025] as const,
+  yearRange: (() => {
+    const years = CONCERT_CITIES.flatMap((c) => [
+      Number(c.firstShow.split('/')[0]),
+      Number(c.lastShow.split('/')[0]),
+    ]);
+    return [Math.min(...years), Math.max(...years)] as const;
+  })(),
 };
 
 // 里程碑（第 100/200/300/400/474 场）

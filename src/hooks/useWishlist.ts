@@ -132,16 +132,24 @@ export function useWishlist() {
           }
           if (resolved.length > 0) {
             // onConflict ignore: a slug already wished in cloud stays unique.
-            await supabase
+            const { error: upsertError } = await supabase
               .from('wishlist')
-              .upsert(resolved.map((place_id) => ({ user_id: user.id, place_id })), { onConflict: 'user_id,place_id', ignoreDuplicates: true })
-              .then(({ error }) => {
-                if (error) console.warn('[wishlist] migrate upsert failed:', error.message);
-              });
+              .upsert(resolved.map((place_id) => ({ user_id: user.id, place_id })), { onConflict: 'user_id,place_id', ignoreDuplicates: true });
+            if (upsertError) {
+              // Don't clear local — preserve the guest wishlist so the next
+              // login can retry the migration. Without this guard the local
+              // data would be lost with no recovery path.
+              console.warn('[wishlist] migrate upsert failed, keeping local wishlist:', upsertError.message);
+            } else {
+              // Cloud is now authoritative - clear the guest store so a re-login
+              // doesn't re-push stale local items.
+              persist([]);
+            }
+          } else {
+            // No resolvable slugs, but local had items (all skipped). Still
+            // clear to avoid re-trying unresolvable slugs every login.
+            persist([]);
           }
-          // Cloud is now authoritative - clear the guest store so a re-login
-          // doesn't re-push stale local items.
-          persist([]);
         }
       }
 
