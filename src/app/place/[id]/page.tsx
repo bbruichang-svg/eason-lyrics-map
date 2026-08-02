@@ -1,15 +1,20 @@
 'use client';
 
-import { useEffect, useState, use, useCallback } from 'react';
+import { useEffect, useState, use, useCallback, useMemo } from 'react';
 import Link from 'next/link';
 import { AuthProvider, useAuth } from '@/components/AuthProvider';
+import { useToast } from '@/components/ToastProvider';
 import { supabase } from '@/lib/supabase';
 import type { SongPlace, Comment, Profile } from '@/types/database';
 import { COMMENTS_PAGE_SIZE } from '@/utils/constants';
-import { decodeRouteParam } from '@/lib/utils';
-import { ArrowLeft, Send, Trash2, MessageCircle, AlertCircle, MapPin } from 'lucide-react';
+import { decodeRouteParam, distanceMeters } from '@/lib/utils';
+import { ArrowLeft, Send, Trash2, MessageCircle, AlertCircle, MapPin, Disc3, Navigation2, Images, Music } from 'lucide-react';
 import LoadingSpinner from '@/components/LoadingSpinner';
 import StateMessage from '@/components/StateMessage';
+import CoverImage from '@/components/CoverImage';
+import { getLocationById, LOCATIONS } from '@/data/locations';
+import { siblingCities } from '@/utils/music-kind';
+import { CONCERT_CITIES } from '@/data/concerts';
 
 interface CommentWithProfile extends Comment {
   profiles: Pick<Profile, 'nickname' | 'avatar_url'> | null;
@@ -19,15 +24,37 @@ function PlaceDetailContent({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const slug = decodeRouteParam(id);
   const { user } = useAuth();
+  const { toast } = useToast();
   const [place, setPlace] = useState<SongPlace | null>(null);
   const [comments, setComments] = useState<CommentWithProfile[]>([]);
   const [checkinCount, setCheckinCount] = useState(0);
+  const [photos, setPhotos] = useState<string[]>([]);
   const [newComment, setNewComment] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const [page, setPage] = useState(0);
   const [hasMore, setHasMore] = useState(true);
+
+  // Static Location (single source of truth per CLAUDE.md) bridges to
+  // lat/lng, songs[], siblingCities, and CONCERT_CITIES lookup. May be
+  // undefined if the slug exists in songs_places but not in LOCATIONS
+  // (rare — Supabase-only seed rows). All enrichment sections null-check.
+  const location = getLocationById(slug);
+
+  const siblings = useMemo(() => (location ? siblingCities(location) : []), [location]);
+  const nearby = useMemo(() => {
+    if (!location) return [];
+    return LOCATIONS
+      .filter((l) => l.id !== location.id)
+      .map((l) => ({ loc: l, dist: distanceMeters(location.lat, location.lng, l.lat, l.lng) }))
+      .sort((a, b) => a.dist - b.dist)
+      .slice(0, 3);
+  }, [location]);
+  const concertCity = useMemo(
+    () => (location ? CONCERT_CITIES.find((c) => c.city === location.city) : undefined),
+    [location],
+  );
 
   const typeLabels: Record<string, { label: string; color: string }> = {
     lyric: { label: '歌词地标', color: '#5b8fa8' },
@@ -61,7 +88,7 @@ function PlaceDetailContent({ params }: { params: Promise<{ id: string }> }) {
       setHasMore(typedData.length === COMMENTS_PAGE_SIZE);
       setPage(pageNum);
     }
-  }, []);
+  }, [setComments, setHasMore, setPage]);
 
   useEffect(() => {
     const load = async () => {
@@ -105,28 +132,82 @@ function PlaceDetailContent({ params }: { params: Promise<{ id: string }> }) {
     load();
   }, [slug, loadComments]);
 
+  // Visiting a place page counts as "I've seen new replies" — record a read
+  // timestamp so useMyComments (on profile) stops flagging this place.
+  // Namespaced by user id so accounts don't cross-contaminate. Best-effort:
+  // private mode / quota failures are silently ignored.
+  useEffect(() => {
+    if (!place || !user) return;
+    try {
+      localStorage.setItem(
+        `eason:comment-read:${user.id}:${place.id}`,
+        String(Date.now()),
+      );
+    } catch {
+      // ignore
+    }
+  }, [place, user]);
+
+  // Photos wall: pull recent checkins with photos for this place. Flatten
+  // check_photos arrays (each checkin may carry 0-3 photos), take the most
+  // recent 12 photos across all rows. RLS permits select on checkins.
+  useEffect(() => {
+    if (!place) return;
+    let cancelled = false;
+    const load = async () => {
+      const { data, error } = await supabase
+        .from('checkins')
+        .select('check_photos')
+        .eq('place_id', place.id)
+        .not('check_photos', 'is', null)
+        .order('created_at', { ascending: false })
+        .limit(8);
+      if (cancelled || error) return;
+      const urls: string[] = [];
+      for (const row of data ?? []) {
+        const arr = (row as { check_photos?: string[] | null }).check_photos;
+        if (!arr) continue;
+        for (const u of arr) {
+          if (urls.length >= 12) break;
+          if (u) urls.push(u);
+        }
+        if (urls.length >= 12) break;
+      }
+      if (!cancelled) setPhotos(urls);
+    };
+    load();
+    return () => { cancelled = true; };
+  }, [place]);
+
   const handleSubmit = async () => {
     if (!user || !newComment.trim() || !place) return;
     setSubmitting(true);
 
-    const { data, error } = await supabase
-      .from('comments')
-      .insert({
-        place_id: place.id,
-        user_id: user.id,
-        comment_content: newComment.trim(),
-      } as never)
-      .select(`
-        *,
-        profiles:user_id (nickname, avatar_url)
-      `)
-      .single();
+    try {
+      const { data, error } = await supabase
+        .from('comments')
+        .insert({
+          place_id: place.id,
+          user_id: user.id,
+          comment_content: newComment.trim(),
+        } as never)
+        .select(`
+          *,
+          profiles:user_id (nickname, avatar_url)
+        `)
+        .single();
 
-    if (!error && data) {
+      if (error || !data) {
+        toast('评论发送失败，请重试', { type: 'error' });
+        return;
+      }
       setComments((prev) => [data as unknown as CommentWithProfile, ...prev]);
       setNewComment('');
+    } catch {
+      toast('评论发送失败，请重试', { type: 'error' });
+    } finally {
+      setSubmitting(false);
     }
-    setSubmitting(false);
   };
 
   const handleDelete = async (commentId: string) => {
@@ -207,6 +288,25 @@ function PlaceDetailContent({ params }: { params: Promise<{ id: string }> }) {
                 {place.place_story}
               </p>
             )}
+            {concertCity && (
+              <Link
+                href="/concerts"
+                className="block text-xs leading-relaxed rounded-lg p-3 transition hover:brightness-110"
+                style={{
+                  color: 'var(--text-secondary)',
+                  background: 'rgba(255,131,90,0.08)',
+                  border: '1px solid rgba(255,131,90,0.2)',
+                }}
+              >
+                <span className="inline-flex items-center gap-1.5 font-medium" style={{ color: 'var(--concert-color)' }}>
+                  <Disc3 size={12} />
+                  巡演城市
+                </span>
+                <span className="mt-1 block">
+                  这座城市共 {concertCity.shows} 场演唱会 · {concertCity.firstShow.split('/')[0]}–{concertCity.lastShow.split('/')[0]} · 查看时间线 →
+                </span>
+              </Link>
+            )}
             <Link
               href={`/checkin/${place.slug}`}
               className="block text-center w-full py-3 rounded-full text-sm font-semibold transition-all hover:brightness-110"
@@ -216,7 +316,106 @@ function PlaceDetailContent({ params }: { params: Promise<{ id: string }> }) {
             </Link>
           </div>
 
-          {/* Comments section */}
+          {/* Photos wall: recent checkin photos at this place. */}
+          <div className="rounded-2xl p-4" style={{ background: 'var(--bg-surface)', border: '1px solid var(--border)' }}>
+            <div className="flex items-center gap-2 mb-3">
+              <Images size={13} style={{ color: 'var(--primary)' }} />
+              <span className="text-xs font-medium font-display" style={{ color: 'var(--text-primary)' }}>
+                照片墙
+              </span>
+              {photos.length > 0 && (
+                <span className="font-numeric text-[10px] ml-auto" style={{ color: 'var(--text-muted)' }}>{photos.length}</span>
+              )}
+            </div>
+            {photos.length === 0 ? (
+              <p className="text-xs text-center py-4" style={{ color: 'var(--text-muted)' }}>
+                还没有照片，去打卡留下第一张
+              </p>
+            ) : (
+              <div className="grid grid-cols-4 gap-1.5">
+                {photos.map((url, i) => (
+                  <a
+                    key={`${url}-${i}`}
+                    href={url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="block aspect-square rounded-md overflow-hidden transition hover:brightness-110"
+                    style={{ background: 'var(--glass-bg)' }}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element -- 照片来自 supabase storage CDN，原生 img 避免 next/image 远程域名配置 */}
+                    <img src={url} alt="" className="w-full h-full object-cover" loading="lazy" />
+                  </a>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Sibling cities: other Locations that share a song with this one. */}
+          {siblings.length > 0 && (
+            <div className="rounded-2xl p-4" style={{ background: 'var(--bg-surface)', border: '1px solid var(--border)' }}>
+              <div className="flex items-center gap-2 mb-3">
+                <Music size={13} style={{ color: 'var(--lyric-color)' }} />
+                <span className="text-xs font-medium font-display" style={{ color: 'var(--text-primary)' }}>
+                  同首歌 · 其他城市
+                </span>
+                <span className="font-numeric text-[10px] ml-auto" style={{ color: 'var(--text-muted)' }}>{siblings.length}</span>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {siblings.map((sib) => (
+                  <Link
+                    key={sib.id}
+                    href={`/place/${sib.id}`}
+                    className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] transition hover:brightness-110"
+                    style={{
+                      background: 'rgba(244,143,177,0.08)',
+                      border: '1px solid rgba(244,143,177,0.2)',
+                      color: 'var(--text-secondary)',
+                    }}
+                  >
+                    {sib.city}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Nearby places: 3 closest LOCATIONS by distance. */}
+          {nearby.length > 0 && (
+            <div className="rounded-2xl p-4" style={{ background: 'var(--bg-surface)', border: '1px solid var(--border)' }}>
+              <div className="flex items-center gap-2 mb-3">
+                <Navigation2 size={13} style={{ color: 'var(--accent)' }} />
+                <span className="text-xs font-medium font-display" style={{ color: 'var(--text-primary)' }}>
+                  附近点位
+                </span>
+              </div>
+              <div className="space-y-2">
+                {nearby.map(({ loc, dist }) => {
+                  const distLabel = dist < 1000
+                    ? `${Math.round(dist)} m`
+                    : dist < 100000
+                      ? `${(dist / 1000).toFixed(0)} km`
+                      : `${Math.round(dist / 1000).toLocaleString()} km`;
+                  return (
+                    <Link
+                      key={loc.id}
+                      href={`/place/${loc.id}`}
+                      className="flex items-center gap-3 rounded-xl p-2.5 transition hover:brightness-110"
+                      style={{ background: 'var(--glass-bg)', border: '1px solid var(--glass-border)' }}
+                    >
+                      <div className="relative w-10 h-10 rounded-lg overflow-hidden shrink-0">
+                        <CoverImage src={loc.cover} alt="" fill sizes="40px" className="object-cover" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm font-medium truncate" style={{ color: 'var(--text-primary)' }}>{loc.name}</p>
+                        <p className="text-[10px]" style={{ color: 'var(--text-muted)' }}>{loc.city} · {loc.country}</p>
+                      </div>
+                      <span className="font-numeric shrink-0 text-[10px]" style={{ color: 'var(--text-muted)' }}>{distLabel}</span>
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+          )}
           <div className="rounded-2xl p-4" style={{ background: 'var(--bg-surface)', border: '1px solid var(--border)' }}>
             <div className="flex items-center gap-2 mb-4">
               <MessageCircle size={13} style={{ color: 'var(--primary)' }} />
