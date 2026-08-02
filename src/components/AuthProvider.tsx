@@ -43,7 +43,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         });
         if (!mounted) return;
         if (error) {
-          console.warn('[dev auto-login] failed:', error.message);
+          // Network errors (WSL 443 blocked, VPN down, project paused) spam
+          // the console every page load with no user-actionable signal.
+          // AuthRetryableFetchError / TypeError "Failed to fetch" → silent
+          // in dev; other errors (wrong password, etc.) still log.
+          const isNetwork =
+            error.name === 'AuthRetryableFetchError' ||
+            error.message === 'Failed to fetch' ||
+            error.message.toLowerCase().includes('fetch');
+          if (isNetwork && process.env.NODE_ENV === 'development') {
+            // once per session, not every retry
+            if (!sessionStorage.getItem('__auth_net_warned')) {
+              console.warn('[dev auto-login] network unreachable - supabase requests failing silently');
+              sessionStorage.setItem('__auth_net_warned', '1');
+            }
+          } else {
+            console.warn('[dev auto-login] failed:', error.message);
+          }
         } else {
           setUser(data.user);
         }
