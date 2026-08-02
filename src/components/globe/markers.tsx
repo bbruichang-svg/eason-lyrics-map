@@ -103,8 +103,8 @@ function markerStyle(item: MarkerItem, selected: boolean, isChecked: boolean, is
   return {
     color,
     bloomColor,
-    core: selected ? 0.052 : isChecked || item.cluster ? 0.046 : featured ? 0.034 : 0.021,
-    ring: selected ? 0.18 : isChecked || item.cluster ? 0.155 : featured ? 0.125 : 0.075,
+    core: selected ? 0.034 : isChecked || item.cluster ? 0.030 : featured ? 0.022 : 0.014,
+    ring: selected ? 0.120 : isChecked || item.cluster ? 0.102 : featured ? 0.082 : 0.050,
     opacity: selected ? 1 : isChecked || item.cluster ? 0.94 : featured ? 0.82 : 0.42,
     featured,
     isChecked,
@@ -230,8 +230,8 @@ function CityMarker({ item, selected, interactive, onHover, onSelect, isChecked,
         const phase = ((clock.elapsedTime + item.lat) % period) / period;
         // Smaller expansion range + lower peak opacity so the sonar ring
         // reads as a subtle pulse at the point, not a wide halo sweeping out.
-        diffuseRef.current.scale.setScalar(1 + phase * 1.2);
-        if (m) m.opacity = (1 - phase) * 0.25 * frontOpacity * (1 - dimProgress.current);
+        diffuseRef.current.scale.setScalar(1 + phase * 0.8);
+        if (m) m.opacity = (1 - phase) * 0.22 * frontOpacity * (1 - dimProgress.current);
       }
     }
 
@@ -243,10 +243,10 @@ function CityMarker({ item, selected, interactive, onHover, onSelect, isChecked,
       petalsRef.current.children.forEach((child, i) => {
         const mesh = child as THREE.Mesh;
         const angle = (i / 6) * Math.PI * 2;
-        const radius = 0.05 + op * 0.09;
+        const radius = 0.035 + op * 0.06;
         mesh.position.set(Math.cos(angle) * radius, Math.sin(angle) * radius, 0.02);
         mesh.rotation.z = angle + Math.PI / 2 + op * 0.4;
-        const s = (0.5 + op * 0.7) * 0.04;
+        const s = (0.5 + op * 0.7) * 0.028;
         mesh.scale.set(s, s, s);
         const m = mesh.material as THREE.MeshBasicMaterial;
         if (m) m.opacity = op * 0.85 * frontOpacity;
@@ -302,7 +302,7 @@ function CityMarker({ item, selected, interactive, onHover, onSelect, isChecked,
       </mesh>
 
       {(style.featured || item.cluster || selected) && (
-        <mesh ref={outerRingRef} scale={1.45}>
+        <mesh ref={outerRingRef} scale={1.3}>
           <ringGeometry args={[style.ring * 1.06, style.ring * 1.22, 52]} />
           <meshBasicMaterial
             color={style.color}
@@ -320,7 +320,7 @@ function CityMarker({ item, selected, interactive, onHover, onSelect, isChecked,
         <meshBasicMaterial color={style.color} transparent opacity={activeOpacity} blending={THREE.AdditiveBlending} />
       </mesh>
 
-      <mesh ref={coreGlowRef} position={[0, 0, 0.014]} scale={hovered || selected ? 4.0 : style.featured ? 2.9 : 2.0}>
+      <mesh ref={coreGlowRef} position={[0, 0, 0.014]} scale={hovered || selected ? 3.0 : style.featured ? 2.2 : 1.6}>
         <sphereGeometry args={[style.core, 18, 18]} />
         <meshBasicMaterial
           color={style.color}
@@ -349,7 +349,7 @@ function CityMarker({ item, selected, interactive, onHover, onSelect, isChecked,
       {/* Halo for checked (gold) / wished (pink) markers */}
       {(isChecked || isWished) && (
         <mesh ref={checkedRingRef} position={[0, 0, 0.014]} scale={1}>
-          <ringGeometry args={[style.ring * 1.5, style.ring * 1.8, 48]} />
+          <ringGeometry args={[style.ring * 1.25, style.ring * 1.5, 48]} />
           <meshBasicMaterial
             color={isChecked ? '#5CEBFF' : '#F48FB1'}
             transparent
