@@ -22,11 +22,28 @@ export interface ConcertCity {
   venues: string[];
   firstShow: string;
   lastShow: string;
+  // Distinct decades (e.g. [1990, 2000, 2010, 2020] for 香港) this city had
+  // shows in, derived from firstShow/lastShow range overlap. Powers the
+  // decade-filtered concert layer on the globe.
+  decadesActive: number[];
 }
 
 function slug(city: string): string {
   // 城市名用拼音 slug（与 locations.ts 的 slug() 一致风格）；简单音译 fallback。
   return city.replace(/\s+/g, '-').toLowerCase();
+}
+
+// Distinct decades spanned by [firstShow, lastShow] (range overlap, not
+// firstShow-only — 香港 1999-2023 should appear in 90s/00s/10s/20s).
+function decadesInRange(firstShow: string, lastShow: string): number[] {
+  const start = Number(firstShow.split('/')[0]);
+  const end = Number(lastShow.split('/')[0]);
+  const out: number[] = [];
+  for (let y = start; y <= end; y++) {
+    const d = Math.floor(y / 10) * 10;
+    if (!out.includes(d)) out.push(d);
+  }
+  return out;
 }
 
 // 城市经纬度表（WGS84 近似，城市中心点）。国内/海外常见城市手填。
@@ -210,6 +227,7 @@ export const CONCERT_CITIES: ConcertCity[] = RAW.map(([city, shows, tours, venue
     venues,
     firstShow,
     lastShow,
+    decadesActive: decadesInRange(firstShow, lastShow),
   };
 });
 

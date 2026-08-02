@@ -1,22 +1,18 @@
 import Link from 'next/link';
 import BottomNav from '@/components/BottomNav';
 import {
-  CONCERT_CITIES,
   CONCERT_MILESTONES,
   CONCERT_STATS,
-  CONCERT_TOURS,
 } from '@/data/concerts';
+import ConcertExplorer from './ConcertExplorer';
 
 // Concert-tour timeline page. Surfaces the second dataset (77 tour cities /
 // 414 shows) that's also rendered on the globe as the concert-marker layer.
-// Two views: milestones (100/200/300/400/474 - the "trail") and tour-by-tour
-// breakdown. All static data → server component, prerendered at build time.
+// Server component: renders header + milestones (static, prerendered at build
+// time). The Tours/Cities lists below are delegated to ConcertExplorer, a
+// client component, because they support decade + tour filtering.
 
 const MILESTONE_COLOR = 'var(--concert-color)';
-
-function parseYear(dateStr: string): number {
-  return Number.parseInt(dateStr.split('/')[0], 10) || 0;
-}
 
 export const metadata = {
   title: '演唱会足迹 - Eason歌词足迹打卡地图',
@@ -24,8 +20,6 @@ export const metadata = {
 };
 
 export default function ConcertsPage() {
-  const cities = [...CONCERT_CITIES].sort((a, b) => b.shows - a.shows);
-  const tours = [...CONCERT_TOURS].sort((a, b) => b.shows - a.shows);
   const milestones = [...CONCERT_MILESTONES].sort((a, b) => a.number - b.number);
   const yearSpan = `${CONCERT_STATS.yearRange[0]}–${CONCERT_STATS.yearRange[1]}`;
 
@@ -103,76 +97,9 @@ export default function ConcertsPage() {
           </ol>
         </section>
 
-        {/* Tours ranked by show count. The bar length mirrors each tour's
-            share of total shows. */}
-        <section className="mt-10">
-          <h2 className="text-[10px] uppercase tracking-[0.44em] text-slate-500">巡演 · Tours</h2>
-          <ul className="mt-4 space-y-2">
-            {tours.map((tour) => {
-              const pct = (tour.shows / CONCERT_STATS.totalShows) * 100;
-              return (
-                <li
-                  key={tour.name}
-                  className="hud-panel animate-fade-in rounded-lg p-3"
-                >
-                  <div className="flex items-baseline justify-between gap-3">
-                    <span className="truncate text-sm text-slate-200">{tour.name}</span>
-                    <span className="font-numeric shrink-0 text-xs text-slate-500">
-                      {tour.years} · {tour.shows} 场 · {tour.cities} 城
-                    </span>
-                  </div>
-                  <div className="mt-2 h-1 w-full overflow-hidden rounded-full" style={{ background: 'rgba(247,247,247,0.08)' }}>
-                    <div
-                      className="h-full rounded-full"
-                      style={{ width: `${pct}%`, background: MILESTONE_COLOR, boxShadow: '0 0 8px rgba(255,131,90,0.55)' }}
-                    />
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-
-        {/* Cities ranked by show count. The top entry (香港, 97 shows) is the
-            de facto "home court" - flagged separately to break the visual
-            monotony of a long ranked list. */}
-        <section className="mt-10">
-          <h2 className="text-[10px] uppercase tracking-[0.44em] text-slate-500">城市 · Cities</h2>
-          <ul className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
-            {cities.map((c, idx) => (
-              <li
-                key={c.id}
-                className="hud-panel animate-fade-in flex items-center gap-3 rounded-lg p-3"
-              >
-                <span
-                  className="font-numeric w-6 shrink-0 text-right text-xs"
-                  style={{ color: idx === 0 ? MILESTONE_COLOR : 'var(--text-muted)' }}
-                >
-                  {idx + 1}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-baseline justify-between gap-2">
-                    <span className="truncate text-sm text-slate-200">
-                      {c.city}
-                      {idx === 0 && (
-                        <span
-                          className="ml-2 rounded-full px-1.5 py-0.5 text-[9px] uppercase tracking-[0.2em]"
-                          style={{ background: 'rgba(255,131,90,0.15)', color: MILESTONE_COLOR }}
-                        >
-                          Home Court
-                        </span>
-                      )}
-                    </span>
-                    <span className="font-numeric shrink-0 text-xs text-slate-400">{c.shows} 场</span>
-                  </div>
-                  <div className="mt-0.5 truncate text-[11px] text-slate-500">
-                    {c.country} · {parseYear(c.firstShow)}–{parseYear(c.lastShow)}
-                  </div>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </section>
+        {/* Tours + Cities lists with decade/tour filtering. Client component
+            because the filters need interactivity; everything above is static. */}
+        <ConcertExplorer />
       </div>
 
       <BottomNav />

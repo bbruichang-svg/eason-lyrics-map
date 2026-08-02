@@ -130,7 +130,7 @@ export function GlobeGroup({
       <EarthSphere />
       <CityMarkers selectedLocationId={selectedLocationId} interactive={explorerActive} onHover={onHover} onSelect={onSelect} checkedIds={checkedIds} wishedIds={wishedIds} activeGenre={activeGenre} />
       <GlobeArcs />
-      <ConcertMarkers visible={showConcerts ?? false} />
+      <ConcertMarkers visible={showConcerts ?? false} activeDecade={activeDecade} />
       {/* Surface bloom on the focused city - only spawns at 'petals' so the
           fly happens before the petals, matching the story beat order.
           Skipped under reduced-motion (decorative burst, not essential). */}
