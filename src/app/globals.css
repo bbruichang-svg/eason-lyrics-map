@@ -87,6 +87,7 @@
 
   /* ▸ 状态色 */
   --checked:       #5CEBFF;
+  --checked-rgb:   92, 235, 255;
   --danger:        #b94339;
   --danger-rgb:    185, 67, 57;
   --warning:       #FF835A;

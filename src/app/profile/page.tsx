@@ -6,6 +6,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { MapPin, Disc3, Edit3, ArrowLeft, Trophy, Heart, MessageCircle } from 'lucide-react';
 import { AuthProvider, useAuth } from '@/components/AuthProvider';
+import { useToast } from '@/components/ToastProvider';
 import CoverImage from '@/components/CoverImage';
 import { supabase } from '@/lib/supabase';
 import { LOCATIONS } from '@/data/locations';
@@ -92,15 +93,16 @@ function AchievementsPanel({ checkins }: { checkins: ReturnType<typeof useChecki
           Matched by city name; a concert city without a lyric landmark can't
           be "visited" via checkins, so it stays aspirational. */}
       <div className="hud-panel hud-corners rounded-lg p-4">
-        <div className="flex items-center justify-between">
+        <Link href="/concerts" className="flex items-center justify-between transition hover:brightness-110">
           <div className="flex items-center gap-2 text-sm" style={{ color: 'var(--text-primary)' }}>
             <Disc3 size={14} style={{ color: 'var(--primary)' }} />
             巡演足迹
+            <span className="text-[10px]" style={{ color: 'var(--text-muted)' }}>查看时间线 →</span>
           </div>
           <span className="font-numeric text-xs" style={{ color: 'var(--text-muted)' }}>
             {a.concertCitiesVisited}/{a.concertCitiesTotal} 城
           </span>
-        </div>
+        </Link>
         <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full" style={{ background: 'rgba(247,247,247,0.08)' }}>
           <div
             className="h-full rounded-full transition-all duration-500"
@@ -272,9 +274,15 @@ function WishlistPanel({
                   <button onClick={() => onToggleWish(loc.id)} aria-label={`将${loc.name}移出想去清单`} className="shrink-0 transition-all hover:scale-110">
                     <Heart size={16} style={{ color: '#b54b4b', fill: '#b54b4b' }} />
                   </button>
-                  <button onClick={() => onGoToCheckin(loc.id)} className="shrink-0 px-3 py-1.5 rounded-full text-[10px] font-semibold" style={{ background: 'var(--gradient-glow)', color: '#1a1512' }}>
-                    去打卡
-                  </button>
+                  {checkedIds.has(loc.id) ? (
+                    <button onClick={() => onGoToCheckin(loc.id)} className="shrink-0 px-3 py-1.5 rounded-full text-[10px] font-semibold" style={{ background: 'rgba(var(--checked-rgb),0.15)', color: 'var(--checked)', border: '1px solid rgba(var(--checked-rgb),0.3)' }}>
+                      已点亮 · 查看
+                    </button>
+                  ) : (
+                    <button onClick={() => onGoToCheckin(loc.id)} className="shrink-0 px-3 py-1.5 rounded-full text-[10px] font-semibold" style={{ background: 'var(--gradient-glow)', color: '#1a1512' }}>
+                      去打卡
+                    </button>
+                  )}
                 </div>
               ))}
             </div>
@@ -288,7 +296,8 @@ function WishlistPanel({
 function ProfileContent() {
   const { user, loading: authLoading } = useAuth();
   const router = useRouter();
-  const { checkins, error: checkinsError } = useCheckins();
+  const { toast } = useToast();
+  const { checkins, loading: checkinsLoading, error: checkinsError } = useCheckins();
   const { wishlist: wishedIds, toggle: toggleWish } = useWishlist();
   const { comments: myComments, loading: commentsLoading, error: commentsError, newReplyCount } = useMyComments();
   const [profile, setProfile] = useState<Profile | null>(null);
@@ -327,13 +336,23 @@ function ProfileContent() {
   const saveProfile = async () => {
     if (!user || !nickname.trim()) return;
     setSaving(true);
-    await supabase
-      .from('profiles')
-      .update({ nickname: nickname.trim(), user_bio: bio || null })
-      .eq('user_id', user.id);
-    setProfile((prev) => prev ? { ...prev, nickname: nickname.trim(), user_bio: bio || null } : prev);
-    setEditing(false);
-    setSaving(false);
+    try {
+      const { error } = await supabase
+        .from('profiles')
+        .update({ nickname: nickname.trim(), user_bio: bio || null })
+        .eq('user_id', user.id);
+      if (error) {
+        toast('昵称保存失败，请重试', { type: 'error' });
+        return;
+      }
+      setProfile((prev) => prev ? { ...prev, nickname: nickname.trim(), user_bio: bio || null } : prev);
+      setEditing(false);
+      toast('已保存', { type: 'success' });
+    } catch {
+      toast('昵称保存失败，请重试', { type: 'error' });
+    } finally {
+      setSaving(false);
+    }
   };
 
   // Stats
@@ -354,6 +373,8 @@ function ProfileContent() {
     { label: 'Eason传奇', min: 40, icon: '👑' },
   ];
   const currentTier = [...tiers].reverse().find((t) => checkins.length >= t.min) ?? tiers[0];
+  const nextTier = tiers.find((t) => checkins.length < t.min);
+  const isMaxTier = !nextTier;
 
   if (authLoading) return <ProfileSkeleton />;
 
@@ -502,19 +523,26 @@ function ProfileContent() {
               <div className="flex-1">
                 <p className="text-xs font-semibold" style={{ color: 'var(--text-primary)' }}>
                   {currentTier.label}
+                  {isMaxTier && (
+                    <span className="ml-1.5 text-[10px]" style={{ color: 'var(--checked)' }}>· 已满级 ✨</span>
+                  )}
                 </p>
                 <div className="h-1.5 rounded-full mt-1 overflow-hidden" style={{ background: 'var(--border)' }}>
                   <div
                     className="h-full rounded-full"
                     style={{
-                      width: `${Math.min((checkins.length / 40) * 100, 100)}%`,
+                      width: isMaxTier
+                        ? '100%'
+                        : `${Math.min((checkins.length / (nextTier!.min)) * 100, 100)}%`,
                       background: 'var(--gradient-glow)',
                       transition: 'width 0.6s ease',
                     }}
                   />
                 </div>
               </div>
-              <span className="text-[10px]" style={{ color: 'var(--text-muted)' }}>{checkins.length}/40</span>
+              <span className="text-[10px]" style={{ color: 'var(--text-muted)' }}>
+                {isMaxTier ? `${checkins.length} 城` : `${checkins.length}/${nextTier!.min}`}
+              </span>
             </div>
           </div>
 
@@ -623,14 +651,20 @@ function ProfileContent() {
             <WishlistPanel
               wishedIds={wishedIds}
               checkedIds={checkedIds}
-              onToggleWish={toggleWish}
-              onGoToCheckin={(slug) => router.push(`/checkin/${slug}`)}
+              onToggleWish={async (id) => {
+                try {
+                  await toggleWish(id);
+                } catch {
+                  toast('同步失败，已恢复本地', { type: 'error' });
+                }
+              }}
+              onGoToCheckin={(slug) => router.push(checkedIds.has(slug) ? `/place/${slug}` : `/checkin/${slug}`)}
             />
           )}
 
           {/* Achievements */}
           {activeTab === 'achievements' && (
-            <AchievementsPanel checkins={checkins} />
+            checkinsLoading ? <SkeletonList count={4} /> : <AchievementsPanel checkins={checkins} />
           )}
 
           {/* My comments */}
@@ -645,7 +679,9 @@ function ProfileContent() {
           {/* Timeline */}
           {activeTab === 'timeline' && (
             <div className="space-y-2.5">
-              {checkins.length === 0 ? (
+              {checkinsLoading ? (
+                <SkeletonList count={4} />
+              ) : checkins.length === 0 ? (
                 <StateMessage
                   icon={Disc3}
                   title="还没有足迹"

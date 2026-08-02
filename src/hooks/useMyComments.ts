@@ -91,11 +91,28 @@ export function useMyComments() {
         if (!cur || c.created_at > cur) latestMineByPlace.set(c.place_id, c.created_at);
       }
 
+      // Per-place read timestamps written by /place/[id] when the user visits.
+      // A reply only counts as "new" if it landed AFTER the user's last visit.
+      // Best-effort: if localStorage is unavailable (private mode), treat all
+      // unseen replies as new (prior behavior).
+      const readAtMsByPlace = new Map<string, number>();
+      try {
+        for (const pid of placeIds) {
+          const v = Number(localStorage.getItem(`eason:comment-read:${user.id}:${pid}`) ?? 0);
+          if (v > 0) readAtMsByPlace.set(pid, v);
+        }
+      } catch {
+        // ignore — localStorage may throw in private mode / sandboxed iframes
+      }
+
       setComments(
         mine.map((c) => {
           const place = c.songs_places as { slug?: string; city_name?: string } | null;
           const myLatest = latestMineByPlace.get(c.place_id) ?? c.created_at;
           const otherLatest = latestOtherByPlace.get(c.place_id);
+          const readAtMs = readAtMsByPlace.get(c.place_id) ?? 0;
+          const isNewSinceMyLast = !!otherLatest && otherLatest > myLatest;
+          const isNewSinceRead = !readAtMs || Date.parse(otherLatest ?? '') > readAtMs;
           return {
             id: c.id,
             placeId: c.place_id,
@@ -103,7 +120,7 @@ export function useMyComments() {
             cityName: place?.city_name ?? '',
             content: c.comment_content,
             createdAt: c.created_at,
-            hasNewReply: !!otherLatest && otherLatest > myLatest,
+            hasNewReply: isNewSinceMyLast && isNewSinceRead,
           };
         }),
       );
