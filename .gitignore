@@ -42,3 +42,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Claude Code ephemeral planning docs (per-task scratch, not source of truth)
+.claude/plans/

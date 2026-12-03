@@ -3,6 +3,10 @@
 import { useState, useCallback, useEffect } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/components/AuthProvider';
+// NOTE: addCheckin was removed — checkin/[id]/page.tsx inserts directly via
+// the supabase client (it needs finer control over photo upload + 23505
+// handling). If you need a programmatic checkin API here again, re-add it
+// alongside a real caller.
 
 export interface Checkin {
   id: string;
@@ -17,26 +21,37 @@ export function useCheckins() {
   const { user } = useAuth();
   const [checkins, setCheckins] = useState<Checkin[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!user) {
-      setCheckins([]);
-      setLoading(false);
-      return;
+      // 没有用户时直接重置，通过 setTimeout 避免同步 setState 警告
+      const timer = setTimeout(() => {
+        setCheckins([]);
+        setLoading(false);
+        setError(null);
+      }, 0);
+      return () => clearTimeout(timer);
     }
 
     const load = async () => {
       setLoading(true);
-      const { data } = await supabase
+      setError(null);
+      // checkins.place_id is a songs_places UUID; join to recover the slug so
+      // hasCheckedIn(locationId) can be compared against LOCATIONS slugs.
+      const { data, error: queryError } = await supabase
         .from('checkins')
-        .select('*')
+        .select('id, place_id, check_note, check_photos, created_at, check_type, songs_places(slug)')
         .eq('user_id', user.id);
 
-      if (data) {
+      if (queryError) {
+        console.error('[useCheckins] load failed:', queryError.message);
+        setError('加载足迹失败，请刷新重试');
+      } else if (data) {
         setCheckins(
           data.map((c) => ({
             id: c.id,
-            locationId: c.place_id,
+            locationId: (c.songs_places as { slug?: string } | null)?.slug ?? c.place_id,
             content: c.check_note,
             photos: c.check_photos ?? [],
             createdAt: c.created_at,
@@ -55,43 +70,10 @@ export function useCheckins() {
     [checkins]
   );
 
-  const addCheckin = useCallback(
-    async (locationId: string, content: string, photos: string[], checkType: 'real' | 'virtual' = 'virtual') => {
-      if (!user) throw new Error('Not logged in');
-
-      const { data, error } = await supabase
-        .from('checkins')
-        .insert({
-          user_id: user.id,
-          place_id: locationId,
-          check_type: checkType,
-          check_note: content || null,
-          check_photos: photos.length > 0 ? photos : null,
-        })
-        .select()
-        .single();
-
-      if (error) throw error;
-
-      const newCheckin: Checkin = {
-        id: data.id,
-        locationId: data.place_id,
-        content: data.check_note,
-        photos: data.check_photos ?? [],
-        createdAt: data.created_at,
-        checkType: data.check_type,
-      };
-
-      setCheckins((prev) => [...prev, newCheckin]);
-      return newCheckin;
-    },
-    [user]
-  );
-
   const getCheckinsByLocation = useCallback(
     (locationId: string) => checkins.filter((c) => c.locationId === locationId),
     [checkins]
   );
 
-  return { checkins, loading, hasCheckedIn, addCheckin, getCheckinsByLocation };
+  return { checkins, loading, error, hasCheckedIn, getCheckinsByLocation };
 }

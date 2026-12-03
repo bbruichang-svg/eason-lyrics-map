@@ -1,0 +1,2486 @@
+[
+ {
+  "date": "1999/10/7",
+  "tour": "Big Live 陈奕迅大个唱99",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "1999/10/8",
+  "tour": "Big Live 陈奕迅大个唱99",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "1999/10/9",
+  "tour": "Big Live 陈奕迅大个唱99",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "1999/10/10",
+  "tour": "Big Live 陈奕迅大个唱99",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2001/11/9",
+  "tour": "\"The Easy Ride\" 演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2001/11/10",
+  "tour": "\"The Easy Ride\" 演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2001/11/11",
+  "tour": "\"The Easy Ride\" 演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2001/11/12",
+  "tour": "\"The Easy Ride\" 演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2001/11/13",
+  "tour": "\"The Easy Ride\" 演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2001/11/14",
+  "tour": "\"The Easy Ride\" 演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2001/11/15",
+  "tour": "\"The Easy Ride\" 演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2001/11/16",
+  "tour": "\"The Easy Ride\" 演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2001/11/17",
+  "tour": "\"The Easy Ride\" 演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2003/2/16",
+  "tour": "\"Third Encounter\" 演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2003/2/17",
+  "tour": "\"Third Encounter\" 演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2003/2/18",
+  "tour": "\"Third Encounter\" 演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2003/2/19",
+  "tour": "\"Third Encounter\" 演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2003/2/20",
+  "tour": "\"Third Encounter\" 演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2003/11/27",
+  "tour": "\"Third Encounter\" 演唱会",
+  "city": "拉斯维加斯",
+  "venue": "Theatre for the Performing Arts"
+ },
+ {
+  "date": "2003/11/28",
+  "tour": "\"Third Encounter\" 演唱会",
+  "city": "拉斯维加斯",
+  "venue": "Theatre for the Performing Arts"
+ },
+ {
+  "date": "2003/11/29",
+  "tour": "\"Third Encounter\" 演唱会",
+  "city": "拉斯维加斯",
+  "venue": "Theatre for the Performing Arts"
+ },
+ {
+  "date": "2005/7/30",
+  "tour": "\"Third Encounter\" 演唱会",
+  "city": "广州",
+  "venue": "天河体育场"
+ },
+ {
+  "date": "2006/8/26",
+  "tour": "\"Get A Life\" 演唱会",
+  "city": "吉隆坡",
+  "venue": "武吉加里尔国家体育场"
+ },
+ {
+  "date": "2006/12/25",
+  "tour": "陈奕迅上海演唱会2006",
+  "city": "上海",
+  "venue": "上海大舞台"
+ },
+ {
+  "date": "2007/10/24",
+  "tour": "\"Eason's Moving On Stage\" 世界巡回演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2007/10/25",
+  "tour": "\"Eason's Moving On Stage\" 世界巡回演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2007/10/26",
+  "tour": "\"Eason's Moving On Stage\" 世界巡回演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2007/10/27",
+  "tour": "\"Eason's Moving On Stage\" 世界巡回演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2007/10/28",
+  "tour": "\"Eason's Moving On Stage\" 世界巡回演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2007/10/29",
+  "tour": "\"Eason's Moving On Stage\" 世界巡回演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2007/10/30",
+  "tour": "\"Eason's Moving On Stage\" 世界巡回演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2007/10/31",
+  "tour": "\"Eason's Moving On Stage\" 世界巡回演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2007/11/2",
+  "tour": "\"Eason's Moving On Stage\" 世界巡回演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2007/11/3",
+  "tour": "\"Eason's Moving On Stage\" 世界巡回演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2007/11/4",
+  "tour": "\"Eason's Moving On Stage\" 世界巡回演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2007/11/5",
+  "tour": "\"Eason's Moving On Stage\" 世界巡回演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2007/11/6",
+  "tour": "\"Eason's Moving On Stage\" 世界巡回演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2008/2/2",
+  "tour": "\"Eason's Moving On Stage\" 世界巡回演唱会",
+  "city": "台北",
+  "venue": "中山足球场"
+ },
+ {
+  "date": "2008/2/9",
+  "tour": "\"Eason's Moving On Stage\" 世界巡回演唱会",
+  "city": "纽约",
+  "venue": "Mohegan Sun Arena"
+ },
+ {
+  "date": "2008/7/26",
+  "tour": "\"Eason's Moving On Stage\" 世界巡回演唱会",
+  "city": "新加坡",
+  "venue": "新加坡室内体育馆"
+ },
+ {
+  "date": "2008/8/2",
+  "tour": "\"Eason's Moving On Stage\" 世界巡回演唱会",
+  "city": "昆明",
+  "venue": "拓东体育场"
+ },
+ {
+  "date": "2008/9/28",
+  "tour": "\"Eason's Moving On Stage\" 世界巡回演唱会",
+  "city": "北京",
+  "venue": "工人体育场"
+ },
+ {
+  "date": "2008/11/8",
+  "tour": "\"Eason's Moving On Stage\" 世界巡回演唱会",
+  "city": "天津",
+  "venue": "天津奥林匹克中心体育场"
+ },
+ {
+  "date": "2008/11/15",
+  "tour": "\"Eason's Moving On Stage\" 世界巡回演唱会",
+  "city": "重庆",
+  "venue": "重庆奥体中心体育场"
+ },
+ {
+  "date": "2008/11/22",
+  "tour": "\"Eason's Moving On Stage\" 世界巡回演唱会",
+  "city": "深圳",
+  "venue": "深圳体育场"
+ },
+ {
+  "date": "2009/5/29",
+  "tour": "\"Eason's Moving On Stage\" 世界巡回演唱会",
+  "city": "台北",
+  "venue": "台北小巨蛋"
+ },
+ {
+  "date": "2009/5/30",
+  "tour": "\"Eason's Moving On Stage\" 世界巡回演唱会",
+  "city": "台北",
+  "venue": "台北小巨蛋"
+ },
+ {
+  "date": "2009/6/20",
+  "tour": "\"Eason's Moving On Stage\" 世界巡回演唱会",
+  "city": "贵阳",
+  "venue": "贵阳市新体育场"
+ },
+ {
+  "date": "2009/7/11",
+  "tour": "\"Eason's Moving On Stage\" 世界巡回演唱会",
+  "city": "佛山",
+  "venue": "佛山世纪莲体育场"
+ },
+ {
+  "date": "2009/7/18",
+  "tour": "\"Eason's Moving On Stage\" 世界巡回演唱会",
+  "city": "北京",
+  "venue": "北京工人体育场"
+ },
+ {
+  "date": "2009/7/25",
+  "tour": "\"Eason's Moving On Stage\" 世界巡回演唱会",
+  "city": "广州",
+  "venue": "广州体育馆"
+ },
+ {
+  "date": "2009/8/16",
+  "tour": "\"Eason's Moving On Stage\" 世界巡回演唱会",
+  "city": "吉隆坡",
+  "venue": "Sunway Lagoon Surf Beach"
+ },
+ {
+  "date": "2010/3/20",
+  "tour": "\"DUO\" 世界巡回演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2010/3/21",
+  "tour": "\"DUO\" 世界巡回演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2010/3/22",
+  "tour": "\"DUO\" 世界巡回演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2010/3/23",
+  "tour": "\"DUO\" 世界巡回演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2010/3/24",
+  "tour": "\"DUO\" 世界巡回演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2010/3/25",
+  "tour": "\"DUO\" 世界巡回演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2010/3/26",
+  "tour": "\"DUO\" 世界巡回演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2010/3/27",
+  "tour": "\"DUO\" 世界巡回演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2010/3/28",
+  "tour": "\"DUO\" 世界巡回演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2010/3/29",
+  "tour": "\"DUO\" 世界巡回演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2010/3/30",
+  "tour": "\"DUO\" 世界巡回演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2010/3/31",
+  "tour": "\"DUO\" 世界巡回演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2010/4/1",
+  "tour": "\"DUO\" 世界巡回演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2010/4/2",
+  "tour": "\"DUO\" 世界巡回演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2010/4/3",
+  "tour": "\"DUO\" 世界巡回演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2010/4/4",
+  "tour": "\"DUO\" 世界巡回演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2010/4/5",
+  "tour": "\"DUO\" 世界巡回演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2010/4/6",
+  "tour": "\"DUO\" 世界巡回演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2010/9/18",
+  "tour": "\"DUO\" 世界巡回演唱会",
+  "city": "新加坡",
+  "venue": "新加坡室内体育馆"
+ },
+ {
+  "date": "2010/10/2",
+  "tour": "\"DUO\" 世界巡回演唱会",
+  "city": "悉尼",
+  "venue": "Sydney Entertainment Centre"
+ },
+ {
+  "date": "2010/10/3",
+  "tour": "\"DUO\" 世界巡回演唱会",
+  "city": "墨尔本",
+  "venue": "Palladium at Crown"
+ },
+ {
+  "date": "2010/12/11",
+  "tour": "\"DUO\" 世界巡回演唱会",
+  "city": "澳门",
+  "venue": "金光综艺馆"
+ },
+ {
+  "date": "2010/12/14",
+  "tour": "\"DUO\" 世界巡回演唱会",
+  "city": "温哥华",
+  "venue": "道奇剧院"
+ },
+ {
+  "date": "2010/12/16",
+  "tour": "\"DUO\" 世界巡回演唱会",
+  "city": "多伦多",
+  "venue": "Hershey Centre"
+ },
+ {
+  "date": "2010/12/25",
+  "tour": "\"DUO\" 世界巡回演唱会",
+  "city": "拉斯维加斯",
+  "venue": "MGM Grand Garden Arena"
+ },
+ {
+  "date": "2010/12/26",
+  "tour": "\"DUO\" 世界巡回演唱会",
+  "city": "旧金山",
+  "venue": "Nob Hill Masonic Center"
+ },
+ {
+  "date": "2011/1/14",
+  "tour": "\"DUO\" 世界巡回演唱会",
+  "city": "台北",
+  "venue": "台北小巨蛋"
+ },
+ {
+  "date": "2011/1/15",
+  "tour": "\"DUO\" 世界巡回演唱会",
+  "city": "台北",
+  "venue": "台北小巨蛋"
+ },
+ {
+  "date": "2011/1/29",
+  "tour": "\"DUO\" 世界巡回演唱会",
+  "city": "高雄",
+  "venue": "高雄巨蛋"
+ },
+ {
+  "date": "2011/4/16",
+  "tour": "\"DUO\" 世界巡回演唱会",
+  "city": "成都",
+  "venue": "成都市体育中心体育场"
+ },
+ {
+  "date": "2011/5/18",
+  "tour": "\"DUO\" 世界巡回演唱会",
+  "city": "奥克兰",
+  "venue": "Trusts Stadium"
+ },
+ {
+  "date": "2011/5/20",
+  "tour": "\"DUO\" 世界巡回演唱会",
+  "city": "珀斯",
+  "venue": "Challenge Stadium"
+ },
+ {
+  "date": "2011/6/18",
+  "tour": "\"DUO\" 世界巡回演唱会",
+  "city": "温州",
+  "venue": "温州体育中心体育场"
+ },
+ {
+  "date": "2011/8/6",
+  "tour": "\"DUO\" 世界巡回演唱会",
+  "city": "吉隆坡",
+  "venue": "默迪卡体育场"
+ },
+ {
+  "date": "2011/9/3",
+  "tour": "\"DUO\" 世界巡回演唱会",
+  "city": "常州",
+  "venue": "常州奥体中心体育场"
+ },
+ {
+  "date": "2011/9/17",
+  "tour": "\"DUO\" 世界巡回演唱会",
+  "city": "厦门",
+  "venue": "厦门体育中心体育场"
+ },
+ {
+  "date": "2011/9/29",
+  "tour": "\"DUO\" 世界巡回演唱会",
+  "city": "北京",
+  "venue": "工人体育场"
+ },
+ {
+  "date": "2011/10/15",
+  "tour": "\"DUO\" 世界巡回演唱会",
+  "city": "上海",
+  "venue": "虹口足球场"
+ },
+ {
+  "date": "2011/11/12",
+  "tour": "\"DUO\" 世界巡回演唱会",
+  "city": "台中",
+  "venue": "国立台湾大学综合体育馆"
+ },
+ {
+  "date": "2011/11/19",
+  "tour": "\"DUO\" 世界巡回演唱会",
+  "city": "新北",
+  "venue": "板桥第一体育场"
+ },
+ {
+  "date": "2011/12/3",
+  "tour": "\"DUO\" 世界巡回演唱会",
+  "city": "高雄",
+  "venue": "高雄巨蛋"
+ },
+ {
+  "date": "2011/12/24",
+  "tour": "\"DUO\" 世界巡回演唱会",
+  "city": "广州",
+  "venue": "天河体育场"
+ },
+ {
+  "date": "2011/12/31",
+  "tour": "\"DUO\" 世界巡回演唱会",
+  "city": "福州",
+  "venue": "福建省体育中心体育场"
+ },
+ {
+  "date": "2012/4/23",
+  "tour": "\"DUO\" 世界巡回演唱会",
+  "city": "伦敦",
+  "venue": "O2体育馆"
+ },
+ {
+  "date": "2012/5/4",
+  "tour": "\"DUO\" 世界巡回演唱会",
+  "city": "郑州",
+  "venue": "航海体育场"
+ },
+ {
+  "date": "2012/5/11",
+  "tour": "\"DUO\" 世界巡回演唱会",
+  "city": "西安",
+  "venue": "陕西省体育场"
+ },
+ {
+  "date": "2012/5/18",
+  "tour": "\"DUO\" 世界巡回演唱会",
+  "city": "武汉",
+  "venue": "武汉体育中心体育场(沌口)"
+ },
+ {
+  "date": "2012/5/26",
+  "tour": "\"DUO\" 世界巡回演唱会",
+  "city": "长沙",
+  "venue": "贺龙体育中心体育场"
+ },
+ {
+  "date": "2012/6/2",
+  "tour": "\"DUO\" 世界巡回演唱会",
+  "city": "重庆",
+  "venue": "重庆市奥体中心体育场"
+ },
+ {
+  "date": "2012/6/9",
+  "tour": "\"DUO\" 世界巡回演唱会",
+  "city": "绵阳",
+  "venue": "绵阳南河体育中心体育场"
+ },
+ {
+  "date": "2012/6/16",
+  "tour": "\"DUO\" 世界巡回演唱会",
+  "city": "成都",
+  "venue": "成都市体育中心体育场"
+ },
+ {
+  "date": "2012/6/23",
+  "tour": "\"DUO\" 世界巡回演唱会",
+  "city": "昆明",
+  "venue": "拓东体育场"
+ },
+ {
+  "date": "2012/6/30",
+  "tour": "\"DUO\" 世界巡回演唱会",
+  "city": "南宁",
+  "venue": "广西体育中心体育场"
+ },
+ {
+  "date": "2012/7/7",
+  "tour": "\"DUO\" 世界巡回演唱会",
+  "city": "深圳",
+  "venue": "深圳湾体育中心\"春茧\"体育场"
+ },
+ {
+  "date": "2012/7/14",
+  "tour": "\"DUO\" 世界巡回演唱会",
+  "city": "泉州",
+  "venue": "泉州海峡体育中心体育场"
+ },
+ {
+  "date": "2012/7/21",
+  "tour": "\"DUO\" 世界巡回演唱会",
+  "city": "合肥",
+  "venue": "合肥奥体中心体育场"
+ },
+ {
+  "date": "2012/9/1",
+  "tour": "\"DUO\" 世界巡回演唱会",
+  "city": "杭州",
+  "venue": "黄龙体育中心体育场"
+ },
+ {
+  "date": "2012/9/8",
+  "tour": "\"DUO\" 世界巡回演唱会",
+  "city": "南京",
+  "venue": "南京奥体中心体育场"
+ },
+ {
+  "date": "2012/9/15",
+  "tour": "\"DUO\" 世界巡回演唱会",
+  "city": "天津",
+  "venue": "天津奥林匹克中心体育场"
+ },
+ {
+  "date": "2012/9/22",
+  "tour": "\"DUO\" 世界巡回演唱会",
+  "city": "济南",
+  "venue": "济南奥体中心体育场"
+ },
+ {
+  "date": "2012/10/20",
+  "tour": "\"DUO\" 世界巡回演唱会",
+  "city": "新加坡",
+  "venue": "Event Plaza at Marina Bay Sands"
+ },
+ {
+  "date": "2012/12/20",
+  "tour": "\"DUO\" 世界巡回演唱会",
+  "city": "澳门",
+  "venue": "澳门奥体中心运动场"
+ },
+ {
+  "date": "2010/5/3",
+  "tour": "陈奕迅欧洲演唱会2010",
+  "city": "伦敦",
+  "venue": "皇家阿尔伯特音乐厅"
+ },
+ {
+  "date": "2010/5/3",
+  "tour": "陈奕迅欧洲演唱会2010",
+  "city": "伦敦",
+  "venue": "皇家阿尔伯特音乐厅"
+ },
+ {
+  "date": "2010/5/3",
+  "tour": "陈奕迅欧洲演唱会2010",
+  "city": "伦敦",
+  "venue": "皇家阿尔伯特音乐厅"
+ },
+ {
+  "date": "2012/8/24",
+  "tour": "\"Feel Free! Feel Music!\" 演唱会",
+  "city": "香港",
+  "venue": "亚洲国际博览馆"
+ },
+ {
+  "date": "2012/8/25",
+  "tour": "\"Feel Free! Feel Music!\" 演唱会",
+  "city": "香港",
+  "venue": "亚洲国际博览馆"
+ },
+ {
+  "date": "2012/8/26",
+  "tour": "\"Feel Free! Feel Music!\" 演唱会",
+  "city": "香港",
+  "venue": "亚洲国际博览馆"
+ },
+ {
+  "date": "2012/12/1",
+  "tour": "\"Feel Free! Feel Music!\" 演唱会",
+  "city": "北京",
+  "venue": "五棵松体育馆"
+ },
+ {
+  "date": "2012/12/8",
+  "tour": "\"Feel Free! Feel Music!\" 演唱会",
+  "city": "上海",
+  "venue": "梅赛德斯-奔驰文化中心"
+ },
+ {
+  "date": "2012/12/29",
+  "tour": "\"Feel Free! Feel Music!\" 演唱会",
+  "city": "广州",
+  "venue": "广州国际体育演艺中心"
+ },
+ {
+  "date": "2013/7/6",
+  "tour": "\"EASON's LIFE\" 世界巡回演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2013/7/7",
+  "tour": "\"EASON's LIFE\" 世界巡回演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2013/7/9",
+  "tour": "\"EASON's LIFE\" 世界巡回演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2013/7/10",
+  "tour": "\"EASON's LIFE\" 世界巡回演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2013/7/11",
+  "tour": "\"EASON's LIFE\" 世界巡回演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2013/7/12",
+  "tour": "\"EASON's LIFE\" 世界巡回演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2013/7/14",
+  "tour": "\"EASON's LIFE\" 世界巡回演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2013/7/16",
+  "tour": "\"EASON's LIFE\" 世界巡回演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2013/7/17",
+  "tour": "\"EASON's LIFE\" 世界巡回演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2013/7/18",
+  "tour": "\"EASON's LIFE\" 世界巡回演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2013/7/19",
+  "tour": "\"EASON's LIFE\" 世界巡回演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2013/7/20",
+  "tour": "\"EASON's LIFE\" 世界巡回演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2013/7/21",
+  "tour": "\"EASON's LIFE\" 世界巡回演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2013/7/23",
+  "tour": "\"EASON's LIFE\" 世界巡回演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2013/7/24",
+  "tour": "\"EASON's LIFE\" 世界巡回演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2013/7/25",
+  "tour": "\"EASON's LIFE\" 世界巡回演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2013/7/26",
+  "tour": "\"EASON's LIFE\" 世界巡回演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2013/8/1",
+  "tour": "\"EASON's LIFE\" 世界巡回演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2013/8/2",
+  "tour": "\"EASON's LIFE\" 世界巡回演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2013/10/19",
+  "tour": "\"EASON's LIFE\" 世界巡回演唱会",
+  "city": "吉隆坡",
+  "venue": "默迪卡体育场"
+ },
+ {
+  "date": "2013/11/8",
+  "tour": "\"EASON's LIFE\" 世界巡回演唱会",
+  "city": "曼谷",
+  "venue": "中央商业中心"
+ },
+ {
+  "date": "2013/11/23",
+  "tour": "\"EASON's LIFE\" 世界巡回演唱会",
+  "city": "多伦多",
+  "venue": "Ricoh Coliseum"
+ },
+ {
+  "date": "2013/11/30",
+  "tour": "\"EASON's LIFE\" 世界巡回演唱会",
+  "city": "圣荷西",
+  "venue": "San Jose State Event Center"
+ },
+ {
+  "date": "2013/12/20",
+  "tour": "\"EASON's LIFE\" 世界巡回演唱会",
+  "city": "台北",
+  "venue": "台北小巨蛋"
+ },
+ {
+  "date": "2013/12/21",
+  "tour": "\"EASON's LIFE\" 世界巡回演唱会",
+  "city": "台北",
+  "venue": "台北小巨蛋"
+ },
+ {
+  "date": "2013/12/28",
+  "tour": "\"EASON's LIFE\" 世界巡回演唱会",
+  "city": "高雄",
+  "venue": "高雄巨蛋"
+ },
+ {
+  "date": "2014/3/14",
+  "tour": "\"EASON's LIFE\" 世界巡回演唱会",
+  "city": "澳门",
+  "venue": "金光综艺馆"
+ },
+ {
+  "date": "2014/3/15",
+  "tour": "\"EASON's LIFE\" 世界巡回演唱会",
+  "city": "澳门",
+  "venue": "金光综艺馆"
+ },
+ {
+  "date": "2014/3/28",
+  "tour": "\"EASON's LIFE\" 世界巡回演唱会",
+  "city": "伦敦",
+  "venue": "O2体育馆"
+ },
+ {
+  "date": "2014/4/12",
+  "tour": "\"EASON's LIFE\" 世界巡回演唱会",
+  "city": "成都",
+  "venue": "成都市体育中心体育场"
+ },
+ {
+  "date": "2014/4/19",
+  "tour": "\"EASON's LIFE\" 世界巡回演唱会",
+  "city": "槟城",
+  "venue": "Penang International Sports Arena"
+ },
+ {
+  "date": "2014/4/26",
+  "tour": "\"EASON's LIFE\" 世界巡回演唱会",
+  "city": "重庆",
+  "venue": "重庆奥体中心体育场"
+ },
+ {
+  "date": "2014/5/10",
+  "tour": "\"EASON's LIFE\" 世界巡回演唱会",
+  "city": "自贡",
+  "venue": "南湖体育中心体育场"
+ },
+ {
+  "date": "2014/5/17",
+  "tour": "\"EASON's LIFE\" 世界巡回演唱会",
+  "city": "达州",
+  "venue": "达州市体育中心体育场"
+ },
+ {
+  "date": "2014/5/24",
+  "tour": "\"EASON's LIFE\" 世界巡回演唱会",
+  "city": "贵阳",
+  "venue": "贵阳市奥体中心体育场"
+ },
+ {
+  "date": "2014/5/31",
+  "tour": "\"EASON's LIFE\" 世界巡回演唱会",
+  "city": "昆明",
+  "venue": "拓东体育场"
+ },
+ {
+  "date": "2014/6/14",
+  "tour": "\"EASON's LIFE\" 世界巡回演唱会",
+  "city": "广州",
+  "venue": "天河体育场"
+ },
+ {
+  "date": "2014/6/21",
+  "tour": "\"EASON's LIFE\" 世界巡回演唱会",
+  "city": "厦门",
+  "venue": "厦门市体育中心体育场"
+ },
+ {
+  "date": "2014/6/28",
+  "tour": "\"EASON's LIFE\" 世界巡回演唱会",
+  "city": "武汉",
+  "venue": "武汉体育中心体育场"
+ },
+ {
+  "date": "2014/7/5",
+  "tour": "\"EASON's LIFE\" 世界巡回演唱会",
+  "city": "南昌",
+  "venue": "江西省奥体中心体育场"
+ },
+ {
+  "date": "2014/8/2",
+  "tour": "\"EASON's LIFE\" 世界巡回演唱会",
+  "city": "南宁",
+  "venue": "广西体育中心体育场"
+ },
+ {
+  "date": "2014/8/9",
+  "tour": "\"EASON's LIFE\" 世界巡回演唱会",
+  "city": "江阴",
+  "venue": "江阴市体育中心体育场"
+ },
+ {
+  "date": "2014/8/16",
+  "tour": "\"EASON's LIFE\" 世界巡回演唱会",
+  "city": "北京",
+  "venue": "北京工人体育场"
+ },
+ {
+  "date": "2014/8/23",
+  "tour": "\"EASON's LIFE\" 世界巡回演唱会",
+  "city": "哈尔滨",
+  "venue": "哈尔滨国际会展中心体育场"
+ },
+ {
+  "date": "2014/8/30",
+  "tour": "\"EASON's LIFE\" 世界巡回演唱会",
+  "city": "沈阳",
+  "venue": "沈阳奥体中心体育场"
+ },
+ {
+  "date": "2014/9/6",
+  "tour": "\"EASON's LIFE\" 世界巡回演唱会",
+  "city": "大连",
+  "venue": "大连体育中心体育场"
+ },
+ {
+  "date": "2014/9/13",
+  "tour": "\"EASON's LIFE\" 世界巡回演唱会",
+  "city": "天津",
+  "venue": "天津奥体中心体育场"
+ },
+ {
+  "date": "2014/9/20",
+  "tour": "\"EASON's LIFE\" 世界巡回演唱会",
+  "city": "青岛",
+  "venue": "青岛国信体育中心体育场"
+ },
+ {
+  "date": "2014/9/27",
+  "tour": "\"EASON's LIFE\" 世界巡回演唱会",
+  "city": "郑州",
+  "venue": "河南省体育中心体育场"
+ },
+ {
+  "date": "2014/10/11",
+  "tour": "\"EASON's LIFE\" 世界巡回演唱会",
+  "city": "上海",
+  "venue": "虹口足球场"
+ },
+ {
+  "date": "2014/10/12",
+  "tour": "\"EASON's LIFE\" 世界巡回演唱会",
+  "city": "上海",
+  "venue": "虹口足球场"
+ },
+ {
+  "date": "2014/10/18",
+  "tour": "\"EASON's LIFE\" 世界巡回演唱会",
+  "city": "苏州",
+  "venue": "苏州体育中心体育场"
+ },
+ {
+  "date": "2014/10/25",
+  "tour": "\"EASON's LIFE\" 世界巡回演唱会",
+  "city": "南通",
+  "venue": "南通市体育会展中心体育场"
+ },
+ {
+  "date": "2014/11/1",
+  "tour": "\"EASON's LIFE\" 世界巡回演唱会",
+  "city": "合肥",
+  "venue": "合肥奥体中心体育场"
+ },
+ {
+  "date": "2014/11/8",
+  "tour": "\"EASON's LIFE\" 世界巡回演唱会",
+  "city": "温州",
+  "venue": "温州体育中心体育场"
+ },
+ {
+  "date": "2014/11/15",
+  "tour": "\"EASON's LIFE\" 世界巡回演唱会",
+  "city": "杭州",
+  "venue": "黄龙体育中心体育场"
+ },
+ {
+  "date": "2014/11/22",
+  "tour": "\"EASON's LIFE\" 世界巡回演唱会",
+  "city": "常州",
+  "venue": "常州奥体中心体育场"
+ },
+ {
+  "date": "2014/11/29",
+  "tour": "\"EASON's LIFE\" 世界巡回演唱会",
+  "city": "宁波",
+  "venue": "富邦体育场"
+ },
+ {
+  "date": "2014/12/6",
+  "tour": "\"EASON's LIFE\" 世界巡回演唱会",
+  "city": "福州",
+  "venue": "福建省体育中心体育场"
+ },
+ {
+  "date": "2014/12/13",
+  "tour": "\"EASON's LIFE\" 世界巡回演唱会",
+  "city": "佛山",
+  "venue": "佛山世纪莲体育场"
+ },
+ {
+  "date": "2014/12/20",
+  "tour": "\"EASON's LIFE\" 世界巡回演唱会",
+  "city": "深圳",
+  "venue": "深圳湾体育中心\"春茧\"体育场"
+ },
+ {
+  "date": "2014/12/27",
+  "tour": "\"EASON's LIFE\" 世界巡回演唱会",
+  "city": "柳州",
+  "venue": "柳州体育中心体育场"
+ },
+ {
+  "date": "2015/4/4",
+  "tour": "\"ANOTHER EASON's LIFE\" 世界巡回演唱会",
+  "city": "长沙",
+  "venue": "贺龙体育中心体育场"
+ },
+ {
+  "date": "2015/4/11",
+  "tour": "\"ANOTHER EASON's LIFE\" 世界巡回演唱会",
+  "city": "南京",
+  "venue": "南京奥体中心体育场"
+ },
+ {
+  "date": "2015/4/18",
+  "tour": "\"ANOTHER EASON's LIFE\" 世界巡回演唱会",
+  "city": "洛阳",
+  "venue": "洛阳新区体育场"
+ },
+ {
+  "date": "2015/5/2",
+  "tour": "\"ANOTHER EASON's LIFE\" 世界巡回演唱会",
+  "city": "丽水",
+  "venue": "丽水市体育场"
+ },
+ {
+  "date": "2015/5/9",
+  "tour": "\"ANOTHER EASON's LIFE\" 世界巡回演唱会",
+  "city": "泉州",
+  "venue": "泉州海峡体育中心体育场"
+ },
+ {
+  "date": "2015/6/6",
+  "tour": "\"ANOTHER EASON's LIFE\" 世界巡回演唱会",
+  "city": "遵义",
+  "venue": "汇川体育场"
+ },
+ {
+  "date": "2015/6/13",
+  "tour": "\"ANOTHER EASON's LIFE\" 世界巡回演唱会",
+  "city": "太原",
+  "venue": "山西体育中心红灯笼体育场"
+ },
+ {
+  "date": "2015/6/20",
+  "tour": "\"ANOTHER EASON's LIFE\" 世界巡回演唱会",
+  "city": "徐州",
+  "venue": "徐州奥体中心体育场"
+ },
+ {
+  "date": "2015/7/4",
+  "tour": "\"ANOTHER EASON's LIFE\" 世界巡回演唱会",
+  "city": "呼和浩特",
+  "venue": "呼和浩特体育场"
+ },
+ {
+  "date": "2015/8/15",
+  "tour": "\"ANOTHER EASON's LIFE\" 世界巡回演唱会",
+  "city": "惠州",
+  "venue": "惠州奥林匹克体育场"
+ },
+ {
+  "date": "2015/8/22",
+  "tour": "\"ANOTHER EASON's LIFE\" 世界巡回演唱会",
+  "city": "湛江",
+  "venue": "湛江体育中心体育场"
+ },
+ {
+  "date": "2015/8/29",
+  "tour": "\"ANOTHER EASON's LIFE\" 世界巡回演唱会",
+  "city": "湖州",
+  "venue": "德清体育中心体育场"
+ },
+ {
+  "date": "2015/9/5",
+  "tour": "\"ANOTHER EASON's LIFE\" 世界巡回演唱会",
+  "city": "西安",
+  "venue": "陕西省体育场"
+ },
+ {
+  "date": "2015/9/12",
+  "tour": "\"ANOTHER EASON's LIFE\" 世界巡回演唱会",
+  "city": "济南",
+  "venue": "济南奥体中心体育场"
+ },
+ {
+  "date": "2015/9/19",
+  "tour": "\"ANOTHER EASON's LIFE\" 世界巡回演唱会",
+  "city": "长春",
+  "venue": "长春经济技术开发区体育场"
+ },
+ {
+  "date": "2015/10/9",
+  "tour": "\"ANOTHER EASON's LIFE\" 世界巡回演唱会",
+  "city": "悉尼",
+  "venue": "Qantas Credit Union Arena"
+ },
+ {
+  "date": "2015/10/11",
+  "tour": "\"ANOTHER EASON's LIFE\" 世界巡回演唱会",
+  "city": "墨尔本",
+  "venue": "墨尔本会展中心"
+ },
+ {
+  "date": "2015/10/14",
+  "tour": "\"ANOTHER EASON's LIFE\" 世界巡回演唱会",
+  "city": "奥克兰",
+  "venue": "Vector Arena"
+ },
+ {
+  "date": "2015/10/23",
+  "tour": "\"ANOTHER EASON's LIFE\" 世界巡回演唱会",
+  "city": "重庆",
+  "venue": "重庆市奥体中心体育场"
+ },
+ {
+  "date": "2015/10/31",
+  "tour": "\"ANOTHER EASON's LIFE\" 世界巡回演唱会",
+  "city": "石家庄",
+  "venue": "裕彤国际体育场"
+ },
+ {
+  "date": "2015/11/7",
+  "tour": "\"ANOTHER EASON's LIFE\" 世界巡回演唱会",
+  "city": "嘉兴",
+  "venue": "嘉兴市体育中心体育场"
+ },
+ {
+  "date": "2015/11/14",
+  "tour": "\"ANOTHER EASON's LIFE\" 世界巡回演唱会",
+  "city": "中山",
+  "venue": "中山市兴中体育场"
+ },
+ {
+  "date": "2015/11/28",
+  "tour": "\"ANOTHER EASON's LIFE\" 世界巡回演唱会",
+  "city": "拉斯维加斯",
+  "venue": "The AXIS at Planet Hollywood"
+ },
+ {
+  "date": "2015/12/4",
+  "tour": "\"ANOTHER EASON's LIFE\" 世界巡回演唱会",
+  "city": "蒙特利尔",
+  "venue": "Bell Center"
+ },
+ {
+  "date": "2015/12/6",
+  "tour": "\"ANOTHER EASON's LIFE\" 世界巡回演唱会",
+  "city": "纽约",
+  "venue": "The Theater at Madison Square Garden"
+ },
+ {
+  "date": "2015/12/11",
+  "tour": "\"ANOTHER EASON's LIFE\" 世界巡回演唱会",
+  "city": "圣荷西",
+  "venue": "San Jose State Event Center"
+ },
+ {
+  "date": "2015/12/13",
+  "tour": "\"ANOTHER EASON's LIFE\" 世界巡回演唱会",
+  "city": "温哥华",
+  "venue": "Rogers Arena"
+ },
+ {
+  "date": "2015/12/16",
+  "tour": "\"ANOTHER EASON's LIFE\" 世界巡回演唱会",
+  "city": "卡加利",
+  "venue": "Stampede Corral"
+ },
+ {
+  "date": "2015/12/18",
+  "tour": "\"ANOTHER EASON's LIFE\" 世界巡回演唱会",
+  "city": "多伦多",
+  "venue": "Air Canada Center"
+ },
+ {
+  "date": "2015/12/30",
+  "tour": "\"ANOTHER EASON's LIFE\" 世界巡回演唱会",
+  "city": "澳门",
+  "venue": "金光综艺馆"
+ },
+ {
+  "date": "2015/12/31",
+  "tour": "\"ANOTHER EASON's LIFE\" 世界巡回演唱会",
+  "city": "澳门",
+  "venue": "金光综艺馆"
+ },
+ {
+  "date": "2016/2/26",
+  "tour": "\"ANOTHER EASON's LIFE\" 世界巡回演唱会",
+  "city": "吉隆坡",
+  "venue": "云顶云星剧场"
+ },
+ {
+  "date": "2016/2/27",
+  "tour": "\"ANOTHER EASON's LIFE\" 世界巡回演唱会",
+  "city": "吉隆坡",
+  "venue": "云顶云星剧场"
+ },
+ {
+  "date": "2016/2/28",
+  "tour": "\"ANOTHER EASON's LIFE\" 世界巡回演唱会",
+  "city": "吉隆坡",
+  "venue": "云顶云星剧场"
+ },
+ {
+  "date": "2016/4/1",
+  "tour": "\"ANOTHER EASON's LIFE\" 世界巡回演唱会",
+  "city": "台北",
+  "venue": "台北小巨蛋"
+ },
+ {
+  "date": "2016/4/2",
+  "tour": "\"ANOTHER EASON's LIFE\" 世界巡回演唱会",
+  "city": "台北",
+  "venue": "台北小巨蛋"
+ },
+ {
+  "date": "2016/4/3",
+  "tour": "\"ANOTHER EASON's LIFE\" 世界巡回演唱会",
+  "city": "台北",
+  "venue": "台北小巨蛋"
+ },
+ {
+  "date": "2016/4/4",
+  "tour": "\"ANOTHER EASON's LIFE\" 世界巡回演唱会",
+  "city": "台北",
+  "venue": "台北小巨蛋"
+ },
+ {
+  "date": "2016/4/23",
+  "tour": "\"ANOTHER EASON's LIFE\" 世界巡回演唱会",
+  "city": "佛山",
+  "venue": "佛山世纪莲体育场"
+ },
+ {
+  "date": "2016/4/30",
+  "tour": "\"ANOTHER EASON's LIFE\" 世界巡回演唱会",
+  "city": "厦门",
+  "venue": "厦门体育中心体育场"
+ },
+ {
+  "date": "2016/5/7",
+  "tour": "\"ANOTHER EASON's LIFE\" 世界巡回演唱会",
+  "city": "上海",
+  "venue": "上海体育场"
+ },
+ {
+  "date": "2016/5/14",
+  "tour": "\"ANOTHER EASON's LIFE\" 世界巡回演唱会",
+  "city": "杭州",
+  "venue": "黄龙体育中心体育场"
+ },
+ {
+  "date": "2016/5/21",
+  "tour": "\"ANOTHER EASON's LIFE\" 世界巡回演唱会",
+  "city": "郑州",
+  "venue": "河南省体育中心体育场"
+ },
+ {
+  "date": "2016/5/28",
+  "tour": "\"ANOTHER EASON's LIFE\" 世界巡回演唱会",
+  "city": "天津",
+  "venue": "天津奥林匹克中心体育场"
+ },
+ {
+  "date": "2016/6/11",
+  "tour": "\"ANOTHER EASON's LIFE\" 世界巡回演唱会",
+  "city": "青岛",
+  "venue": "国信体育中心体育场"
+ },
+ {
+  "date": "2016/6/18",
+  "tour": "\"ANOTHER EASON's LIFE\" 世界巡回演唱会",
+  "city": "南宁",
+  "venue": "广西体育中心体育场"
+ },
+ {
+  "date": "2016/6/24",
+  "tour": "\"ANOTHER EASON's LIFE\" 世界巡回演唱会",
+  "city": "成都",
+  "venue": "成都市体育中心体育场"
+ },
+ {
+  "date": "2016/7/2",
+  "tour": "\"ANOTHER EASON's LIFE\" 世界巡回演唱会",
+  "city": "贵阳",
+  "venue": "贵阳市奥体中心体育场"
+ },
+ {
+  "date": "2016/7/16",
+  "tour": "\"ANOTHER EASON's LIFE\" 世界巡回演唱会",
+  "city": "深圳",
+  "venue": "深圳湾体育中心\"春茧\"体育场"
+ },
+ {
+  "date": "2016/7/17",
+  "tour": "\"ANOTHER EASON's LIFE\" 世界巡回演唱会",
+  "city": "深圳",
+  "venue": "深圳湾体育中心\"春茧\"体育场"
+ },
+ {
+  "date": "2016/9/10",
+  "tour": "\"ANOTHER EASON's LIFE\" 世界巡回演唱会",
+  "city": "福州",
+  "venue": "福州海峡奥体中心体育场"
+ },
+ {
+  "date": "2016/9/17",
+  "tour": "\"ANOTHER EASON's LIFE\" 世界巡回演唱会",
+  "city": "苏州",
+  "venue": "苏州体育中心体育场"
+ },
+ {
+  "date": "2016/9/24",
+  "tour": "\"ANOTHER EASON's LIFE\" 世界巡回演唱会",
+  "city": "合肥",
+  "venue": "合肥奥体中心体育场"
+ },
+ {
+  "date": "2016/9/30",
+  "tour": "\"ANOTHER EASON's LIFE\" 世界巡回演唱会",
+  "city": "广州",
+  "venue": "广州大学城体育中心体育场"
+ },
+ {
+  "date": "2016/10/8",
+  "tour": "\"ANOTHER EASON's LIFE\" 世界巡回演唱会",
+  "city": "大连",
+  "venue": "大连体育中心体育场"
+ },
+ {
+  "date": "2016/10/15",
+  "tour": "\"ANOTHER EASON's LIFE\" 世界巡回演唱会",
+  "city": "沈阳",
+  "venue": "沈阳奥体中心体育场"
+ },
+ {
+  "date": "2016/10/21",
+  "tour": "\"ANOTHER EASON's LIFE\" 世界巡回演唱会",
+  "city": "北京",
+  "venue": "国家体育场(鸟巢)"
+ },
+ {
+  "date": "2016/10/22",
+  "tour": "\"ANOTHER EASON's LIFE\" 世界巡回演唱会",
+  "city": "北京",
+  "venue": "国家体育场(鸟巢)"
+ },
+ {
+  "date": "2022/12/9",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2022/12/10",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2022/12/11",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2022/12/13",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2022/12/14",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2022/12/16",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2022/12/17",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2022/12/18",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2022/12/20",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2022/12/21",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2022/12/22",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2022/12/24",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2022/12/25",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2022/12/26",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2022/12/28",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2022/12/29",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2022/12/30",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2022/12/31",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2023/1/2",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2023/1/6",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2023/1/7",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2023/1/8",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2023/1/10",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2023/1/11",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2023/1/13",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2023/1/14",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "香港",
+  "venue": "红磡体育馆"
+ },
+ {
+  "date": "2023/4/15",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "新加坡",
+  "venue": "新加坡室内体育馆"
+ },
+ {
+  "date": "2023/4/16",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "新加坡",
+  "venue": "新加坡室内体育馆"
+ },
+ {
+  "date": "2023/5/12",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "吉隆坡",
+  "venue": "亚通体育馆"
+ },
+ {
+  "date": "2023/5/13",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "吉隆坡",
+  "venue": "亚通体育馆"
+ },
+ {
+  "date": "2023/5/14",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "吉隆坡",
+  "venue": "亚通体育馆"
+ },
+ {
+  "date": "2023/7/15",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "台北",
+  "venue": "台北小巨蛋"
+ },
+ {
+  "date": "2023/7/16",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "台北",
+  "venue": "台北小巨蛋"
+ },
+ {
+  "date": "2023/7/18",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "台北",
+  "venue": "台北小巨蛋"
+ },
+ {
+  "date": "2023/7/19",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "台北",
+  "venue": "台北小巨蛋"
+ },
+ {
+  "date": "2023/7/21",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "台北",
+  "venue": "台北小巨蛋"
+ },
+ {
+  "date": "2023/7/22",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "台北",
+  "venue": "台北小巨蛋"
+ },
+ {
+  "date": "2023/7/23",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "台北",
+  "venue": "台北小巨蛋"
+ },
+ {
+  "date": "2023/8/30",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "纽约",
+  "venue": "巴克莱中心"
+ },
+ {
+  "date": "2023/9/6",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "多伦多",
+  "venue": "丰业银行中心"
+ },
+ {
+  "date": "2023/9/10",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "芝加哥",
+  "venue": "联合中心"
+ },
+ {
+  "date": "2023/9/15",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "安纳海姆",
+  "venue": "本田中心"
+ },
+ {
+  "date": "2023/9/20",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "旧金山",
+  "venue": "大通银行中心"
+ },
+ {
+  "date": "2023/9/25",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "温哥华",
+  "venue": "太平洋体育馆"
+ },
+ {
+  "date": "2023/10/13",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "澳门",
+  "venue": "金光综艺馆"
+ },
+ {
+  "date": "2023/10/14",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "澳门",
+  "venue": "金光综艺馆"
+ },
+ {
+  "date": "2023/10/15",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "澳门",
+  "venue": "金光综艺馆"
+ },
+ {
+  "date": "2023/10/26",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "澳门",
+  "venue": "金光综艺馆"
+ },
+ {
+  "date": "2023/10/27",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "澳门",
+  "venue": "金光综艺馆"
+ },
+ {
+  "date": "2023/10/28",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "澳门",
+  "venue": "金光综艺馆"
+ },
+ {
+  "date": "2023/10/29",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "澳门",
+  "venue": "金光综艺馆"
+ },
+ {
+  "date": "2023/10/31",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "澳门",
+  "venue": "金光综艺馆"
+ },
+ {
+  "date": "2023/11/11",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "上海",
+  "venue": "梅赛德斯-奔驰文化中心"
+ },
+ {
+  "date": "2023/11/12",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "上海",
+  "venue": "梅赛德斯-奔驰文化中心"
+ },
+ {
+  "date": "2023/11/13",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "上海",
+  "venue": "梅赛德斯-奔驰文化中心"
+ },
+ {
+  "date": "2023/11/17",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "上海",
+  "venue": "梅赛德斯-奔驰文化中心"
+ },
+ {
+  "date": "2023/11/18",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "上海",
+  "venue": "梅赛德斯-奔驰文化中心"
+ },
+ {
+  "date": "2023/11/19",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "上海",
+  "venue": "梅赛德斯-奔驰文化中心"
+ },
+ {
+  "date": "2023/12/1",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "成都",
+  "venue": "东安湖体育公园多功能体育馆"
+ },
+ {
+  "date": "2023/12/2",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "成都",
+  "venue": "东安湖体育公园多功能体育馆"
+ },
+ {
+  "date": "2023/12/3",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "成都",
+  "venue": "东安湖体育公园多功能体育馆"
+ },
+ {
+  "date": "2023/12/8",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "成都",
+  "venue": "东安湖体育公园多功能体育馆"
+ },
+ {
+  "date": "2023/12/9",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "成都",
+  "venue": "东安湖体育公园多功能体育馆"
+ },
+ {
+  "date": "2023/12/10",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "成都",
+  "venue": "东安湖体育公园多功能体育馆"
+ },
+ {
+  "date": "2023/12/29",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "广州",
+  "venue": "宝能广州国际体育演艺中心"
+ },
+ {
+  "date": "2023/12/30",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "广州",
+  "venue": "宝能广州国际体育演艺中心"
+ },
+ {
+  "date": "2023/12/31",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "广州",
+  "venue": "宝能广州国际体育演艺中心"
+ },
+ {
+  "date": "2024/1/19",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "厦门",
+  "venue": "海峡大剧院"
+ },
+ {
+  "date": "2024/1/20",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "厦门",
+  "venue": "海峡大剧院"
+ },
+ {
+  "date": "2024/1/21",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "厦门",
+  "venue": "海峡大剧院"
+ },
+ {
+  "date": "2024/1/26",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "厦门",
+  "venue": "海峡大剧院"
+ },
+ {
+  "date": "2024/1/27",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "厦门",
+  "venue": "海峡大剧院"
+ },
+ {
+  "date": "2024/1/28",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "厦门",
+  "venue": "海峡大剧院"
+ },
+ {
+  "date": "2024/3/15",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "西安",
+  "venue": "西安奥体中心体育馆"
+ },
+ {
+  "date": "2024/3/16",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "西安",
+  "venue": "西安奥体中心体育馆"
+ },
+ {
+  "date": "2024/3/17",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "西安",
+  "venue": "西安奥体中心体育馆"
+ },
+ {
+  "date": "2024/3/23",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "西安",
+  "venue": "西安奥体中心体育馆"
+ },
+ {
+  "date": "2024/3/24",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "西安",
+  "venue": "西安奥体中心体育馆"
+ },
+ {
+  "date": "2024/4/5",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "南京",
+  "venue": "南京青奥体育公园体育馆"
+ },
+ {
+  "date": "2024/4/6",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "南京",
+  "venue": "南京青奥体育公园体育馆"
+ },
+ {
+  "date": "2024/4/7",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "南京",
+  "venue": "南京青奥体育公园体育馆"
+ },
+ {
+  "date": "2024/4/12",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "南京",
+  "venue": "南京青奥体育公园体育馆"
+ },
+ {
+  "date": "2024/4/13",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "南京",
+  "venue": "南京青奥体育公园体育馆"
+ },
+ {
+  "date": "2024/4/14",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "南京",
+  "venue": "南京青奥体育公园体育馆"
+ },
+ {
+  "date": "2024/4/26",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "武汉",
+  "venue": "光谷国际网球中心"
+ },
+ {
+  "date": "2024/4/27",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "武汉",
+  "venue": "光谷国际网球中心"
+ },
+ {
+  "date": "2024/4/28",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "武汉",
+  "venue": "光谷国际网球中心"
+ },
+ {
+  "date": "2024/5/3",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "武汉",
+  "venue": "光谷国际网球中心"
+ },
+ {
+  "date": "2024/5/4",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "武汉",
+  "venue": "光谷国际网球中心"
+ },
+ {
+  "date": "2024/5/5",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "武汉",
+  "venue": "光谷国际网球中心"
+ },
+ {
+  "date": "2024/5/17",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "杭州",
+  "venue": "杭州奥体中心体育馆"
+ },
+ {
+  "date": "2024/5/18",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "杭州",
+  "venue": "杭州奥体中心体育馆"
+ },
+ {
+  "date": "2024/5/19",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "杭州",
+  "venue": "杭州奥体中心体育馆"
+ },
+ {
+  "date": "2024/5/24",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "杭州",
+  "venue": "杭州奥体中心体育馆"
+ },
+ {
+  "date": "2024/8/9",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "宁波",
+  "venue": "宁波奥体中心体育馆"
+ },
+ {
+  "date": "2024/8/10",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "宁波",
+  "venue": "宁波奥体中心体育馆"
+ },
+ {
+  "date": "2024/8/11",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "宁波",
+  "venue": "宁波奥体中心体育馆"
+ },
+ {
+  "date": "2024/8/16",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "宁波",
+  "venue": "宁波奥体中心体育馆"
+ },
+ {
+  "date": "2024/8/17",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "宁波",
+  "venue": "宁波奥体中心体育馆"
+ },
+ {
+  "date": "2024/8/18",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "宁波",
+  "venue": "宁波奥体中心体育馆"
+ },
+ {
+  "date": "2024/8/31",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "宁波",
+  "venue": "宁波奥体中心体育馆"
+ },
+ {
+  "date": "2024/9/1",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "宁波",
+  "venue": "宁波奥体中心体育馆"
+ },
+ {
+  "date": "2024/9/6",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "宁波",
+  "venue": "宁波奥体中心体育馆"
+ },
+ {
+  "date": "2024/9/7",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "宁波",
+  "venue": "宁波奥体中心体育馆"
+ },
+ {
+  "date": "2024/9/8",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "宁波",
+  "venue": "宁波奥体中心体育馆"
+ },
+ {
+  "date": "2024/9/28",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "杭州",
+  "venue": "杭州奥体中心体育馆"
+ },
+ {
+  "date": "2024/9/29",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "杭州",
+  "venue": "杭州奥体中心体育馆"
+ },
+ {
+  "date": "2024/9/30",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "杭州",
+  "venue": "杭州奥体中心体育馆"
+ },
+ {
+  "date": "2024/10/5",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "杭州",
+  "venue": "杭州奥体中心体育馆"
+ },
+ {
+  "date": "2024/10/6",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "杭州",
+  "venue": "杭州奥体中心体育馆"
+ },
+ {
+  "date": "2024/10/25",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "泉州",
+  "venue": "晋江市第二体育中心体育馆"
+ },
+ {
+  "date": "2024/10/26",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "泉州",
+  "venue": "晋江市第二体育中心体育馆"
+ },
+ {
+  "date": "2024/10/27",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "泉州",
+  "venue": "晋江市第二体育中心体育馆"
+ },
+ {
+  "date": "2024/11/1",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "泉州",
+  "venue": "晋江市第二体育中心体育馆"
+ },
+ {
+  "date": "2024/11/2",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "泉州",
+  "venue": "晋江市第二体育中心体育馆"
+ },
+ {
+  "date": "2024/11/3",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "泉州",
+  "venue": "晋江市第二体育中心体育馆"
+ },
+ {
+  "date": "2024/11/15",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "苏州",
+  "venue": "苏州奥体中心体育馆"
+ },
+ {
+  "date": "2024/11/16",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "苏州",
+  "venue": "苏州奥体中心体育馆"
+ },
+ {
+  "date": "2024/11/17",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "苏州",
+  "venue": "苏州奥体中心体育馆"
+ },
+ {
+  "date": "2024/11/22",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "苏州",
+  "venue": "苏州奥体中心体育馆"
+ },
+ {
+  "date": "2024/11/23",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "苏州",
+  "venue": "苏州奥体中心体育馆"
+ },
+ {
+  "date": "2024/11/24",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "苏州",
+  "venue": "苏州奥体中心体育馆"
+ },
+ {
+  "date": "2024/12/6",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "深圳",
+  "venue": "深圳湾体育中心\"春茧\"体育馆"
+ },
+ {
+  "date": "2024/12/7",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "深圳",
+  "venue": "深圳湾体育中心\"春茧\"体育馆"
+ },
+ {
+  "date": "2024/12/8",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "深圳",
+  "venue": "深圳湾体育中心\"春茧\"体育馆"
+ },
+ {
+  "date": "2024/12/13",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "深圳",
+  "venue": "深圳湾体育中心\"春茧\"体育馆"
+ },
+ {
+  "date": "2024/12/14",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "深圳",
+  "venue": "深圳湾体育中心\"春茧\"体育馆"
+ },
+ {
+  "date": "2024/12/15",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "深圳",
+  "venue": "深圳湾体育中心\"春茧\"体育馆"
+ },
+ {
+  "date": "2024/12/27",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "合肥",
+  "venue": "合肥少荃体育中心体育馆"
+ },
+ {
+  "date": "2024/12/28",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "合肥",
+  "venue": "合肥少荃体育中心体育馆"
+ },
+ {
+  "date": "2024/12/29",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "合肥",
+  "venue": "合肥少荃体育中心体育馆"
+ },
+ {
+  "date": "2025/1/3",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "合肥",
+  "venue": "合肥少荃体育中心体育馆"
+ },
+ {
+  "date": "2025/1/4",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "合肥",
+  "venue": "合肥少荃体育中心体育馆"
+ },
+ {
+  "date": "2025/1/5",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "合肥",
+  "venue": "合肥少荃体育中心体育馆"
+ },
+ {
+  "date": "2025/1/17",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "佛山",
+  "venue": "佛山国际运动文化演艺中心"
+ },
+ {
+  "date": "2025/1/18",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "佛山",
+  "venue": "佛山国际运动文化演艺中心"
+ },
+ {
+  "date": "2025/1/19",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "佛山",
+  "venue": "佛山国际运动文化演艺中心"
+ },
+ {
+  "date": "2025/1/24",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "佛山",
+  "venue": "佛山国际运动文化演艺中心"
+ },
+ {
+  "date": "2025/1/25",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "佛山",
+  "venue": "佛山国际运动文化演艺中心"
+ },
+ {
+  "date": "2025/1/26",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "佛山",
+  "venue": "佛山国际运动文化演艺中心"
+ },
+ {
+  "date": "2025/3/14",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "悉尼",
+  "venue": "Qudos Bank Arena"
+ },
+ {
+  "date": "2025/3/15",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "悉尼",
+  "venue": "Qudos Bank Arena"
+ },
+ {
+  "date": "2025/3/29",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "悉尼",
+  "venue": "Qudos Bank Arena"
+ },
+ {
+  "date": "2025/3/30",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "悉尼",
+  "venue": "Qudos Bank Arena"
+ },
+ {
+  "date": "2025/4/4",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "悉尼",
+  "venue": "Qudos Bank Arena"
+ },
+ {
+  "date": "2025/4/5",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "悉尼",
+  "venue": "Qudos Bank Arena"
+ },
+ {
+  "date": "2025/4/6",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "悉尼",
+  "venue": "Qudos Bank Arena"
+ },
+ {
+  "date": "2025/4/16",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "伦敦",
+  "venue": "O2体育馆"
+ },
+ {
+  "date": "2025/4/17",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "伦敦",
+  "venue": "O2体育馆"
+ },
+ {
+  "date": "2025/5/3",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "横滨",
+  "venue": "K-Arena横滨"
+ },
+ {
+  "date": "2025/5/24",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "横滨",
+  "venue": "K-Arena横滨"
+ },
+ {
+  "date": "2025/5/25",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "横滨",
+  "venue": "K-Arena横滨"
+ },
+ {
+  "date": "2025/5/29",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "横滨",
+  "venue": "K-Arena横滨"
+ },
+ {
+  "date": "2025/5/30",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "横滨",
+  "venue": "K-Arena横滨"
+ },
+ {
+  "date": "2025/5/31",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "横滨",
+  "venue": "K-Arena横滨"
+ },
+ {
+  "date": "2025/6/14",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "海口",
+  "venue": "海口五源河体育馆"
+ },
+ {
+  "date": "2025/6/15",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "海口",
+  "venue": "海口五源河体育馆"
+ },
+ {
+  "date": "2025/6/20",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "海口",
+  "venue": "海口五源河体育馆"
+ },
+ {
+  "date": "2025/6/22",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "海口",
+  "venue": "海口五源河体育馆"
+ },
+ {
+  "date": "2025/7/11",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "北京",
+  "venue": "华熙LIVE·五棵松"
+ },
+ {
+  "date": "2025/7/12",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "北京",
+  "venue": "华熙LIVE·五棵松"
+ },
+ {
+  "date": "2025/7/13",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "北京",
+  "venue": "华熙LIVE·五棵松"
+ },
+ {
+  "date": "2025/7/18",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "北京",
+  "venue": "华熙LIVE·五棵松"
+ },
+ {
+  "date": "2025/7/19",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "北京",
+  "venue": "华熙LIVE·五棵松"
+ },
+ {
+  "date": "2025/7/20",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "北京",
+  "venue": "华熙LIVE·五棵松"
+ },
+ {
+  "date": "2025/8/1",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "澳门",
+  "venue": "银河综艺馆"
+ },
+ {
+  "date": "2025/8/2",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "澳门",
+  "venue": "银河综艺馆"
+ },
+ {
+  "date": "2025/8/3",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "澳门",
+  "venue": "银河综艺馆"
+ },
+ {
+  "date": "2025/8/8",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "澳门",
+  "venue": "银河综艺馆"
+ },
+ {
+  "date": "2025/8/9",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "澳门",
+  "venue": "银河综艺馆"
+ },
+ {
+  "date": "2025/8/10",
+  "tour": "\"FEAR AND DREAMS\" 世界巡回演唱会",
+  "city": "澳门",
+  "venue": "银河综艺馆"
+ }
+]
